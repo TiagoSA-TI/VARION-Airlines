@@ -8,10 +8,10 @@ permissions:
   contents: read
 jobs:
   reservas:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Verificar distribuição estática e regras de transporte
         run: |
           for script in dist/*.js; do node --check "$script"; done
@@ -19,7 +19,7 @@ jobs:
       - name: Preparar navegador
         run: |
           npm install --prefix "$RUNNER_TEMP/varion-browser" --no-save playwright@1.56.1
-          "$RUNNER_TEMP/varion-browser/node_modules/.bin/playwright" install --with-deps chromium
+          google-chrome --version
       - name: Exercitar compra, conta e consulta em dois tamanhos de tela
         run: |
           python3 -m http.server 8000 --bind 127.0.0.1 --directory dist >/tmp/varion-http.log 2>&1 &

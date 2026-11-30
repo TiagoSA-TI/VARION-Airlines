@@ -32,6 +32,15 @@ async function test(browser,width) {
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     await page.locator('[data-logout]').click();
   }
+  const prices=await page.evaluate(()=>{
+    const p=contas.demo('novo'), r=contas.trips('demo-proxima')[0];
+    const out=[['Duo',2],['Family',3],['Student',1]].map(([plan,size])=>{
+      const q={...r.query,count:size,party:{adults:size,children:0,infants:0},students:plan==='Student'?['adults-1']:[]};
+      const quote=precificacao.resumo(q,r.flight);
+      return quote.beneficio.plano===plan && contas.discount(p,quote,r.flight)===Math.round(Math.round(quote.passagens*100)*.05);
+    });contas.logout();return out;
+  });
+  assert.deepEqual(prices,[true,true,true]);
   await checkout(page);
   await page.locator('[data-guest]').click();
   await page.locator('[data-confirm]').click();
@@ -77,4 +86,4 @@ async function test(browser,width) {
   assert.deepEqual(errors,[]);
   await isolated.close();await ctx.close();console.log('OK '+width+'px');
 }
-(async()=>{const browser=await chromium.launch();try{for(const width of [1280,390])await test(browser,width);}finally{await browser.close();}})().catch(err=>{console.error(err);process.exitCode=1;});
+(async()=>{const browser=await chromium.launch({channel:'chrome'});try{for(const width of [1280,390])await test(browser,width);}finally{await browser.close();}})().catch(err=>{console.error(err);process.exitCode=1;});
