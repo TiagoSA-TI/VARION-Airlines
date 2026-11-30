@@ -4,6 +4,8 @@ const paths = {
  plane:'<path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="m11 13 7-7"/>',
  fly:'<path d="m22 2-1.5 5-4.8 4.8 2.2 7.3-2 2-4.2-6.1-4 3.2-.4 3.1-1.5 1-1.6-4.4-4.1-1.5 1-1.5 3.1-.3 3.2-4.1-6-4.1 1.9-2 7.2 2.1L17 4c1.2-1.2 3.1-2 5-2Z"/>',
  ticket:'<path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Z"/><path d="M15 7.5v1m0 3v1m0 3v1"/>',
+ hotel:'<path d="M3 19V7m0 8h18v4M6 11h3v4H6zm5 0h7a3 3 0 0 1 3 3v1H11z"/>',
+ bag:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M7 9v9m10-9v9"/>',
  bus:'<rect x="4" y="3" width="16" height="16" rx="4"/><path d="M4 11h16M7 19v2m10-2v2M8 15h1m6 0h1M12 3v8"/>',
  menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',
  pin:'<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/>',
@@ -17,12 +19,14 @@ const icon = (name) => '<svg class="ico" aria-hidden="true" viewBox="0 0 24 24">
 document.querySelectorAll('[data-icon]').forEach(el=>el.replaceWith(document.createRange().createContextualFragment(icon(el.dataset.icon))));
 const esc = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = value=>value.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:2});
-let activeCode='',tab='busca';
+let activeCode='';
 const storagePrefix='varion.reserva.v1.';
 const nav=document.querySelector('nav');
 const toggle=document.querySelector('.menu-toggle');
 function setMenu(open) {
  nav.classList.toggle('open',open);
+ if (!open) nav.querySelectorAll('details[open]').forEach(group => { group.open = false; });
+ document.body.classList.toggle('navigation-open',open);
  toggle.setAttribute('aria-expanded',String(open));
  toggle.setAttribute('aria-label',open?'Fechar menu':'Abrir menu');
 }
@@ -36,7 +40,6 @@ const homeLink='<a class="crumb" href="#inicio">Início</a>';
 const section=(title,lead,body,narrow=false)=>'<div class="wrap sub'+(narrow?' narrow':'')+'">'+homeLink+'<h1>'+title+'</h1>'+(lead?'<p class="lead">'+lead+'</p>':'')+body+'</div>';
 const field=(label,name,type,val='',props='')=>'<label class="formfield">'+label+'<input required name="'+name+'" type="'+type+'" value="'+esc(val)+'" '+props+'></label>';
 const lookupForm=()=>'<form id="lookupform" class="lookupform"><label class="formfield">Código da reserva<input name="code" placeholder="Ex.: VR7K3P" maxlength="12" required autocapitalize="characters" spellcheck="false" autocomplete="off"></label><button class="primary">'+icon('search')+' Consultar reserva</button></form><p id="lookup-status" class="error" role="status"></p>';
-function booking(){return '<div class="tabs"><button type="button" data-tab="busca" class="tab '+(tab==='busca'?'active':'')+'" aria-pressed="'+(tab==='busca')+'">'+icon('fly')+' Voos</button><button type="button" data-tab="reservas" class="tab '+(tab==='reservas'?'active':'')+'" aria-pressed="'+(tab==='reservas')+'">'+icon('ticket')+' Minhas reservas</button></div>'+(tab==='busca'?searchForm():'<div class="inline-lookup">'+lookupForm()+'</div>')}
 const rows = items=>'<dl class="facts">'+items.map(([title,value,cls])=>'<div class="'+(cls||'')+'"><dt>'+title+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
 function summary(q,f,names=[],savedExtra,savedBenefit,savedTransport) {
  const ground=savedTransport===undefined?transporte.selected(q,f):savedTransport;
@@ -99,14 +102,15 @@ function support(){
  return section('Atendimento','Tire suas dúvidas sobre a viagem e a reserva.','<div class="split"><section class="panel"><h2>Dúvidas frequentes</h2>'+faqs.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'</section><form class="panel" id="helpform"><h2>Como podemos ajudar?</h2><p class="helper">Use dados de exemplo para revisar uma mensagem. O envio está indisponível.</p>'+field('Nome','name','text','','maxlength="90"')+field('E-mail','email','email','','maxlength="120"')+'<label class="formfield">Mensagem<textarea name="message" rows="3" required maxlength="1000"></textarea></label><button class="primary">Revisar mensagem</button><p id="help-status" role="status"></p></form></div>')
 }
 function render(){
- const [page,code]=location.hash.slice(1).split('/');
+ const [page,code,groundRoute,groundDirection]=location.hash.slice(1).split('/');
  calendario.fecharImediato();
  const showingCanva=tecnologia.route(page,code);
  setMenu(false);
  document.querySelectorAll('header a').forEach(a=>{if(a.getAttribute('href')==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- if(showingCanva)return;
+ if(showingCanva){observePlanner();return}
  if(['voos','assentos','passageiros','revisao'].includes(page) && !validQuery(search)){location.replace('#buscar');return}
  switch(page){
+ case 'conta':case 'check-in':case 'club':main.innerHTML=futureService(page,code);break;
  case 'beneficios':main.innerHTML=beneficios.pagina();break;
  case 'destinos':main.innerHTML=destinosPage();break;
  case 'malha':main.innerHTML=paginaMapa();break;
@@ -122,11 +126,18 @@ function render(){
  case 'passageiros':main.innerHTML=flight?passengerForm():results();break;
  case 'revisao':main.innerHTML=flight?(draft?review():passengerForm()):results();break;
  case 'emitida':case 'reserva':activeCode=code||'';main.innerHTML=recordPage(page==='emitida',activeCode);break;
- default:if(page==='buscar')tab='busca';main.innerHTML=home();break
+ default:main.innerHTML=home(page==='buscar'?code:'voos');break
  }
- const groundForm=main.querySelector('#groundform');if(groundForm)transporte.updateForm(groundForm);
+ observePlanner();
+ const groundForm=main.querySelector('#groundform');if(groundForm){
+   if(transporteCore.get(groundRoute))groundForm.elements.route.value=groundRoute;
+   if(['to','from'].includes(groundDirection))groundForm.elements.direction.value=groundDirection;
+   transporte.updateForm(groundForm);
+ }
  document.title=(main.querySelector('h1')?.innerText.replace(/\n/g,' ')||'Voos e reservas')+' | VARION Airlines';
- if(page==='buscar'){document.querySelector('#booking').scrollIntoView({block:'center'});document.querySelector('#booking').setAttribute('tabindex','-1');document.querySelector('#booking').focus({preventScroll:true})}else{window.scrollTo(0,0);if(location.hash)main.focus({preventScroll:true})}
+ const anchor=page==='buscar'?document.getElementById('booking'):page==='ofertas'?document.getElementById('ofertas'):null;
+ if(anchor){anchor.scrollIntoView({block:'start'});anchor.focus({preventScroll:true})}
+ else{window.scrollTo(0,0);if(location.hash)main.focus({preventScroll:true})}
 }
 function go(page){if(location.hash==='#'+page)render();else location.hash=page}
 bindSearch(main);
@@ -174,7 +185,6 @@ main.addEventListener('click',e=>{
  }
  if(el.hasAttribute('data-compare')){abrirComparacao(el);return}
  if(el.dataset.fare){selectFare(el.dataset.fare,back);return}
- if(el.dataset.tab){tab=el.dataset.tab;const b=document.querySelector('#booking');b.innerHTML=booking();b.querySelector('[data-tab="'+tab+'"]').focus();return}
  if(el.dataset.dest){bookDestination(el.dataset.dest,el.dataset.offerDate);return}
  if(el.hasAttribute('data-confirm')&&draft&&flight){
   el.disabled=true;
@@ -188,6 +198,7 @@ main.addEventListener('click',e=>{
 });
 main.addEventListener('submit',e=>{
  e.preventDefault();const f=e.target,fd=new FormData(f);
+ if(f.id==='transfer-search'){go('servicos/transporte/'+fd.get('route')+'/'+fd.get('direction'));return}
  if(f.id==='groundform'){transporte.confirm(f);return}
  if(f.id==='searchform'){submitSearch(f);return}
  if(f.id==='passengerform'){

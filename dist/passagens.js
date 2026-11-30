@@ -67,7 +67,7 @@ function bookDestination(code,offerDate) {
   if(!rede.porCodigo[code])return;
   plan.from=rede.hub;plan.to=code;
   if(rede.dataValida(offerDate) && offerDate>=today()){plan.date=offerDate;if(plan.back<offerDate)plan.back=''}
-  savePlan();tab='busca';go('buscar');
+  savePlan();go('buscar');
 }
 const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 function matchAirport(value,codes) {

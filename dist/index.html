@@ -31,6 +31,8 @@
   <link rel="stylesheet" href="transporte.css">
   <script src="transporte-core.js" defer></script>
   <script src="transporte.js" defer></script>
+  <link rel="stylesheet" href="inicio.css">
+  <script src="inicio.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -38,10 +40,22 @@
   <aside id="tech-return" aria-label="Demonstração do site" hidden><a href="#companhia/apresentar">Voltar à apresentação</a></aside>
   <header><div class="wrap bar">
     <a href="#inicio" class="brand" aria-label="VARION, página inicial"><img src="assets/marca.png" alt=""><img src="assets/nome.png" alt="VARION"></a>
+    <a class="mobile-search" href="#buscar" aria-label="Pesquisar voos"><i data-icon="search"></i></a>
     <nav id="navigation" aria-label="Menu principal">
-      <a href="#destinos">Destinos</a><a href="#malha">Mapa de rotas</a><a href="#servicos">Serviços</a><a href="#companhia">Companhia</a><a href="#atendimento">Atendimento</a>
+      <a href="#reservas">Minhas viagens</a>
+      <details class="nav-group"><summary>Serviços</summary><div class="nav-panel">
+        <a href="#check-in">Check-in <small>Em breve</small></a><a href="#servicos/transporte">Transfer rodoviário</a>
+        <a href="#buscar/hoteis">Hotéis</a><a href="#buscar/pacotes">Pacotes de viagem</a>
+        <a href="#servicos/executiva">Classe executiva</a><a href="#servicos">Todos os serviços</a>
+      </div></details>
+      <a href="#ofertas">Ofertas</a><a href="#club">Varion Club</a>
+      <details class="nav-group"><summary>Companhia</summary><div class="nav-panel">
+        <a href="#companhia">A VARION</a><a href="#companhia/quem-somos">Quem somos · Apresentação</a>
+        <a href="#destinos">Destinos</a><a href="#malha">Mapa de rotas</a><a href="#atendimento">Atendimento</a>
+      </div></details>
+      <div class="account-links"><a href="#conta/acessar">Acessar conta</a><a class="join" href="#conta/criar">Criar conta</a></div>
+    <aside class="welcome-note" id="welcome-note" hidden><button type="button" aria-label="Dispensar aviso">×</button><strong>Boas-vindas VARION</strong><p>Em breve, 5% de desconto na primeira compra com conta.</p></aside>
     </nav>
-    <a class="reserve-link" href="#reservas"><i data-icon="ticket"></i><span>Minhas reservas</span></a>
     <button class="menu-toggle" aria-controls="navigation" aria-expanded="false" aria-label="Abrir menu"><i data-icon="menu"></i></button>
   </div></header>
   <main id="main" tabindex="-1">
@@ -66,10 +80,12 @@
       </div>
     </section>
   </main>
-  <footer><div class="wrap foot">
+  <footer class="site-footer"><div class="wrap footer-grid">
     <a class="brand" href="#inicio" aria-label="VARION, início"><img src="assets/marca.png" alt=""><img src="assets/nome.png" alt="VARION"></a>
-    <div class="footlinks"><a href="#painel">Painel de voos</a><a href="#destinos">Destinos</a><a href="#reservas">Minhas reservas</a><a href="#atendimento">Atendimento</a></div>
-  </div><p class="wrap demo-foot">Voos e reservas simulados para demonstração.</p></footer>
+    <div><strong>Planeje sua viagem</strong><a href="#buscar">Buscar voos</a><a href="#destinos">Destinos</a><a href="#servicos/transporte">Transfer rodoviário</a><a href="#beneficios">Planos de benefícios</a></div>
+    <div><strong>Sua reserva</strong><a href="#reservas">Minhas viagens</a><a href="#painel">Painel de voos</a><a href="#atendimento">Atendimento</a></div>
+    <div><strong>Institucional</strong><a href="#companhia">A companhia</a><a href="#companhia/quem-somos">Quem somos</a><a href="#malha">Mapa de rotas</a></div>
+  </div><p class="wrap demo-foot">VARION Airlines · Voos e reservas simulados para demonstração.</p></footer>
   <noscript>Ative o JavaScript para pesquisar voos e consultar reservas.</noscript>
 </body>
 </html>

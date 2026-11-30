@@ -24,15 +24,6 @@ function destaque(code) {
   const preco=oferta?'<span>Por pessoa, só ida · '+dateText(oferta.data)+'<br>A partir de <b>'+money(oferta.valor)+'</b></span>':'';
   return '<article class="feature-photo" data-photo="'+code+'">'+foto(code)+'<div class="photo-notes"><small>'+a.pais+' / '+code+'</small><h3>'+city(code)+'</h3><div>'+preco+linkBusca(code,'Ver voos',oferta?.data)+'</div></div></article>';
 }
-function home() {
-  return '<section class="brand-horizon"><div class="horizon-photo"><img src="assets/frota-varion.webp" alt="Aeronave da VARION Airlines na pista ao entardecer" fetchpriority="high"></div><div class="wrap horizon-copy"><h1>Seu próximo voo<br>começa aqui.</h1><p>Explore o Brasil e a América do Sul com a VARION.</p></div></section>'+
-    '<section id="booking" class="wrap booking" aria-label="Planeje sua viagem">'+booking()+'</section>'+
-    '<section class="wrap editorial-home"><div class="section-head"><div><h2>Para onde vamos?</h2><p>Voos diretos de Belo Horizonte para o Brasil e a América do Sul.</p></div><a href="#destinos">Explorar os 14 destinos ↗</a></div>'+
-    '<div class="featured-routes">'+['SCL','SSA','GRU'].map(destaque).join('')+'</div></section>'+
-    beneficios.inicio()+
-    '<section class="network-band"><div class="wrap"><div class="network-type" aria-hidden="true">CNF<span>↗</span></div><div><h2>O ponto de partida é Minas.</h2><p>Explore no mapa as 14 rotas que se encontram em Confins.</p><a href="#malha">Ver mapa de rotas →</a></div></div></section>'+
-    '<section class="homeinfo"><div class="wrap"><div><h2>Seu voo em Confins</h2><p>Consulte partidas e chegadas no painel demonstrativo.</p></div><a class="secondary" href="#painel">Abrir painel de voos →</a></div></section>';
-}
 function destinosPage(){
   return '<div class="wrap sub atlas">'+homeLink+'<div class="atlas-head"><div><h1>Nossos destinos</h1><p class="lead">Oito destinos no Brasil e seis na América do Sul, com voos diretos de Confins.</p></div><a class="secondary" href="#malha">Explorar no mapa ↗</a></div>'+
     [[false,'Brasil','BSB'],[true,'América do Sul','SCL']].map(([intl,label,code])=>{
