@@ -89,7 +89,7 @@ function searchForm() {
 }
 function submitSearch(form) {
   const f=form.elements,from=matchAirport(f.from.value,Object.keys(aeroportos)),to=matchAirport(f.to.value,rede.destinos(from));
-  if(!from||!to){const el=!from?f.from:f.to;el.setCustomValidity('Selecione um aeroporto disponível na lista.');el.reportValidity();return}
+  if(!from||!to){const el=!from?f.from:f.to;el.setCustomValidity(regional.text('Selecione um aeroporto disponível na lista.'));el.reportValidity();return}
   if(!plan.date || plan.date<today()){calendario.abrir(form.querySelector('[data-date-field=date]'));return}
   const q={from,to,date:plan.date,back:plan.back,round:!!plan.back,count:headcount(plan.party),party:{...plan.party},students:beneficios.estudantes(plan)};
   if(!validQuery(q))return;

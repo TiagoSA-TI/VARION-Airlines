@@ -141,7 +141,7 @@ function bindSearch(root) {
     const panel=input.closest('.airport-field').querySelector('.airport-list');
     const terms=normalize(filter).split(/\s+/).filter(Boolean);
     const found=airportCodes(input).filter(code=>{
-      const a=aeroportos[code],text=normalize([a.cidade,a.pais,a.aeroporto,code].join(' '));
+      const a=aeroportos[code],text=normalize([a.cidade,a.pais,spanishText(a.cidade),spanishText(a.pais),a.aeroporto,code].join(' '));
       return terms.every(term=>text.includes(term));
     });
     const groups=[['Hub principal',c=>c===rede.hub],['Destinos nacionais',c=>c!==rede.hub && !rede.porCodigo[c].internacional],['Destinos internacionais',c=>rede.porCodigo[c]?.internacional]];
