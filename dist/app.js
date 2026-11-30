@@ -39,12 +39,13 @@ const brand='<span class="brand"><img src="assets/marca.png" alt=""><img src="as
 const homeLink='<a class="crumb" href="#inicio">Início</a>';
 const section=(title,lead,body,narrow=false)=>'<div class="wrap sub'+(narrow?' narrow':'')+'">'+homeLink+'<h1>'+title+'</h1>'+(lead?'<p class="lead">'+lead+'</p>':'')+body+'</div>';
 const field=(label,name,type,val='',props='')=>'<label class="formfield">'+label+'<input required name="'+name+'" type="'+type+'" value="'+esc(val)+'" '+props+'></label>';
-const lookupForm=()=>'<form id="lookupform" class="lookupform"><label class="formfield">Código da reserva<input name="code" placeholder="Ex.: VR7K3P" maxlength="12" required autocapitalize="characters" spellcheck="false" autocomplete="off"></label><button class="primary">'+icon('search')+' Consultar reserva</button></form><p id="lookup-status" class="error" role="status"></p>';
+const lookupForm=()=>'<form id="lookupform" class="lookupform"><label class="formfield">Código da reserva<input name="code" placeholder="Ex.: VR7K3P" maxlength="12" required autocapitalize="characters" spellcheck="false" autocomplete="off"></label><label class="formfield">Último sobrenome fictício<input name="last" placeholder="Dispensado para traslado avulso" maxlength="90" autocomplete="off"></label><button class="primary">'+icon('search')+' Consultar reserva</button></form><p id="lookup-status" class="error" role="status"></p>';
 const rows = items=>'<dl class="facts">'+items.map(([title,value,cls])=>'<div class="'+(cls||'')+'"><dt>'+title+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
-function summary(q,f,names=[],savedExtra,savedBenefit,savedTransport) {
+function summary(q,f,names=[],savedExtra,savedBenefit,savedTransport,savedWelcome) {
  const ground=savedTransport===undefined?transporte.selected(q,f):savedTransport;
  const groundPrice=transporteCore.quote(ground);
  const legs=bookingLegs(f),{beneficio,passagens,adicionais,total}=precificacao.resumo(q,f,savedExtra,savedBenefit);
+ const welcome=savedWelcome===undefined?contas.discount(contas.current(),{beneficio,passagens},f):savedWelcome;
  const details=legs.map((leg,i)=>{
    const items=[[i?'Volta':'Ida',leg.from?routeName(leg):routeName(q)],['Data',dateText(leg.date||q.date)],['Voo',esc(leg.number)]];
    if(frota[leg.aircraft])items.push(['Aeronave',frota[leg.aircraft].name+(leg.capacity?' · '+leg.capacity+' assentos':'')]);
@@ -54,24 +55,30 @@ function summary(q,f,names=[],savedExtra,savedBenefit,savedTransport) {
  }).join('');
  const prices=[['Passageiros',passengerDescription(partyFor(q))]];
  if(frota[f.aircraft])prices.push([beneficio.plano?'Passagens com desconto':'Passagens',money(passagens)],['Adicional de assentos',money(adicionais)]);
- return details+beneficios.detalhe(beneficio)+transporte.details(ground,names)+rows([...prices,...transporte.priceRows(ground),['Total da viagem',money((Math.round(total*100)+groundPrice.total)/100),'total']]);
+ if(welcome)prices.push(['Boas-vindas VARION · 5% nas passagens','− '+money(welcome/100)]);
+ return details+beneficios.detalhe(beneficio)+transporte.details(ground,names)+rows([...prices,...transporte.priceRows(ground),['Total da viagem',money((Math.round(total*100)-welcome+groundPrice.total)/100),'total']]);
 }
 function passengerForm(){
- const names=Array.from({length:search.count},(_,i)=>field('Nome completo · '+travelerTitle(search,i),'name'+i,'text',draft?.names[i]||'','maxlength="90" minlength="2" placeholder="Ex.: Ana Oliveira"')).join('');
- return section('Dados dos passageiros','Use um nome e um e-mail de exemplo para continuar.','<div class="split"><form class="panel" id="passengerform"><h2>Quem vai viajar?</h2>'+names+beneficios.declaracao(search)+field('E-mail de contato','email','email',draft?.email||'','maxlength="120" placeholder="ana@example.com"')+'<div class="actions"><button class="primary">Revisar viagem</button><a class="link" href="#assentos">Alterar assentos</a></div></form><aside class="panel"><h2>Resumo da viagem</h2><div data-benefit-summary aria-live="polite">'+summary(search,flight)+'</div></aside></div>')
+ const names=Array.from({length:search.count},(_,i)=>{
+   const selected=draft?.names[i] || (i===0 && contas.current()?.name) || contas.names[i%contas.names.length];
+   const choices=[...new Set([selected,...contas.names])];
+   return '<label class="formfield">Nome fictício · '+travelerTitle(search,i)+'<select name="name'+i+'">'+choices.map(n=>'<option '+(n===selected?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>';
+ }).join('');
+ return section('Dados dos passageiros','Use os nomes fictícios sugeridos e um endereço de exemplo.',cliente.checkout('passageiros')+'<div class="split"><form class="panel" id="passengerform"><h2>Quem vai viajar?</h2>'+names+beneficios.declaracao(search)+field('E-mail de contato','email','email',draft?.email || (contas.current()?contas.contact(contas.current()):'visitante@example.com'),'pattern="[^@ ]+@example[.]com" title="Use um endereço fictício terminado em @example.com" maxlength="120"')+'<div class="actions"><button class="primary">Revisar viagem</button><a class="link" href="#assentos">Alterar assentos</a></div></form><aside class="panel"><h2>Resumo da viagem</h2><div data-benefit-summary aria-live="polite">'+summary(search,flight)+'</div></aside></div>')
 }
-function review(){return section('Confira sua viagem','Confira o trecho, os horários e os dados dos passageiros.',transporte.integrated(search,flight,draft.names)+'<div class="panel"><div data-ground-summary aria-live="polite">'+summary(search,flight,draft.names)+'</div>'+rows([['Passageiros',draft.names.map(esc).join('<br>')],['Contato',esc(draft.email)]])+'<p class="note">Esta reserva é ilustrativa e fica salva neste navegador. A confirmação não gera cobrança nem passagem válida para embarque.</p><div class="actions"><button class="primary" data-confirm>Confirmar reserva</button><a class="link" href="#passageiros">Corrigir dados</a><a class="link" href="#assentos">Alterar assentos</a></div><p id="save-status" class="error" role="status"></p></div>',true)}
-function ticket(r){const {query:q,flight:f}=r;return '<article class="ticket"><div class="tickethead">'+brand+'<span>Reserva ilustrativa</span></div><div class="ticketbody"><div class="airline"><b>'+q.from+'</b><span></span>'+icon('fly')+'<span></span><b>'+q.to+'</b></div>'+summary(q,f,r.names,r.seatTotal??bookingLegs(f).reduce((v,l)=>v+seatFees(l,true),0),r.beneficio??null,r.transport??[])+rows([['Passageiro'+(r.names.length>1?'s':''),r.names.map(esc).join('<br>')]])+'</div><div class="codearea"><small>Código da reserva</small><strong>'+esc(r.code)+'</strong></div></article>'}
+function review(){return section('Confira sua viagem','Confira o trecho, os horários e os dados dos passageiros.',transporte.integrated(search,flight,draft.names)+cliente.checkout('revisao')+'<div class="panel"><div data-ground-summary aria-live="polite">'+summary(search,flight,draft.names)+'</div>'+rows([['Passageiros',draft.names.map(esc).join('<br>')],['Contato',esc(draft.email)]])+'<p class="note">Esta reserva é ilustrativa e fica salva neste navegador. A confirmação não gera cobrança nem passagem válida para embarque.</p><div class="actions"><button class="primary" data-confirm="'+contas.discount(contas.current(),precificacao.resumo(search,flight),flight)+'" data-owner="'+esc(contas.current()?.id||'')+'">Confirmar reserva</button><a class="link" href="#passageiros">Corrigir dados</a><a class="link" href="#assentos">Alterar assentos</a></div><p id="save-status" class="error" role="status"></p></div>',true)}
+function ticket(r){const {query:q,flight:f}=r;return '<article class="ticket"><div class="tickethead">'+brand+'<span>Reserva ilustrativa</span></div><div class="ticketbody"><div class="airline"><b>'+q.from+'</b><span></span>'+icon('fly')+'<span></span><b>'+q.to+'</b></div>'+summary(q,f,r.names,r.seatTotal??bookingLegs(f).reduce((v,l)=>v+seatFees(l,true),0),r.beneficio??null,r.transport??[],r.welcomeCents||0)+rows([['Passageiro'+(r.names.length>1?'s':''),r.names.map(esc).join('<br>')]])+'</div><div class="codearea"><small>Código da reserva</small><strong>'+esc(r.code)+'</strong></div></article>'}
 function getRecord(code){const raw=localStorage.getItem(storagePrefix+code);return raw?JSON.parse(raw):null}
 function recordPage(confirmed,code){
- let r;try{r=getRecord(code)}catch{}if(!r)return reservationPage();
+ let r;try{r=getRecord(code)}catch{}if(!r || !contas.canView(r))return reservationPage();
  if(r.groundOnly)return transporte.receipt(r,confirmed);
  let body=ticket(r);
+ if(!r.owner)body+='<p class="note">Guarde o código e o último sobrenome fictício ('+esc(r.names[0].trim().split(/\s+/).at(-1))+'). Para vincular esta viagem, abra sua conta e escolha Vincular uma reserva de visitante.</p><a class="secondary" href="#conta">Acessar minha conta</a>';
  if(confirmed)body+='<div class="actions"><a class="primary" href="#reservas">Ir para Minhas reservas</a><a class="secondary" href="#inicio">Voltar ao início</a></div>';
- else body+='<form id="contactform" class="panel"><h2>Contato da reserva</h2>'+field('E-mail de contato','email','email',r.email,'maxlength="120"')+'<button class="primary">Salvar alteração</button><p id="contact-status" role="status"></p></form><div class="actions"><a class="link" href="#reservas">Consultar outra reserva</a></div>';
+ else body+='<form id="contactform" class="panel"><h2>Contato da reserva</h2>'+field('E-mail de contato','email','email',r.email,'maxlength="120" pattern="[^@ ]+@example[.]com" title="Use um contato fictício @example.com"')+'<button class="primary">Salvar alteração</button><p id="contact-status" role="status"></p></form><div class="actions"><a class="link" href="#reservas">Consultar outra reserva</a></div>';
  return section(confirmed?'Reserva confirmada':'Sua reserva',confirmed?'Guarde o código abaixo para consultar sua viagem neste navegador.':'Veja os detalhes da viagem ou atualize seu e-mail de contato.',body,true)
 }
-function reservationPage(){return section('Minhas reservas','Informe o código de seis caracteres no mesmo navegador em que você confirmou a reserva.','<div class="panel">'+lookupForm()+'</div>',true)}
+function reservationPage(){return section('Minhas reservas','Use o código e o último sobrenome fictício de um passageiro no navegador da compra. Para traslados avulsos, basta o código.','<div class="panel">'+lookupForm()+'</div>',true)}
 function company() {
  return `<div class="wrap sub company-view">${homeLink}
  <article class="company-story"><div><h1>A companhia</h1>
@@ -98,11 +105,12 @@ function services() {
   ).join('')+'</div>',true);
 }
 function support(){
- const faqs=[['Onde encontro o código da reserva?','Você encontra o código de seis caracteres no resumo da viagem, logo após confirmar a reserva.'],['Como posso corrigir meu contato?','Abra Minhas reservas, informe o código, altere o e-mail e selecione Salvar alteração.'],['A confirmação gera alguma cobrança?','As reservas são ilustrativas. Você pode consultar os dados da viagem sem informar cartão ou fazer pagamentos.'],['Posso consultar em outro aparelho?','As reservas ficam no navegador em que você confirmou a reserva. Volte ao mesmo navegador e aparelho para consultá-las.']];
+ const faqs=[['Onde encontro o código da reserva?','Você encontra o código de seis caracteres no resumo da viagem, logo após confirmar a reserva.'],['Como posso corrigir meu contato?','Abra Minhas reservas, informe o código e o último sobrenome fictício, altere o e-mail e selecione Salvar alteração.'],['A confirmação gera alguma cobrança?','As reservas são ilustrativas. Você pode consultar os dados da viagem sem informar cartão ou fazer pagamentos.'],['Posso consultar em outro aparelho?','As reservas ficam no navegador em que você confirmou a reserva. Volte ao mesmo navegador e aparelho para consultá-las.']];
  return section('Atendimento','Tire suas dúvidas sobre a viagem e a reserva.','<div class="split"><section class="panel"><h2>Dúvidas frequentes</h2>'+faqs.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'</section><form class="panel" id="helpform"><h2>Como podemos ajudar?</h2><p class="helper">Use dados de exemplo para revisar uma mensagem. O envio está indisponível.</p>'+field('Nome','name','text','','maxlength="90"')+field('E-mail','email','email','','maxlength="120"')+'<label class="formfield">Mensagem<textarea name="message" rows="3" required maxlength="1000"></textarea></label><button class="primary">Revisar mensagem</button><p id="help-status" role="status"></p></form></div>')
 }
 function render(){
  const [page,code,groundRoute,groundDirection]=location.hash.slice(1).split('/');
+ cliente.header(page);
  calendario.fecharImediato();
  const showingCanva=tecnologia.route(page,code);
  setMenu(false);
@@ -110,7 +118,8 @@ function render(){
  if(showingCanva){observePlanner();return}
  if(['voos','assentos','passageiros','revisao'].includes(page) && !validQuery(search)){location.replace('#buscar');return}
  switch(page){
- case 'conta':case 'check-in':case 'club':main.innerHTML=futureService(page,code);break;
+ case 'conta':main.innerHTML=cliente.page(code,groundRoute);break;
+ case 'check-in':case 'club':main.innerHTML=futureService(page,code);break;
  case 'beneficios':main.innerHTML=beneficios.pagina();break;
  case 'destinos':main.innerHTML=destinosPage();break;
  case 'malha':main.innerHTML=paginaMapa();break;
@@ -142,8 +151,16 @@ function render(){
 function go(page){if(location.hash==='#'+page)render();else location.hash=page}
 bindSearch(main);
 main.addEventListener('click',cabine.click);
+main.addEventListener('click',cliente.click);
 main.addEventListener('keydown',cabine.key);
 main.addEventListener('change',e=>{
+ if(e.target.closest('#passengerform') && !e.target.matches('[data-student]')){
+  const form=e.target.form;
+  if(form.elements.email.validity.valid){
+   draft={names:Array.from({length:search.count},(_,i)=>form.elements['name'+i].value),email:form.elements.email.value};
+   saveSelection();
+  }
+ }
  if(transporte.changeIntegrated(e))return;
  if(e.target.closest('#groundform')){transporte.updateForm(e.target.closest('#groundform'));return}
  if(e.target.matches('[data-student]')){
@@ -168,7 +185,7 @@ main.addEventListener('keydown',e=>{
  const pin=e.target.closest('[data-pin]');
  if(pin && ['Enter',' '].includes(e.key)){e.preventDefault();updateMap(pin.dataset.pin,'[data-pin="'+pin.dataset.pin+'"]')}
 });
-main.addEventListener('click',e=>{
+main.addEventListener('click',async e=>{
  const pin=e.target.closest('[data-pin]');if(pin){updateMap(pin.dataset.pin);return}
  const el=e.target.closest('button');if(!el)return;
  if(el.dataset.filter){
@@ -189,32 +206,41 @@ main.addEventListener('click',e=>{
  if(el.hasAttribute('data-confirm')&&draft&&flight){
   el.disabled=true;
   try{
-   const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code;
-   do{const vals=crypto.getRandomValues(new Uint8Array(6));code=Array.from(vals,n=>chars[n%chars.length]).join('')}while(localStorage.getItem(storagePrefix+code));
-   const r={code,beneficio:precificacao.resumo(search,flight).beneficio,seatTotal:precificacao.resumo(search,flight).adicionais,transport:transporte.selected(search,flight),query:{...search},flight:{...flight},names:[...draft.names],email:draft.email};
-   localStorage.setItem(storagePrefix+code,JSON.stringify(r));resetSelection();go('emitida/'+code)
+   const displayed=Number(el.dataset.confirm);
+   await cliente.exclusive(()=>{
+   const profile=contas.current(),quote=precificacao.resumo(search,flight);
+   const welcomeCents=contas.discount(profile,quote,flight);
+   if(displayed!==welcomeCents || el.dataset.owner!==(profile?.id||'')){render();document.querySelector('#save-status').textContent='Sua conta ou benefício mudou. Confira o total atualizado antes de confirmar.';return;}
+   const code=contas.code();
+   const r={code,owner:profile?.id||null,welcomeCents,beneficio:quote.beneficio,seatTotal:quote.adicionais,transport:transporte.selected(search,flight),query:{...search},flight:{...flight},names:[...draft.names],email:draft.email};
+   localStorage.setItem(storagePrefix+code,JSON.stringify(r));contas.allow(code);resetSelection();go('emitida/'+code);
+   })
   }catch{el.disabled=false;document.querySelector('#save-status').textContent='Não foi possível salvar a reserva. Permita o armazenamento neste navegador e tente novamente.'}
  }
 });
 main.addEventListener('submit',e=>{
  e.preventDefault();const f=e.target,fd=new FormData(f);
+ if(f.dataset.account){cliente.submit(f);return}
  if(f.id==='transfer-search'){go('servicos/transporte/'+fd.get('route')+'/'+fd.get('direction'));return}
  if(f.id==='groundform'){transporte.confirm(f);return}
  if(f.id==='searchform'){submitSearch(f);return}
  if(f.id==='passengerform'){
   const names=Array.from({length:search.count},(_,i)=>String(fd.get('name'+i)).trim());
   const invalid=names.findIndex(n=>n.length<2);if(invalid!==-1){const input=f.elements['name'+invalid];input.setCustomValidity('Informe um nome com pelo menos duas letras.');input.reportValidity();input.addEventListener('input',()=>input.setCustomValidity(''),{once:true});return}
-  draft={names,email:fd.get('email').trim()};go('revisao')
+  draft={names,email:fd.get('email').trim()};saveSelection();go('revisao')
  }
  if(f.id==='lookupform'){
   const code=fd.get('code').trim().toUpperCase(),status=document.querySelector('#lookup-status');
-  try{if(/^[A-Z0-9]{6}$/.test(code)&&getRecord(code)){go('reserva/'+code)}else{status.textContent='Reserva não encontrada. Confira o código e use o navegador em que fez a reserva.'}}catch{status.textContent='Não foi possível consultar o armazenamento deste navegador.'}
+  try{if(/^[A-Z0-9]{6}$/.test(code)&&contas.match(getRecord(code),String(fd.get('last')||'').trim())){contas.allow(code);go('reserva/'+code)}else{status.textContent='Reserva não encontrada. Confira o código e o sobrenome e use o navegador em que fez a reserva.'}}catch{status.textContent='Não foi possível consultar o armazenamento deste navegador.'}
  }
  if(f.id==='contactform'){
   const status=document.querySelector('#contact-status');
-  try{const r=getRecord(activeCode);r.email=fd.get('email').trim();localStorage.setItem(storagePrefix+activeCode,JSON.stringify(r));status.className='status';status.textContent='E-mail atualizado e salvo neste navegador.'}catch{status.className='error';status.textContent='Não foi possível salvar a alteração. Tente novamente.'}
+  try{const r=getRecord(activeCode);if(!r || !contas.canView(r))throw Error();r.email=fd.get('email').trim();localStorage.setItem(storagePrefix+activeCode,JSON.stringify(r));status.className='status';status.textContent='E-mail atualizado e salvo neste navegador.'}catch{status.className='error';status.textContent='Não foi possível salvar a alteração. Tente novamente.'}
  }
  if(f.id==='helpform'){const message=document.querySelector('#help-status');message.className='status';message.textContent='Prévia da mensagem: '+fd.get('message').trim()}
 });
 window.addEventListener('hashchange',render);
+window.addEventListener('storage',e=>{
+ if(e.key==='varion.sessao.v1'){sessionStorage.removeItem('varion.bilhete.aberto');render();}
+});
 render();

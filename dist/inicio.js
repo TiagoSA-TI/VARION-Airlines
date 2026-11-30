@@ -56,13 +56,12 @@ function home(mode){
       <div class="journey-links"><a href="#beneficios"><strong>Family, Duo e Student</strong><span>Consulte os descontos conforme o perfil dos passageiros.</span></a>
       <a href="#servicos/executiva"><strong>Executiva VARION</strong><span>Conheça a cabine do Boeing 737 MAX 8.</span></a>
       <a href="#club"><strong>Varion Club <small>Em breve</small></strong><span>Veja a proposta do clube de pontos e recompensas.</span></a></div></div></section>
-    <section class="wrap home-faq"><h2>Dúvidas de viagem</h2><div><details><summary>Como consulto minha reserva?</summary><p>Abra <a href="#reservas">Minhas viagens</a> e informe o código de seis caracteres no mesmo navegador da reserva.</p></details>
+    <section class="wrap home-faq"><h2>Dúvidas de viagem</h2><div><details><summary>Como consulto minha reserva?</summary><p>Abra <a href="#reservas">Minhas viagens</a> e informe o código e o último sobrenome fictício no navegador da reserva.</p></details>
       <details><summary>Posso reservar apenas o ônibus?</summary><p>Sim. Escolha sua rota no <a href="#buscar/transfer">transfer rodoviário</a> para consultar horários nos dois sentidos.</p></details>
       <details><summary>Preciso criar uma conta para reservar?</summary><p>Você pode concluir a reserva como visitante. Use dados de exemplo na demonstração.</p></details></div></section></div>`;
 }
 function futureService(page,part){
   const content={
-    conta:[part==='criar'?'Criar conta':'Acessar conta','As contas demonstrativas estão em preparação. Hoje você já pode reservar como visitante.','Boas-vindas VARION','Quando o benefício for lançado, a primeira compra com conta terá 5% de desconto, acumulável com apenas um benefício entre Family, Duo, Student e Varion Club.','Buscar como visitante','#buscar'],
     'check-in':['Check-in digital','O check-in estará disponível em uma próxima etapa.','Já tem uma reserva?','Consulte seus passageiros, trechos e horários usando o código da reserva.','Consultar minha viagem','#reservas'],
     club:['Varion Club','O futuro programa de fidelidade da VARION.','Pontos e recompensas','As modalidades Start, Plus e Premium estão em preparação. Os planos gratuitos Family, Duo e Student já estão disponíveis.','Ver os planos gratuitos','#beneficios']
   }[page];

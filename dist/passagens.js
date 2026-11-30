@@ -40,7 +40,7 @@ const selectionKey='varion.trechos.v2';
 function saveSelection() {
   const key=leg=>leg && [leg.number,leg.fare,leg.seats||[],leg.exitAccepted||[],leg.price,!!leg.emCampanha];
   try {
-    sessionStorage.setItem(selectionKey,JSON.stringify({query:JSON.stringify(search),ida:key(flight||outbound),volta:key(flight?.returnLeg)}));
+    sessionStorage.setItem(selectionKey,JSON.stringify({query:JSON.stringify(search),draft,ida:key(flight||outbound),volta:key(flight?.returnLeg)}));
   } catch {}
 }
 function restoreSelection() {
@@ -55,6 +55,7 @@ function restoreSelection() {
     }
     const ida=findLeg(search.from,search.to,search.date,saved.ida);
     if(!ida)return;
+    if(saved.draft?.names?.length===search.count && typeof saved.draft.email==='string')draft=saved.draft;
     if(!search.round){flight=ida;return}
     outbound=ida;
     const volta=findLeg(search.to,search.from,search.back,saved.volta);

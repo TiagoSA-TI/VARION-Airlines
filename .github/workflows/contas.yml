@@ -1,0 +1,26 @@
+name: Validar contas e reservas
+on:
+  push:
+    branches: [main]
+    paths: ['dist/**', 'tests/**', '.github/workflows/contas.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reservas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar distribuição estática e regras de transporte
+        run: |
+          for script in dist/*.js; do node --check "$script"; done
+          node tests/transporte.test.cjs
+      - name: Preparar navegador
+        run: |
+          npm install --prefix "$RUNNER_TEMP/varion-browser" --no-save playwright@1.56.1
+          "$RUNNER_TEMP/varion-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Exercitar compra, conta e consulta em dois tamanhos de tela
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory dist >/tmp/varion-http.log 2>&1 &
+          NODE_PATH="$RUNNER_TEMP/varion-browser/node_modules" node tests/contas.cjs
