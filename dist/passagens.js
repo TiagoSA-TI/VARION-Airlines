@@ -38,7 +38,7 @@ function setPlanFromResults(){plan={...search,party:partyFor(search),back:search
 // Mantém o valor escolhido durante a reserva, inclusive se a data da consulta mudar.
 const selectionKey='varion.trechos.v2';
 function saveSelection() {
-  const key=leg=>leg && [leg.number,leg.fare,leg.seats||[],leg.exitAccepted||[],leg.price,!!leg.emCampanha];
+  const key=leg=>leg && [leg.number,leg.fare,leg.seats||[],leg.exitAccepted||[],leg.price,!!leg.emCampanha,leg.segments?.map(key)];
   try {
     sessionStorage.setItem(selectionKey,JSON.stringify({query:JSON.stringify(search),draft,ida:key(flight||outbound),volta:key(flight?.returnLeg)}));
   } catch {}
@@ -49,9 +49,9 @@ function restoreSelection() {
     if(!saved || saved.query!==JSON.stringify(search))return;
     function findLeg(from,to,date,key) {
       if(!key)return null;
-      const f=rede.voos(from,to,date).find(item=>item.number===key[0]);
+      const f=rede.itinerarios(from,to,date,today(),seatCount(search),from===search.to && outbound?outbound.end+45*60000:0).find(item=>item.number===key[0]);
       const fare=f?.tarifas.find(t=>t.nome===key[1] && t.lugares>=seatCount(search));
-      return fare?{...f,fare:fare.nome,emCampanha:key[5]??fare.emCampanha,price:Number.isFinite(key[4]) && key[4]>=0?key[4]:fare.valor,seats:restoredSeats({...f,fare:fare.nome},key[2],seatCount(search),search,key[3]),exitAccepted:key[3]||[]}:null;
+      return fare?selectJourney(f,fare,key):null;
     }
     const ida=findLeg(search.from,search.to,search.date,saved.ida);
     if(!ida)return;
@@ -97,7 +97,7 @@ function legQuery(back) {return back?{from:search.to,to:search.from,date:search.
 let dataCotacao;
 function optionsFor(back,date) {
   const q=legQuery(back);
-  return rede.voos(q.from,q.to,date,dataCotacao).filter(f=>!back||!outbound||f.start>=outbound.end+45*60000);
+  return rede.itinerarios(q.from,q.to,date,dataCotacao||today(),seatCount(search),back && outbound?outbound.end+45*60000:0);
 }
 function lowest(back,date){
   const prices=optionsFor(back,date).flatMap(f=>f.tarifas.filter(t=>t.lugares>=seatCount(search)).map(t=>beneficios.tarifa(search,t,back?outbound:null).final));
@@ -117,13 +117,29 @@ function results(back=false) {
   }
   return '<div class="wrap sub results-page">'+homeLink+'<div class="results-toolbar"><span class="eyebrow">'+(back?'Volta · 2 de 2':search.round?'Ida · 1 de 2':'Somente ida')+'</span><a href="#buscar">Alterar busca ↗</a></div><h1>'+routeName(q)+'</h1><p class="lead">'+dateText(q.date)+' · '+passengerDescription(partyFor(search))+' · Horários locais</p>'+(back?'<p class="chosen-leg">Ida selecionada · '+outbound.number+' · '+dateText(outbound.date)+' às '+outbound.departure+' <a href="#voos">Alterar ida</a></p>':'')+beneficios.declaracao(search)+'<h2 class="date-title">Compare as datas</h2><div class="date-strip" aria-label="Menor tarifa disponível por data">'+strip+'</div><p class="result-note">O comparador de datas mostra o total do grupo por trecho. Abra um voo para ver as tarifas e o desconto aplicável.</p>'+empty+flights+'</div>';
 }
+function selectJourney(f,t,saved){
+  const leg={...f,fare:t.nome,price:saved?.[4]??t.valor,emCampanha:saved?.[5]??t.emCampanha};
+  if(f.segments){
+    leg.segments=f.segments.map((part,i)=>selectJourney(part,t.parts[i],saved?.[6]?.[i]));
+  }else{
+    leg.exitAccepted=saved?.[3]||[];
+    leg.seats=restoredSeats(leg,saved?.[2]||[],seatCount(search),search,leg.exitAccepted);
+  }
+  return leg;
+}
 function selectFare(value,back){
   const [i,j]=value.split('-').map(Number),f=optionsFor(back,legQuery(back).date)[i],t=f?.tarifas[j];
   if(!t||t.lugares<seatCount(search))return;
   const previous=back?flight?.returnLeg:(flight||outbound);
   const same=previous?.date===f.date && previous?.number===f.number;
-  const leg={...f,fare:t.nome,price:t.valor,emCampanha:t.emCampanha,exitAccepted:same?previous.exitAccepted||[]:[]};
-  leg.seats=restoredSeats(leg,same?previous.seats:[],seatCount(search),search,leg.exitAccepted);
+  const leg=selectJourney(f,t);
+  if(same){
+    directionLegs(leg).forEach((part,index)=>{
+      const old=directionLegs(previous)[index];
+      part.exitAccepted=old.exitAccepted||[];
+      part.seats=restoredSeats(part,old.seats,seatCount(search),search,part.exitAccepted);
+    });
+  }
   if(!back && search.round){outbound=leg;if(!same)flight=null;else if(flight)flight={...leg,returnLeg:flight.returnLeg};saveSelection();go('voos/volta');return}
   flight=back?{...outbound,returnLeg:leg}:leg;saveSelection();go('assentos');
 }

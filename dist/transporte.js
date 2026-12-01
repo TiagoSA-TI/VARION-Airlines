@@ -13,7 +13,7 @@ const transporte=(()=>{
  function clear(){state={id:'',items:{}};persist()}
  function groups(q,f){
   if(!f)return [];
-  return bookingLegs(f).flatMap((l,i)=>{
+  return [f,f.returnLeg].filter(Boolean).flatMap((l,i)=>{
    const international=rede.aeroportos[l.from]?.pais!=='Brasil'||rede.aeroportos[l.to]?.pais!=='Brasil';
    return [['to',l.from],['from',l.to]].flatMap(([d,code])=>{
     const r=C.get(code);if(!r)return [];

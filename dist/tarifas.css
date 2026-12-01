@@ -29,3 +29,5 @@
 @media(prefers-reduced-motion:no-preference){.exec-hero>div,.exec-moments{animation:seat-enter .32s ease-out}}
 @media(prefers-reduced-motion:reduce){.fare-fold,.flight-toggle,.fare-low i{transition:none}}
 .fare-column details{font-size:.78rem;color:#142d59}.fare-column summary{cursor:pointer;padding:5px 0;font-weight:650}
+
+.connection-detail{padding:.6rem 1rem;border-top:1px solid #e8e2ee}.connection-detail summary{color:#54269b;font-weight:600;cursor:pointer}.connection-detail p{margin:.75rem 0;font-size:.9rem}

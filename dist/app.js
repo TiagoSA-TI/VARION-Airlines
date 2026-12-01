@@ -47,14 +47,16 @@ function summary(q,f,names=[],savedExtra,savedBenefit,savedTransport,savedWelcom
  const legs=bookingLegs(f),{beneficio,passagens,adicionais,total}=precificacao.resumo(q,f,savedExtra,savedBenefit);
  const welcome=savedWelcome===undefined?contas.discount(contas.current(),{beneficio,passagens},f):savedWelcome;
  const details=legs.map((leg,i)=>{
-   const items=[[i?'Volta':'Ida',leg.from?routeName(leg):routeName(q)],['Data',dateText(leg.date||q.date)],['Voo',esc(leg.number)]];
+   const items=[[legDirection(f,i),leg.from?routeName(leg):routeName(q)],['Data',dateText(leg.date||q.date)],['Voo',esc(leg.number)]];
    if(frota[leg.aircraft])items.push(['Aeronave',frota[leg.aircraft].name+(leg.capacity?' · '+leg.capacity+' assentos':'')]);
    items.push(['Horário local',esc(leg.departure)+' – '+esc(arrivalLabel(leg))],['Tarifa',esc(leg.fare||'Econômica')],[beneficio.plano?'Por pessoa, antes do desconto':'Por passageiro com assento',money(leg.price)]);
    if(frota[leg.aircraft])items.push(['Assentos',Array.from({length:seatCount(q)},(_,j)=>esc(names[j]||travelerTitle(q,j))+' · '+(esc(leg.seats?.[j])||'A definir')).join('<br>')]);
+   if(i && legDirection(f,i)===legDirection(f,i-1))
+     items.unshift(['Tempo de conexão',city(leg.from)+' · '+duration((leg.start-legs[i-1].end)/60000)]);
    return rows(items);
  }).join('');
  const prices=[['Passageiros',passengerDescription(partyFor(q))]];
- if(frota[f.aircraft])prices.push([beneficio.plano?'Passagens com desconto':'Passagens',money(passagens)],['Adicional de assentos',money(adicionais)]);
+ if(frota[legs[0].aircraft])prices.push([beneficio.plano?'Passagens com desconto':'Passagens',money(passagens)],['Adicional de assentos',money(adicionais)]);
  if(welcome)prices.push(['Boas-vindas VARION · 5% nas passagens','− '+money(welcome/100)]);
  return details+beneficios.detalhe(beneficio)+transporte.details(ground,names)+rows([...prices,...transporte.priceRows(ground),['Total da viagem',money((Math.round(total*100)-welcome+groundPrice.total)/100),'total']]);
 }
@@ -83,7 +85,7 @@ function company() {
  return `<div class="wrap sub company-view">${homeLink}
  <article class="company-story"><div><h1>A companhia</h1>
  <p class="company-intro">De Minas para a América do Sul.</p>
- <p>Nossa sede e nosso principal aeroporto de conexão ficam em Confins, na região de Belo Horizonte. Daqui, a VARION liga Minas Gerais a oito destinos no Brasil e seis no exterior.</p>
+ <p>Nossa sede e nosso principal aeroporto de conexão ficam em Confins, na região de Belo Horizonte. Daqui, a VARION liga Minas Gerais a treze destinos no Brasil e seis no exterior.</p>
  <p>Por trás de cada viagem, as equipes de tecnologia, logística, vendas e atendimento trabalham juntas, da escolha do voo ao portão de embarque.</p>
  <a class="company-more" href="#companhia/quem-somos">Quem somos <span aria-hidden="true">→</span></a>
  <small>Tecnologia e Inovação</small></div>

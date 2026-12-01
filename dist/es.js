@@ -2,6 +2,11 @@
 // Keys are the original interface copy. Proper names, account identifiers and
 // airport codes keep their original spelling.
 const esMessages = {
+  "Ver conexão": "Ver conexión",
+  "Tempo de conexão": "Tiempo de conexión",
+  "1 conexão": "1 conexión",
+  "2 conexões": "2 conexiones",
+  "Escolher assentos do próximo voo": "Elegir asientos del próximo vuelo",
   "Inverter trajeto": "Invertir trayecto",
   "De onde você vai sair?": "¿Desde dónde sales?",
   "Para onde você quer ir?": "¿A dónde quieres ir?",
@@ -243,7 +248,7 @@ const esMessages = {
   "Com desconto": "Con descuento",
   "Benefício aplicado": "Beneficio aplicado",
   "Nossos destinos": "Nuestros destinos",
-  "Oito destinos no Brasil e seis na América do Sul, com voos diretos de Confins.": "Ocho destinos en Brasil y seis en otros países de América del Sur, con vuelos directos desde Confins.",
+  "Treze destinos no Brasil e seis na América do Sul, com voos diretos de Confins.": "Trece destinos en Brasil y seis en otros países de América del Sur, con vuelos directos desde Confins.",
   "Explorar no mapa": "Explorar en el mapa",
   "América do Sul": "América del Sur",
   "Destinos internacionais": "Destinos internacionales",
@@ -388,7 +393,7 @@ const esMessages = {
   "Salvar alteração": "Guardar cambio",
   "Consultar outra reserva": "Consultar otra reserva",
   "De Minas para a América do Sul.": "De Minas a América del Sur.",
-  "Nossa sede e nosso principal aeroporto de conexão ficam em Confins, na região de Belo Horizonte. Daqui, a VARION liga Minas Gerais a oito destinos no Brasil e seis no exterior.": "Nuestra sede y nuestro principal aeropuerto de conexión están en Confins, en la región de Belo Horizonte. Desde aquí, VARION conecta Minas Gerais con ocho destinos en Brasil y seis en el exterior.",
+  "Nossa sede e nosso principal aeroporto de conexão ficam em Confins, na região de Belo Horizonte. Daqui, a VARION liga Minas Gerais a treze destinos no Brasil e seis no exterior.": "Nuestra sede y nuestro principal aeropuerto de conexión están en Confins, en la región de Belo Horizonte. Desde aquí, VARION conecta Minas Gerais con trece destinos en Brasil y seis en el exterior.",
   "Por trás de cada viagem, as equipes de tecnologia, logística, vendas e atendimento trabalham juntas, da escolha do voo ao portão de embarque.": "Detrás de cada viaje, los equipos de tecnología, logística, ventas y atención trabajan juntos desde la elección del vuelo hasta la puerta de embarque.",
   "Tecnologia e Inovação": "Tecnología e Innovación",
   "Dúvidas frequentes": "Preguntas frecuentes",

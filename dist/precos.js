@@ -4,6 +4,7 @@ const precificacao = (() => {
   const referencias = {
     GRU:[685,420], GIG:[850,750], BSB:[780,480], POA:[900,540],
     SSA:[980,1010], REC:[1100,650], CWB:[820,660], FOR:[1000,540],
+    BEL:[1500,1250], BVB:[2100,1800], MCP:[1750,1450], PVH:[1800,1500], RBR:[1950,1600],
     EZE:[2800,2800], SCL:[1800,2000], MVD:[2200,1850],
     ASU:[1600,1350], LIM:[2650,2300], BOG:[2900,2450]
   };
@@ -39,7 +40,7 @@ const precificacao = (() => {
     return faixas.find(([limite])=>dias<=limite)[1];
   }
   function tarifas(rota,saida,compra,lugaresEconomica,voo) {
-    const [novembro,fevereiro]=referencias[rota.code];
+    const [novembro,fevereiro]=rota.referencia||referencias[rota.code];
     const [peso,ajuste]=meses[Number(saida.data.slice(5,7))-1];
     const referenciaCentavos=novembro*peso+fevereiro*(100-peso);
     const hora=Number(saida.hora.slice(0,2));

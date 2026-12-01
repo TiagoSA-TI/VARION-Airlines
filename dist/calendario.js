@@ -36,9 +36,10 @@ const calendario = (() => {
   function reason(d) {
     if(d<earliest)return 'Data passada';
     if(step==='back' && d<edit.date)return 'Anterior à ida';
-    if(plan.from && plan.to) {
-      const route=rede.porCodigo[plan.from===rede.hub?plan.to:plan.from];
-      if(route && !route.dias.includes(new Date(d+'T12:00:00Z').getUTCDay()))return 'Sem voo nesta rota';
+    const origin=step==='back'?plan.to:plan.from;
+    if(origin){
+      const weekday=new Date(d+'T12:00Z').getUTCDay();
+      if(!rede.ligacoes.some(r=>(r.base===origin||r.code===origin) && r.dias.includes(weekday)))return 'Sem voo nesta rota';
     }
     return '';
   }

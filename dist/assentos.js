@@ -53,7 +53,7 @@ const cabine=(()=>{
     }).join('')}</div><div class="seat-legend"><h3>Disponibilidade</h3>${[['available','Disponível'],...Object.entries(stateNames).filter(([key])=>key!=='other'||model().businessRows)].map(([s,label])=>`<span>${sample('standard',s)}${label}</span>`).join('')}</div>`;
   }
   function legTabs(){
-    return bookingLegs(flight).map((l,i)=>`<button type="button" data-seat-leg="${i}" aria-pressed="${i===legIndex}"><span>${i?'Volta':'Ida'} · ${dateText(l.date)}</span><strong>${city(l.from)} <i aria-hidden="true">→</i> ${city(l.to)}</strong></button>`).join('');
+    return bookingLegs(flight).map((l,i)=>`<button type="button" data-seat-leg="${i}" aria-pressed="${i===legIndex}"><span>${legDirection(flight,i)} · ${dateText(l.date)}</span><strong>${city(l.from)} <i aria-hidden="true">→</i> ${city(l.to)}</strong></button>`).join('');
   }
   function mapHeader(){
     const m=model(),l=leg();
@@ -107,14 +107,14 @@ const cabine=(()=>{
     }).join('');
   }
   function nextLabel(){
-    if(!legIndex&&flight.returnLeg)return 'Escolher assentos da volta';
+    if(legIndex+1<bookingLegs(flight).length)return 'Escolher assentos do próximo voo';
     return bookingLegs(flight).some(l=>l.seats?.some(Boolean))?'Continuar com a seleção':'Continuar sem escolher';
   }
   function side(){
     const p=partyFor(search),l=leg();
     return `<h2>Passageiros</h2><p class="side-leg">${l.from} → ${l.to} · ${l.departure} – ${arrivalLabel(l)}</p><div class="seat-roster">${roster()}</div>${p.infants?'<p class="seat-infants">Bebês de colo viajam sem assento próprio.</p>':''}
       <div class="seat-bill">${amount()}</div><button type="button" class="primary seat-next" data-seat-next>${nextLabel()} <i aria-hidden="true">→</i></button>
-      ${!legIndex&&flight.returnLeg?'<button type="button" class="seat-later" data-seat-finish>Continuar para os dados dos passageiros</button>':''}<p class="seat-note">Você pode deixar lugares em aberto para depois, sem custo nesta etapa.</p>`;
+      ${legIndex+1<bookingLegs(flight).length?'<button type="button" class="seat-later" data-seat-finish>Continuar para os dados dos passageiros</button>':''}<p class="seat-note">Você pode deixar lugares em aberto para depois, sem custo nesta etapa.</p>`;
   }
   function page(){
     leaving=false;openCategory='extra';activate(0);
@@ -155,7 +155,7 @@ const cabine=(()=>{
   function saveSeat(i,s){
     const l=leg(),old=assigned(i);
     (l.seats??=[])[i]=s?.id||null;(l.exitAccepted??=[])[i]=s?.exit?s.id:null;
-    if(!legIndex && outbound){outbound.seats=l.seats;outbound.exitAccepted=l.exitAccepted}
+    if(!legIndex && outbound && !outbound.segments){outbound.seats=l.seats;outbound.exitAccepted=l.exitAccepted}
     saveSelection();
     if(s){const next=Array.from({length:seatCount(search)},(_,idx)=>idx).find(idx=>!assigned(idx));passenger=next??i}else passenger=i;
     repaint(old,s?.id,s?null:'[data-seat-person="'+i+'"]');
@@ -192,7 +192,7 @@ const cabine=(()=>{
     if(btn.hasAttribute('data-seat-leg')){switchLeg(Number(btn.dataset.seatLeg));return}
     if(btn.hasAttribute('data-seat-person')){passenger=Number(btn.dataset.seatPerson);repaint(null,null,'[data-seat-person="'+passenger+'"]');say('Escolhendo para <strong>'+person(passenger)+'</strong>');return}
     if(btn.hasAttribute('data-seat-remove')){saveSeat(Number(btn.dataset.seatRemove),null);return}
-    if(btn.hasAttribute('data-seat-next')&&!legIndex&&flight.returnLeg){switchLeg(1);return}
+    if(btn.hasAttribute('data-seat-next')&&legIndex+1<bookingLegs(flight).length){switchLeg(legIndex+1);return}
     if(btn.hasAttribute('data-seat-next')||btn.hasAttribute('data-seat-finish'))finish();
   }
   function focusSeat(g){

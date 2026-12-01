@@ -31,9 +31,13 @@ const beneficios = (() => {
       trechos:custos.map((c,i)=>({original:c*qtd/100,economia:descontos[i]/100,final:(c*qtd-descontos[i])/100}))};
   }
   function tarifa(q,t,ida){
-    const perna={price:t.valor,emCampanha:t.emCampanha};
-    const quote=cotar(q,ida?[ida,perna]:[perna]);
-    return {...quote,...quote.trechos.at(-1)};
+    const atuais=(t.parts||[t]).map(p=>({price:p.valor,emCampanha:p.emCampanha}));
+    const quote=cotar(q,[...(ida?directionLegs(ida):[]),...atuais]);
+    const totals={original:0,economia:0,final:0};
+    for(const leg of quote.trechos.slice(-atuais.length)){
+      for(const key of Object.keys(totals))totals[key]=(Math.round(totals[key]*100)+Math.round(leg[key]*100))/100;
+    }
+    return {...quote,...totals};
   }
   function detalhe(b){
     if(!b?.plano)return '';

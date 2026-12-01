@@ -67,7 +67,9 @@ function seatFees(leg,legacy=false){
   const cents=cabinSeats(leg).reduce((n,s)=>n+(selected.has(s.id)?Math.round(100*(legacy?oldFees[s.category]:s.fee)):0),0);
   return cents/100;
 }
-function bookingLegs(f){return f.returnLeg?[f,f.returnLeg]:[f]}
+function directionLegs(f){return f.segments || [f]}
+function bookingLegs(f){return f.returnLeg?[...directionLegs(f),...directionLegs(f.returnLeg)]:directionLegs(f)}
+function legDirection(f,index){return index<directionLegs(f).length?'Ida':'Volta'}
 function travelerTitle(q,index) {
   const p=partyFor(q);
   if(index<p.adults)return 'Adulto '+(index+1);
