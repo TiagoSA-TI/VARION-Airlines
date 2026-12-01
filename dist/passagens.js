@@ -71,25 +71,23 @@ function bookDestination(code,offerDate) {
   savePlan();go('buscar');
 }
 const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
-function matchAirport(value,codes) {
-  const key=normalize(value);
-  return codes.find(c=>[c,city(c),airportLabel(c),aeroportos[c].aeroporto].some(v=>normalize(v)===key));
-}
 function airportField(name,label,code) {
-  return '<div class="airport-field fieldbox">'+icon(name==='from'?'takeoff':'land')+
-    '<span><label for="airport-'+name+'">'+label+'</label><input id="airport-'+name+'" name="'+name+'" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="list-'+name+'" placeholder="Cidade ou IATA" title="Busque por cidade, país, aeroporto ou código IATA" autocomplete="off" spellcheck="false" required value="'+(code?airportLabel(code):'')+'"></span><div class="airport-list selector-panel" id="list-'+name+'" role="listbox" aria-label="'+label+'" inert></div></div>';
+  return `<button class="fieldbox route-airport" type="button" data-route-end="${name}" aria-haspopup="dialog" aria-controls="airport-dialog">
+    ${icon(name==='from'?'takeoff':'land')}<span><small>${label}</small><b>${code?airportLabel(code):'Cidade ou IATA'}</b></span></button>`;
 }
 function dateField(name,label,value) {
   return '<button class="fieldbox travel-date" type="button" data-date-field="'+name+'" aria-haspopup="dialog" aria-expanded="false">'+icon('calendar')+'<span><small>'+label+'</small><b class="'+(value?'':'placeholder')+'">'+(value?dateText(value):name==='date'?'Selecionar ida':'Adicionar volta')+'</b></span></button>';
 }
 function searchForm() {
-  return '<form id="searchform"><div class="searchgrid route-fields">'+airportField('from','Origem',plan.from)+airportField('to','Destino',plan.to)+
+  return '<form id="searchform"><div class="searchgrid route-fields"><div class="route-pair">'+airportField('from','Origem',plan.from)+'<button type="button" class="route-swap" aria-label="Inverter trajeto" title="Inverter trajeto" '+(!plan.from&&!plan.to?'disabled':'')+'><span aria-hidden="true">⇄</span></button>'+airportField('to','Destino',plan.to)+'</div>'+
     dateField('date','Data de ida',plan.date)+dateField('back','Volta (opcional)',plan.back)+
     passengersField()+'<button class="primary">'+icon('search')+' Buscar voos</button></div></form>';
 }
 function submitSearch(form) {
-  const f=form.elements,from=matchAirport(f.from.value,Object.keys(aeroportos)),to=matchAirport(f.to.value,rede.destinos(from));
-  if(!from||!to){const el=!from?f.from:f.to;el.setCustomValidity(regional.text('Selecione um aeroporto disponível na lista.'));el.reportValidity();return}
+  const {from,to}=plan;
+  if(!from || !rede.destinos(from).includes(to)){
+    form.querySelector('[data-route-end="'+(from?'to':'from')+'"]').click();return;
+  }
   if(!plan.date || plan.date<today()){calendario.abrir(form.querySelector('[data-date-field=date]'));return}
   const q={from,to,date:plan.date,back:plan.back,round:!!plan.back,count:headcount(plan.party),party:{...plan.party},students:beneficios.estudantes(plan)};
   if(!validQuery(q))return;

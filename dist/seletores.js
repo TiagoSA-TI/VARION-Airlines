@@ -42,45 +42,6 @@ function passengersField() {
     </div></div>`;
 }
 
-// An airport list stays attached to its field in the DOM even in the top layer.
-function placeAirportList(panel) {
-  const field=panel.parentElement, anchor=field.getBoundingClientRect();
-  const view=window.visualViewport, inset=8, gap=7;
-  const left=view?.offsetLeft??0, top=view?.offsetTop??0;
-  const right=left+(view?.width??document.documentElement.clientWidth);
-  const bottom=top+(view?.height??window.innerHeight)-inset;
-  let ceiling=top+inset;
-  for(const bar of document.querySelectorAll('body > header, #tech-return:not([hidden])')){
-    const rect=bar.getBoundingClientRect();
-    if(rect.height && rect.top<bottom && rect.bottom>top)
-      ceiling=Math.max(ceiling,rect.bottom+inset);
-  }
-  if(anchor.bottom<=ceiling || anchor.top>=bottom)return false;
-
-  const width=Math.min(330,right-left-2*inset);
-  const x=Math.max(left+inset,Math.min(anchor.left,right-inset-width));
-  panel.style.width=width+'px';
-  const below=Math.max(0,bottom-anchor.bottom-gap);
-  const above=Math.max(0,anchor.top-gap-ceiling);
-  // A short scrollable list below is preferable to a longer list above.
-  const up=below<Math.min(180,panel.scrollHeight+2) && above>below;
-  const available=up?above:below;
-  if(available<=12)return false;
-  panel.style.maxHeight=Math.floor(Math.min(370,available))+'px';
-  const y=up?anchor.top-gap-panel.offsetHeight:anchor.bottom+gap;
-  const floating=panel.matches('[popover]');
-  panel.style.left=(floating?x:x-anchor.left-field.clientLeft)+'px';
-  panel.style.top=(floating?y:y-anchor.top-field.clientTop)+'px';
-  panel.classList.toggle('above',up);
-  return true;
-}
-
-function positionPicker(panel){
-  if(panel.classList.contains('airport-list'))return placeAirportList(panel);
-  placeSelector(panel);
-  return true;
-}
-
 function placeSelector(panel) {
   const anchor=panel.parentElement.getBoundingClientRect(),view=window.visualViewport;
   const top=view?.offsetTop??0,left=view?.offsetLeft??0;
@@ -98,74 +59,67 @@ function placeSelector(panel) {
 
 function bindSearch(root) {
   let openPanel=null, trigger=null, edit=null;
-  const closeTimers=new WeakMap();
-  const geometryObserver=window.ResizeObserver && new ResizeObserver(reposition);
   function close() {
     if(!openPanel)return;
-    geometryObserver?.disconnect();
-    openPanel.inert=true;
-    openPanel.classList.remove('is-open');
-    if(openPanel.hasAttribute('popover')){
-      const panel=openPanel;
-      const hide=()=>{if(panel.isConnected && panel.inert)panel.hidePopover()};
-      if(matchMedia('(prefers-reduced-motion: reduce)').matches)hide();
-      else closeTimers.set(panel,setTimeout(hide,180));
-    }
+    openPanel.inert=true;openPanel.classList.remove('is-open');
     trigger.setAttribute('aria-expanded','false');
-    trigger.removeAttribute('aria-activedescendant');
     openPanel=null;trigger=null;edit=null;
   }
   function open(panel,control) {
-    const newlyOpened=panel!==openPanel;
-    if(newlyOpened)close();
-    trigger=control;openPanel=panel;
-    if(panel.classList.contains('airport-list') && typeof panel.showPopover==='function'){
-      clearTimeout(closeTimers.get(panel));
-      panel.setAttribute('popover','manual');
-      if(!panel.matches(':popover-open'))panel.showPopover();
-    }
-    if(newlyOpened && panel.classList.contains('airport-list')){
-      for(const item of [panel.parentElement,document.querySelector('body > header'),document.querySelector('.brand-horizon')])
-        if(item)geometryObserver?.observe(item);
-    }
-    if(!positionPicker(panel)){close();return}
-    panel.inert=false;panel.classList.add('is-open');
+    close();trigger=control;openPanel=panel;
+    placeSelector(panel);panel.inert=false;panel.classList.add('is-open');
     control.setAttribute('aria-expanded','true');
   }
-  function airportCodes(input) {
-    if(input.name==='to' && plan.from)return rede.destinos(plan.from);
-    if(input.name==='from' && !plan.from && plan.to)return rede.destinos(plan.to);
-    return Object.keys(aeroportos).filter(c=>input.name!=='from'||c!==plan.to);
+  const dialog=document.getElementById('airport-dialog');
+  const query=dialog.querySelector('input');
+  const results=dialog.querySelector('.airport-results');
+  let end;
+  function paintResults(){
+    const codes=end==='to' && plan.from?rede.destinos(plan.from):
+      end==='from' && !plan.from && plan.to?rede.destinos(plan.to):
+      Object.keys(aeroportos).filter(code=>end!=='from'||code!==plan.to);
+    const terms=normalize(query.value).split(/\s+/).filter(Boolean);
+    const collator=new Intl.Collator(regional.locale(),{sensitivity:'base'});
+    const found=codes.filter(code=>{
+      const {cidade,pais,aeroporto}=aeroportos[code];
+      const text=normalize([cidade,pais,aeroporto,code,spanishText(cidade),spanishText(pais)].join(' '));
+      return terms.every(word=>text.includes(word));
+    }).sort((a,b)=>collator.compare(regional.text(city(a)),regional.text(city(b)))||a.localeCompare(b));
+    results.innerHTML=found.map(code=>`<button type="button" data-airport="${code}" aria-pressed="${plan[end]===code}">
+      <span><strong>${city(code)}</strong><small>${aeroportos[code].aeroporto} · ${aeroportos[code].pais}</small></span><b>${code}</b></button>`).join('') ||
+      '<p role="status">Nenhum aeroporto encontrado. Tente outra cidade, país, aeroporto ou código.</p>';
+    results.scrollTop=0;
   }
-  function showAirports(input,filter='') {
-    const panel=input.closest('.airport-field').querySelector('.airport-list');
-    const terms=normalize(filter).split(/\s+/).filter(Boolean);
-    const found=airportCodes(input).filter(code=>{
-      const a=aeroportos[code],text=normalize([a.cidade,a.pais,spanishText(a.cidade),spanishText(a.pais),a.aeroporto,code].join(' '));
-      return terms.every(term=>text.includes(term));
-    });
-    const groups=[['Hub principal',c=>c===rede.hub],['Destinos nacionais',c=>c!==rede.hub && !rede.porCodigo[c].internacional],['Destinos internacionais',c=>rede.porCodigo[c]?.internacional]];
-    panel.innerHTML=groups.map(([label,match])=>{
-      const codes=found.filter(match);
-      if(!codes.length)return '';
-      return `<div role="group" aria-label="${label}"><div class="airport-group-title" aria-hidden="true">${label}</div>
-        ${codes.map(c=>`<div class="airport-option" id="op-${input.name}-${c}" role="option" aria-selected="${plan[input.name]===c}" data-airport="${c}">
-          <span><strong>${city(c)}</strong><small>${aeroportos[c].aeroporto} · ${aeroportos[c].pais}</small></span><b>${c}</b></div>`).join('')}</div>`;
-    }).join('') || '<p role="status">Nenhum aeroporto encontrado. Tente outra cidade, país, aeroporto ou código.</p>';
-    panel.scrollTop=0;input.removeAttribute('aria-activedescendant');open(panel,input);
-  }
-  function setAirport(input,code) {
-    plan[input.name]=code;
-    if(code)input.value=airportLabel(code);
-    if(input.name==='from' && code && plan.to && !rede.destinos(code).includes(plan.to)) {
-      plan.to='';input.form.elements.to.value='';input.form.elements.to.setCustomValidity('');
+  function syncRoute(){
+    for(const btn of root.querySelectorAll('[data-route-end]')){
+      const code=plan[btn.dataset.routeEnd];
+      btn.querySelector('b').textContent=code?airportLabel(code):'Cidade ou IATA';
     }
-    input.setCustomValidity('');savePlan();
+    root.querySelector('.route-swap').disabled=!plan.from&&!plan.to;
+    savePlan();
   }
-  function commit(input,code) {
-    setAirport(input,code);close();
-    input.closest('.airport-field').animate?.([{backgroundColor:'#eee8f8'},{backgroundColor:'#fff'}],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:240});
+  function choose(code){
+    plan[end]=code;
+    if(end==='from' && plan.to && !rede.destinos(code).includes(plan.to))plan.to='';
+    syncRoute();dialog.close();
   }
+  query.oninput=paintResults;
+  dialog.querySelector('.region-close').onclick=()=>dialog.close();
+  results.onclick=event=>{
+    const button=event.target.closest('[data-airport]');
+    if(button)choose(button.dataset.airport);
+  };
+  dialog.onkeydown=event=>{
+    const buttons=[...results.querySelectorAll('button')];
+    if(!buttons.length)return;
+    if(event.target===query && event.key==='Enter'){
+      event.preventDefault();choose(buttons[0].dataset.airport);return;
+    }
+    if(!['ArrowDown','ArrowUp'].includes(event.key))return;
+    event.preventDefault();
+    const index=buttons.indexOf(event.target);
+    buttons[event.key==='ArrowDown'?Math.min(index+1,buttons.length-1):index<0?buttons.length-1:Math.max(0,index-1)].focus();
+  };
   function paintParty(changed) {
     for(const {key} of passengerTypes) {
       const amount=openPanel.querySelector('[data-amount="'+key+'"]');
@@ -179,31 +133,24 @@ function bindSearch(root) {
     }
     openPanel.querySelector('[data-party-total]').textContent=headcount(edit)+(headcount(edit)===1?' pessoa':' pessoas');
   }
-  function settle(input) {
-    const code=matchAirport(input.value,airportCodes(input));
-    setAirport(input,code||'');
-    if(openPanel && trigger===input)close();
-  }
-  root.addEventListener('focusin',e=>{
-    if(e.target.matches('.airport-field input')){e.target.select();showAirports(e.target)}
-  });
   root.addEventListener('focusout',e=>{
-    if(e.target.matches('.airport-field input'))settle(e.target);
-    else if(openPanel && trigger?.classList.contains('party-trigger') && !openPanel.parentElement.contains(e.relatedTarget) && e.relatedTarget)close();
+    if(openPanel && e.relatedTarget && !openPanel.parentElement.contains(e.relatedTarget))close();
   });
-  root.addEventListener('input',e=>{
-    if(!e.target.matches('.airport-field input'))return;
-    e.target.setCustomValidity('');showAirports(e.target,e.target.value);
-  });
-  root.addEventListener('mousedown',e=>{if(e.target.closest('.airport-list'))e.preventDefault()});
   root.addEventListener('click',e=>{
-    const option=e.target.closest('[data-airport]');
-    if(option){commit(option.closest('.airport-field').querySelector('input'),option.dataset.airport);return}
-    const field=e.target.closest('.airport-field');
-    if(field && !e.target.closest('.airport-list')){
-      const input=field.querySelector('input');
-      if(document.activeElement!==input)input.focus();
-      if(trigger!==input)showAirports(input);
+    const field=e.target.closest('[data-route-end]');
+    if(field){
+      close();end=field.dataset.routeEnd;
+      dialog.querySelector('h2').textContent=end==='from'?'De onde você vai sair?':'Para onde você quer ir?';
+      query.value='';paintResults();dialog.showModal();query.focus();return;
+    }
+    const swap=e.target.closest('.route-swap');
+    if(swap){
+      [plan.from,plan.to]=[plan.to,plan.from];syncRoute();
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        swap.firstElementChild.animate([{transform:'rotate(0)'},{transform:'rotate(180deg)'}],{duration:240,easing:'ease-out'});
+        for(const label of root.querySelectorAll('[data-route-end] b'))
+          label.animate([{opacity:.25},{opacity:1}],{duration:220});
+      }
       return;
     }
     const control=e.target.closest('.party-trigger');
@@ -230,28 +177,10 @@ function bindSearch(root) {
     if(e.key==='Escape' && openPanel){
       e.preventDefault();const control=trigger;close();control.focus({preventScroll:true});return;
     }
-    const input=e.target;
-    if(!input.matches('.airport-field input'))return;
-    if(e.key==='Enter' && openPanel && trigger===input){
-      e.preventDefault();
-      const opts=openPanel.querySelectorAll('[data-airport]');
-      const active=document.getElementById(input.getAttribute('aria-activedescendant')) || (opts.length===1?opts[0]:null);
-      const code=active?.dataset.airport || matchAirport(input.value,airportCodes(input));
-      if(code)commit(input,code);
-      return;
-    }
-    if(!['ArrowDown','ArrowUp'].includes(e.key))return;
-    e.preventDefault();if(trigger!==input)showAirports(input);
-    const opts=[...openPanel.querySelectorAll('[data-airport]')];if(!opts.length)return;
-    const index=opts.findIndex(o=>o.id===input.getAttribute('aria-activedescendant'));
-    const next=e.key==='ArrowDown'?(index+1)%opts.length:(index<=0?opts.length:index)-1;
-    for(const opt of opts)opt.classList.toggle('active-option',opt===opts[next]);
-    input.setAttribute('aria-activedescendant',opts[next].id);opts[next].scrollIntoView({block:'nearest'});
   });
-  function reposition(){if(openPanel && (!openPanel.isConnected || !positionPicker(openPanel)))close()}
+  function reposition(){if(openPanel){if(openPanel.isConnected)placeSelector(openPanel);else close()}}
   window.addEventListener('resize',reposition);
   window.visualViewport?.addEventListener('resize',reposition);
   window.addEventListener('scroll',reposition,{passive:true});
-  window.visualViewport?.addEventListener('scroll',()=>{if(openPanel?.classList.contains('airport-list'))reposition()});
-  window.addEventListener('hashchange',close);
+  window.addEventListener('hashchange',()=>{close();if(dialog.open)dialog.close()});
 }

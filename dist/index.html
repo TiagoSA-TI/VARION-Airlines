@@ -81,6 +81,13 @@
       <button value="apply" class="primary">Aplicar preferências</button>
     </form>
   </dialog>
+  <dialog id="airport-dialog" aria-labelledby="airport-title">
+    <div class="airport-window">
+      <div class="airport-heading"><h2 id="airport-title"></h2><button class="region-close" type="button" aria-label="Fechar">×</button></div>
+      <label class="airport-query"><i data-icon="search"></i><input type="search" autofocus autocomplete="off" aria-label="Buscar aeroporto" placeholder="Cidade, país, aeroporto ou IATA"></label>
+      <div class="airport-results"></div>
+    </div>
+  </dialog>
   <main id="main" tabindex="-1">
     <div id="route-content" tabindex="-1"></div>
     <section id="canva-show" aria-label="Tecnologia e Inovação" hidden>

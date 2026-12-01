@@ -2,6 +2,11 @@
 // Keys are the original interface copy. Proper names, account identifiers and
 // airport codes keep their original spelling.
 const esMessages = {
+  "Inverter trajeto": "Invertir trayecto",
+  "De onde você vai sair?": "¿Desde dónde sales?",
+  "Para onde você quer ir?": "¿A dónde quieres ir?",
+  "Buscar aeroporto": "Buscar aeropuerto",
+  "Cidade, país, aeroporto ou IATA": "Ciudad, país, aeropuerto o IATA",
   "Preferências de viagem": "Preferencias de viaje",
   "País e moeda": "País y moneda",
   "Aplicar preferências": "Aplicar preferencias",
