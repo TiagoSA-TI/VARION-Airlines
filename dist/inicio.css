@@ -267,7 +267,7 @@ body:has(#tech-return:not([hidden]))>header { position:relative; }
 #searchform[data-stage] .route-pair .route-airport{padding-inline:15px 22px}
 #searchform[data-stage] .route-pair .route-airport:last-child{padding-inline:22px 15px}
 #searchform[data-stage] .route-fields > [inert],#searchform[data-stage] .route-pair > [inert],#searchform[data-stage] .search-actions[inert]{display:none!important}
-#searchform[data-stage] .route-fields > :not([inert]),#searchform[data-stage] .route-airport:not([inert]),#searchform[data-stage] .search-actions:not([inert]){animation:search-arrive .28s cubic-bezier(.2,.75,.25,1) both}
+#searchform[data-stage] .route-fields > :not([inert]),#searchform[data-stage] .route-airport:not([inert]),#searchform[data-stage] .search-actions:not([inert]){animation:search-arrive .28s cubic-bezier(.2,.75,.25,1) backwards}
 @keyframes search-arrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 #searchform .payment-options{display:block;max-width:30rem;border:0}
 #searchform .payment-options summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:#54269b;font-size:.87rem;font-weight:650;list-style:none}
@@ -289,4 +289,37 @@ body:has(#tech-return:not([hidden]))>header { position:relative; }
 @media(prefers-reduced-motion:reduce){
  #searchform[data-stage] *,#searchform[data-stage] *:after{animation:none!important;transition:none!important}
  #searchform .search-actions>.primary:hover{transform:none}
+}
+
+
+/* Keep popovers above adjacent actions, including during entrance animations. */
+.homepage #booking #searchform[data-stage] .route-fields{position:relative;z-index:2}
+#searchform[data-stage] .party-field{position:relative}
+#searchform[data-stage] .party-field:has(.is-open){z-index:20}
+#searchform[data-stage] .search-actions{position:relative;z-index:1;align-items:flex-start;margin-top:12px}
+#searchform[data-stage=ready] .search-step{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#searchform .search-extras{display:flex;flex:1;flex-wrap:wrap;align-items:flex-start;gap:8px 22px;min-width:0}
+#searchform .coupon-option,#searchform .miles-option{min-width:0;max-width:100%;font-size:.85rem}
+#searchform .coupon-option summary,#searchform .miles-link,#searchform .miles-switch{display:flex;align-items:center;gap:7px;min-height:44px;color:#54269b;font-weight:600;cursor:pointer}
+#searchform .coupon-option summary{list-style:none}
+#searchform .coupon-option summary::-webkit-details-marker{display:none}
+#searchform .coupon-option summary:before{content:'+';font-size:1.1rem;transition:transform .2s ease}
+#searchform .coupon-option[open] summary:before{transform:rotate(45deg)}
+#searchform .coupon-option .promo-code,#searchform .miles-option input[name=miles]{box-sizing:border-box;width:100%;min-width:0;border:1px solid #d9d4e2;border-radius:9px;padding:11px 12px;font:inherit;color:var(--blue);background:white}
+#searchform .coupon-option[open]{flex:1 1 220px;max-width:300px}
+#searchform .coupon-option[open] .promo-code{animation:search-arrive .22s ease-out backwards}
+#searchform .miles-option:has(#miles-panel:not([hidden])){flex:1 1 220px;max-width:300px}
+#searchform .miles-option #miles-panel{background:transparent;padding:0 0 6px}
+#searchform .miles-switch input{width:17px;height:17px;flex:none}
+#searchform .miles-link{text-decoration:none}
+#searchform .miles-link:hover,#searchform .coupon-option summary:hover{text-decoration:underline}
+#searchform .search-actions>.primary{flex:none;min-height:44px}
+@media(min-width:681px) and (max-width:1050px){
+ .homepage #booking #searchform[data-stage] .route-pair{flex:1 0 100%}
+}
+@media(max-width:680px){
+ #searchform[data-stage] .search-actions{display:flex;flex-direction:column;gap:6px}
+ #searchform .search-extras{width:100%;gap:0 18px}
+ #searchform .coupon-option[open],#searchform .miles-option:has(#miles-panel:not([hidden])){flex-basis:100%;max-width:100%}
+ #searchform .search-actions>.primary{width:100%}
 }
