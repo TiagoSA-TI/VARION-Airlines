@@ -217,7 +217,7 @@ body:has(#tech-return:not([hidden]))>header { position:relative; }
 .trip-type label:has(:checked) {color:var(--purple)}
 .trip-type label:has(:focus-visible) {outline:2px solid var(--purple);border-radius:24px}
 
-.flight-search-toggle {display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-left:auto;padding:0 8px;border:0;border-radius:8px;background:transparent;color:var(--purple);font:inherit;font-size:.85rem;font-weight:650;cursor:pointer}
+.flight-search-toggle {display:grid;place-items:center;width:44px;height:44px;margin-left:auto;padding:0;border:0;border-radius:8px;background:transparent;color:var(--purple);cursor:pointer}
 .flight-search-toggle:hover {background:#f6f1fa}
 .flight-search-toggle svg {flex:none;transition:transform .26s ease}
 .flight-search-toggle[aria-expanded=true] svg {transform:rotate(180deg)}
@@ -255,6 +255,7 @@ body:has(#tech-return:not([hidden]))>header { position:relative; }
 .flight-search-actions .primary:hover {box-shadow:0 4px 12px #4b078d30}
 .flight-miles {display:flex;align-items:center;gap:9px;min-height:44px;margin-right:auto;color:var(--ink);font-size:.88rem;font-weight:600;cursor:pointer}
 .flight-miles input {accent-color:var(--purple);width:18px;height:18px;margin:0;flex:none}
+a.flight-miles {color:var(--purple);text-decoration:underline;text-underline-offset:3px}
 
 @media(max-width:560px) {
   #searchform .route-pair {grid-template-columns:1fr}
@@ -266,8 +267,6 @@ body:has(#tech-return:not([hidden]))>header { position:relative; }
   .flight-search-actions .primary {width:100%}
 }
 @media(max-width:380px) {
-  .flight-search-toggle {position:relative;justify-content:center;width:44px}
-  .flight-search-toggle span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   #searchform .flight-promo input {font-size:1rem}
 }
 @media(prefers-reduced-motion:reduce) {

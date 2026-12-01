@@ -3,9 +3,9 @@ const cliente = (() => {
   const select = (label,key,options,value) => '<label class="formfield">'+label+'<select name="'+key+'">'+options.map(s=>'<option '+(s===value?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>';
   const button = (text,href,cls='secondary') => '<a class="'+cls+'" href="#'+href+'">'+text+'</a>';
   const message = '<p class="error" data-account-status role="status"></p>';
-  const routes = ['passageiros','revisao'];
+  const routes = ['passageiros','revisao','buscar'];
   function suffix(ret) { return routes.includes(ret)?'/'+ret:''; }
-  function next(ret) { go(routes.includes(ret) && flight?ret:'conta'); }
+  function next(ret) { go(ret==='buscar' || (routes.includes(ret) && flight)?ret:'conta'); }
   function header(page) {
     const tail=suffix(page);
     const links=document.querySelector('.account-links'), p=contas.current();
@@ -31,7 +31,7 @@ const cliente = (() => {
     return section(title,'Ambiente demonstrativo. Use apenas os dados fictícios gerados aqui.',
       '<div class="account-layout"><aside class="account-cover"><span>Boas-vindas VARION</span><h2>Sua primeira viagem com 5% OFF.</h2><p>O desconto entra automaticamente nas passagens elegíveis ao confirmar com sua conta.</p></aside><div>'+form+
       '<details class="demo-picker"><summary>Contas para apresentação</summary>'+contas.personas.map(([key,name,scene])=>'<button type="button" data-persona="'+key+'"><strong>'+name+'</strong><span>'+scene+' →</span></button>').join('')+'</details></div></div>'+
-      (tail?button('Voltar à reserva',ret,'link'):''));
+      (tail?button(ret==='buscar'?'Voltar à busca':'Voltar à reserva',ret,'link'):''));
   }
   function tripList(list) {
     return list.length?list.map(r=>'<a class="journey" href="#reserva/'+esc(r.code)+'"><strong>'+esc(routeName(r.query))+'</strong><span>'+dateText(r.query.date)+' · '+esc(r.flight.number)+'</span><small>'+esc(r.scene || (r.flight.end<Date.now()?'Concluída':'Confirmada'))+' · '+esc(r.code)+'</small></a>').join(''):'<p>Nenhuma viagem nesta lista.</p>';

@@ -3,8 +3,8 @@
 // airport codes keep their original spelling.
 const esMessages = {
   "Código promocional":"Código promocional",
-  "Expandir busca":"Ampliar búsqueda",
-  "Recolher busca":"Contraer búsqueda",
+  "Detalhes da busca":"Detalles de la búsqueda",
+  "Voltar à busca":"Volver a la búsqueda",
   "Opcional":"Opcional",
   "Usar milhas + dinheiro":"Usar millas + dinero",
   "Quantidade de milhas":"Cantidad de millas",
@@ -519,6 +519,8 @@ function spanishText(raw){
     const key=part.trim();
     if(Object.hasOwn(esMessages,key))return part.replace(key,()=>esMessages[key]);
     if(!key)return part;
+    if(/^\d+ dias? de viagem$/.test(key))
+      return part.replace(/(dias?) de viagem/,(_,days)=>(days==='dia'?'día':'días')+' de viaje');
     if(/\s[·|↗→]\s|[↗→]$|^←\s/.test(key))
       return part.split(/(\s*[·|↗→←]\s*)/).map(s=>/[·|↗→←]/.test(s)?s:translate(s)).join('');
     if(/ de (?:\d{4}|[a-zç]+ de \d{4})/i.test(key))

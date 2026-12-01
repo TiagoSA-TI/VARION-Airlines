@@ -85,14 +85,17 @@ function dateField(name,label,value) {
 function searchForm() {
   const profile=contas.current(),balance=contas.mileBalance(profile);
   const useMiles=profile?.id===plan.milesOwner && plan.miles>0;
+  const expanded=location.hash==='#buscar' || Boolean(plan.from && plan.to);
+  const milesOption=balance>0
+    ? `<label class="flight-miles"><input type="checkbox" name="useMiles" ${useMiles?'checked':''}>Usar milhas</label>`
+    : !profile?'<a class="flight-miles" href="#conta/acessar/buscar">Usar milhas</a>':'';
   return `<form id="searchform" data-round="${plan.round}">
     <div class="flight-search-header">
       <div class="trip-type" role="radiogroup" aria-label="Tipo de viagem">
         <label><input type="radio" name="tripType" value="round" ${plan.round?'checked':''}><span>Ida e volta</span></label>
         <label><input type="radio" name="tripType" value="one" ${plan.round?'':'checked'}><span>Somente ida</span></label>
       </div>
-      <button type="button" class="flight-search-toggle" aria-controls="flight-search-options" aria-expanded="false">
-        <span data-search-toggle-label>Expandir busca</span>
+      <button type="button" class="flight-search-toggle" aria-label="Detalhes da busca" aria-controls="flight-search-options" aria-expanded="${expanded}">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
     </div>
@@ -103,7 +106,7 @@ function searchForm() {
       </button>
       ${airportField('to','Destino',plan.to)}
     </div>
-    <div id="flight-search-options" class="flight-search-options" inert>
+    <div id="flight-search-options" class="flight-search-options" ${expanded?'':'inert'}>
       <div class="flight-search-inner">
         <div class="flight-search-fields">
           <div class="flight-search-dates">
@@ -117,9 +120,7 @@ function searchForm() {
           </label>
         </div>
         <div class="flight-search-actions">
-          ${profile?.demo && balance>0?`<label class="flight-miles">
-            <input type="checkbox" name="useMiles" ${useMiles?'checked':''}><span>Usar milhas + dinheiro</span>
-          </label>`:''}
+          ${milesOption}
           <button class="primary" type="submit">${icon('search')} Buscar voos</button>
         </div>
       </div>

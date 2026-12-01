@@ -11,6 +11,7 @@ const calendario = (() => {
       <button type="button" data-cal="date"><small>Ida</small><strong></strong></button>
       <button type="button" data-cal="back"><small>Volta</small><strong></strong></button>
     </div>
+    <p class="cal-duration" role="status"></p>
     <div class="cal-nav"><button type="button" data-cal="prev" aria-label="Mês anterior">‹</button>
       <p class="cal-instruction" aria-live="polite"></p>
       <button type="button" data-cal="next" aria-label="Próximo mês">›</button></div>
@@ -20,6 +21,7 @@ const calendario = (() => {
       <button type="button" class="primary" data-cal="apply">Confirmar</button></div>`;
   document.body.append(dialog);
   const months = dialog.querySelector('.cal-months');
+  const duration = dialog.querySelector('.cal-duration');
   const action = name => dialog.querySelector('[data-cal="'+name+'"]');
   const compact = matchMedia('(max-width:650px)');
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
@@ -68,6 +70,12 @@ const calendario = (() => {
     action('remove').hidden=!edit.back;
     action('clear').disabled=!edit.date && !edit.back;
     action('apply').disabled=(!edit.date && !plan.date) || (plan.round && !!edit.date && !edit.back);
+    if(plan.round && edit.date && edit.back){
+      const days=(Date.parse(edit.back)-Date.parse(edit.date))/86400000;
+      duration.textContent=days+(days===1?' dia de viagem':' dias de viagem');
+    }else{
+      duration.textContent='';
+    }
     dialog.querySelector('.cal-instruction').textContent=step==='date'?'Escolha a ida':'Escolha a volta';
     months.innerHTML=monthMarkup(first)+(compact.matches?'':monthMarkup(shiftMonth(first,1)));
     if(animate && !reduced.matches)months.animate([{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:150,easing:'ease-out'});

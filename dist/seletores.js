@@ -59,9 +59,12 @@ function placeSelector(panel) {
 
 function setSearchExpanded(form,expanded) {
   const button=form.querySelector('.flight-search-toggle');
+  const options=form.querySelector('.flight-search-options');
+  if(options.inert===!expanded)return;
+  if(!expanded && options.contains(document.activeElement))button.focus();
   button.setAttribute('aria-expanded',String(expanded));
-  button.querySelector('[data-search-toggle-label]').textContent=expanded?'Recolher busca':'Expandir busca';
-  form.querySelector('.flight-search-options').inert=!expanded;
+  options.inert=!expanded;
+  if(expanded)options.querySelector('[data-date-field="date"]').focus();
 }
 
 function bindSearch(root) {

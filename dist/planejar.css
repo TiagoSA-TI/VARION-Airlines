@@ -36,6 +36,7 @@ html {scrollbar-gutter:stable}
 .cal-selection small {color:var(--muted);font-size:.72rem}
 .cal-selection strong {font-size:.95rem}
 .cal-selection button[aria-pressed=true] {border-color:var(--purple);background:#f5f1fa}
+.cal-duration:not(:empty) {margin:6px 20px 0;color:var(--purple);text-align:center;font-size:.85rem;font-weight:650}
 .cal-nav {display:flex;align-items:center;justify-content:space-between;padding:12px 20px 4px}
 .cal-instruction {font-size:.82rem;font-weight:600;color:var(--purple)}
 .cal-scroll {overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:0 20px 12px}
