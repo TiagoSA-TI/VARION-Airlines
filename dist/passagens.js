@@ -88,21 +88,25 @@ function searchForm() {
     <label><input type="radio" name="tripType" value="round" ${plan.round?'checked':''}><span>Ida e volta</span></label></div>`;
   const profile=contas.current(),balance=contas.mileBalance(profile);
   const requested=profile?.demo && profile.id===plan.milesOwner?plan.miles:0;
-  const rewards=`<details class="search-rewards" ${plan.coupon||requested?'open':''}><summary>${profile?.demo?'Cupom e milhas':'Cupom de desconto'}</summary>
-    <div class="reward-fields"><label>Cupom de desconto<input name="coupon" autocomplete="off" maxlength="24" placeholder="VARION10" value="${esc(plan.coupon||'')}"><small>VARION10 dá 10% nas passagens.</small></label>
-    ${profile?.demo?`<label>Usar milhas<input name="miles" type="text" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="0" value="${requested||''}"><small><span>Saldo desta conta</span> · ${balance}</small><small><span>100 milhas</span> = ${money(1)}</small></label>`:''}</div></details>`;
+  const milesPanel=profile?.demo
+    ? `<label>Quantidade de milhas<input name="miles" type="text" inputmode="numeric" maxlength="8" autocomplete="off" value="${requested||balance}" required></label><small><span>Saldo desta conta</span> · ${balance} · <span>100 milhas</span> = ${money(1)}</small>`
+    : '<p>As milhas estão disponíveis nas contas de exemplo.</p><a href="#conta/acessar">'+(profile?'Gerenciar conta':'Acessar conta de exemplo')+'</a>';
+  const rewards=`<div class="payment-options">
+    <input class="promo-code" name="coupon" autocomplete="off" maxlength="24" aria-label="Código promocional" placeholder="Código promocional" value="${esc(plan.coupon||'')}">
+    <label class="miles-switch"><input type="checkbox" name="useMiles" aria-controls="miles-panel" ${requested?'checked':''}><span>Usar milhas + dinheiro</span></label>
+    <fieldset id="miles-panel" ${requested?'':'hidden disabled'}>${milesPanel}</fieldset></div>`;
   return '<form id="searchform" data-round="'+plan.round+'">'+mode+'<div class="searchgrid route-fields"><div class="route-pair">'+airportField('from','Origem',plan.from)+'<button type="button" class="route-swap" aria-label="Inverter trajeto" title="Inverter trajeto" '+(!plan.from&&!plan.to?'disabled':'')+'><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4"/></svg></button>'+airportField('to','Destino',plan.to)+'</div>'+
     dateField('date','Data de ida',plan.date)+dateField('back','Data da volta',plan.back)+
     passengersField()+'</div><div class="search-actions">'+rewards+'<button class="primary">'+icon('search')+' Buscar voos</button></div></form>';
 }
 function submitSearch(form) {
-  const coupon=form.elements.coupon.value.trim().toUpperCase(),rawMiles=form.elements.miles?.value.trim()||'';
+  const coupon=form.elements.coupon.value.trim().toUpperCase(),rawMiles=form.elements.useMiles.checked?(form.elements.miles?.value.trim()||''):'';
   const miles=Number(rawMiles),balance=contas.mileBalance();
   const invalidCoupon=coupon && coupon!=='VARION10';
-  if(invalidCoupon || (rawMiles && !/^\d+$/.test(rawMiles)) || miles>balance){
-    form.querySelector('.search-rewards').open=true;
+  if(form.elements.useMiles.checked && !form.elements.miles){form.querySelector('#miles-panel a').focus();return}
+  if(invalidCoupon || (rawMiles && !/^\d+$/.test(rawMiles)) || miles>balance || (form.elements.useMiles.checked && miles<1)){
     const input=invalidCoupon?form.elements.coupon:form.elements.miles;
-    input.setCustomValidity(regional.text(invalidCoupon?'Cupom inválido. Use VARION10.':'Informe uma quantidade inteira dentro do saldo disponível.'));
+    input.setCustomValidity(regional.text(invalidCoupon?'Código promocional inválido.':'Informe uma quantidade inteira dentro do saldo disponível.'));
     input.focus();input.reportValidity();input.setCustomValidity('');return;
   }
   plan.coupon=coupon;plan.miles=miles;plan.milesOwner=miles?contas.current()?.id:null;savePlan();

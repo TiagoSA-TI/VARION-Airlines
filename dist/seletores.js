@@ -137,6 +137,11 @@ function bindSearch(root) {
     if(openPanel && e.relatedTarget && !openPanel.parentElement.contains(e.relatedTarget))close();
   });
   root.addEventListener('change',event=>{
+    if(event.target.name==='useMiles'){
+      const panel=event.target.form.querySelector('#miles-panel');
+      panel.hidden=panel.disabled=!event.target.checked;
+      return;
+    }
     if(event.target.name!=='tripType')return;
     const form=event.target.form;
     plan.round=event.target.value==='round';

@@ -2,6 +2,13 @@
 // Keys are the original interface copy. Proper names, account identifiers and
 // airport codes keep their original spelling.
 const esMessages = {
+  "Código promocional":"Código promocional",
+  "Usar milhas + dinheiro":"Usar millas + dinero",
+  "Quantidade de milhas":"Cantidad de millas",
+  "As milhas estão disponíveis nas contas de exemplo.":"Las millas están disponibles en las cuentas de demostración.",
+  "Gerenciar conta":"Administrar cuenta",
+  "Acessar conta de exemplo":"Acceder a una cuenta de demostración",
+  "Código promocional inválido.":"Código promocional no válido.",
   "Saldo desta conta":"Saldo de esta cuenta",
   "Saldo de milhas":"Saldo de millas",
   "Cupom e milhas":"Cupón y millas",

@@ -239,14 +239,14 @@ body:has(#tech-return:not([hidden]))>header { position:relative; }
 #searchform .route-swap svg{background:#faf9fc}
 .search-actions{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-top:16px}
 .search-actions>.primary{min-height:44px;border-radius:10px}
-.search-rewards{flex:1;min-width:0}.search-rewards summary{width:fit-content;cursor:pointer;list-style:none;padding:10px 0;color:#54269b;font-size:.9rem;font-weight:620}
-.search-rewards summary::-webkit-details-marker{display:none}
-.search-rewards summary:before{content:'+';display:inline-block;margin-right:.55rem;transition:transform .16s}
-.search-rewards[open] summary:before{transform:rotate(45deg)}
-.reward-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:34rem}
-.reward-fields label{display:grid;align-content:start;gap:4px;color:#233650;font-size:.86rem;font-weight:600}
-.reward-fields input{width:100%;padding:10px;border:1px solid #c8c3d2;border-radius:8px;font:inherit;background:white}
-.reward-fields small{color:#605b68;font-size:.76rem;font-weight:400}
+.payment-options{display:grid;gap:.45rem;flex:1;max-width:30rem;min-width:0}
+.payment-options .promo-code,.payment-options input[name=miles]{width:100%;border:1px solid #cfcbd5;border-radius:9px;padding:.75rem;font:inherit;color:#233650;background:white}
+.payment-options .miles-switch{display:flex;align-items:center;gap:.65rem;min-height:44px;cursor:pointer;color:#344259;font-size:.92rem;font-weight:600}
+.miles-switch input{accent-color:#54269b;width:19px;height:19px;margin:0}
+#miles-panel{margin:0;padding:.75rem;border:0;border-radius:9px;background:#f7f4fa;font-size:.88rem}
+#miles-panel label{display:grid;gap:.35rem}#miles-panel small{display:block;margin-top:.35rem}
+#miles-panel p{margin:0 0 .35rem}#miles-panel a{color:#54269b;font-weight:600}
+@media(prefers-reduced-motion:no-preference){#miles-panel:not([hidden]){animation:reveal-home .18s ease-out}}
 @media(min-width:1151px){.homepage #booking #searchform .route-fields{grid-template-columns:1.4fr 1.4fr 1fr 1fr 1fr}.homepage #booking #searchform[data-round=false] .route-fields{grid-template-columns:1.4fr 1.4fr 1.2fr 1fr}}
 @media(max-width:1150px){.homepage #booking #searchform .route-fields{grid-template-columns:repeat(3,minmax(0,1fr))}.homepage #searchform .route-pair{grid-column:1/-1;border-bottom:1px solid #dfdce5}.homepage #booking #searchform [data-date-field=date]{border-inline-start:0!important}}
 @media(max-width:680px){.homepage #booking #searchform .route-fields{grid-template-columns:1fr 1fr}.homepage #searchform .route-airport:last-child{border-inline-start:0!important;border-top:1px solid #dfdce5!important}.homepage #booking #searchform .party-field{grid-column:1/-1;border-inline-start:0!important;border-top:1px solid #dfdce5}.search-actions{display:grid;gap:8px;margin-top:6px}.search-actions>.primary{width:100%;justify-content:center}.reward-fields{gap:8px}.reward-fields input{font-size:1rem}}
