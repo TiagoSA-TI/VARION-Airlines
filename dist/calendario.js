@@ -9,7 +9,7 @@ const calendario = (() => {
       <button type="button" data-cal="close" aria-label="Fechar calendário">×</button></div>
     <div class="cal-selection">
       <button type="button" data-cal="date"><small>Ida</small><strong></strong></button>
-      <button type="button" data-cal="back"><small>Volta · opcional</small><strong></strong></button>
+      <button type="button" data-cal="back"><small>Volta</small><strong></strong></button>
     </div>
     <div class="cal-nav"><button type="button" data-cal="prev" aria-label="Mês anterior">‹</button>
       <p class="cal-instruction" aria-live="polite"></p>
@@ -62,12 +62,13 @@ const calendario = (() => {
       const btn=action(key);btn.setAttribute('aria-pressed',String(step===key));
       btn.querySelector('strong').textContent=edit[key]?dateText(edit[key]):'Selecionar';
     });
-    action('back').disabled=!edit.date;
+    action('back').hidden=!plan.round;
+    action('back').disabled=!plan.round||!edit.date;
     action('prev').disabled=first<=monthOf(earliest);
     action('remove').hidden=!edit.back;
     action('clear').disabled=!edit.date && !edit.back;
-    action('apply').disabled=!edit.date && !plan.date;
-    dialog.querySelector('.cal-instruction').textContent=step==='date'?'Escolha a ida':'Escolha a volta ou confirme';
+    action('apply').disabled=(!edit.date && !plan.date) || (plan.round && !!edit.date && !edit.back);
+    dialog.querySelector('.cal-instruction').textContent=step==='date'?'Escolha a ida':'Escolha a volta';
     months.innerHTML=monthMarkup(first)+(compact.matches?'':monthMarkup(shiftMonth(first,1)));
     if(animate && !reduced.matches)months.animate([{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:150,easing:'ease-out'});
     position();
@@ -130,7 +131,7 @@ const calendario = (() => {
     if(!btn||btn.disabled)return;
     if(btn.dataset.iso){
       const d=btn.dataset.iso;if(reason(d))return;
-      if(step==='date'){edit.date=d;if(edit.back<d)edit.back='';step='back'}else edit.back=d;
+      if(step==='date'){edit.date=d;if(edit.back<d)edit.back='';if(plan.round)step='back'}else edit.back=d;
       paint();focusDay(d);return;
     }
     switch(btn.dataset.cal){

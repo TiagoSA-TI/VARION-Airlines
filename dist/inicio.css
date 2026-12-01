@@ -192,8 +192,9 @@ body:has(#tech-return:not([hidden]))>header { position:relative; }
 .route-pair .route-airport{width:100%;min-width:0;cursor:pointer;padding-inline:10px 16px}
 .route-pair .route-airport:last-child{padding-inline:19px 8px}
 .route-airport span{min-width:0}.route-airport b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9rem}
-.route-swap{position:absolute;z-index:1;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:31px;height:31px;border:1px solid #d8cce7;border-radius:50%;background:white;color:#54269b;font-size:1.12rem;cursor:pointer;box-shadow:0 2px 5px #39225215}
-.route-swap:disabled{color:#8d8795;cursor:default}.route-swap:not(:disabled):hover{background:#f1ebfa}
+.route-swap{position:absolute;z-index:1;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:transparent;color:#5b4772;cursor:pointer}
+.route-swap svg{display:block;background:white;border-radius:4px}
+.route-swap:disabled{color:#a39baa;cursor:default}.route-swap:not(:disabled):hover{color:#54269b}
 #airport-dialog{border:0;border-radius:20px;margin:auto;padding:0;width:min(31rem,92vw);max-height:85dvh;color:#182d4e;box-shadow:0 20px 75px #17152e33;opacity:0;transform:translateY(12px);transition:opacity .18s,transform .2s,display .2s allow-discrete,overlay .2s allow-discrete}
 #airport-dialog[open]{opacity:1;transform:none}
 @starting-style{#airport-dialog[open]{opacity:0;transform:translateY(14px)}}
@@ -212,3 +213,16 @@ body:has(#tech-return:not([hidden]))>header { position:relative; }
 @media(max-width:680px){.route-pair{grid-column:1/-1;grid-template-columns:1fr}.route-pair .route-airport,.route-pair .route-airport:last-child{padding-inline:12px 44px}.route-swap{left:auto;right:12px;transform:translateY(-50%) rotate(90deg)}
 #airport-dialog{width:100%;max-width:none;height:100dvh;max-height:100dvh;border-radius:0}.airport-window{height:100%;padding:18px 16px max(18px,env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){#airport-dialog{transition:none;transform:none}}
+
+.trip-type{display:inline-grid;position:relative;isolation:isolate;grid-template-columns:1fr 1fr;background:#f1eff5;border-radius:2rem;margin:14px 22px 0;padding:3px}
+.trip-type:before{content:"";position:absolute;z-index:-1;inset:3px auto 3px 3px;width:calc(50% - 3px);background:white;border-radius:inherit;box-shadow:0 1px 4px #26153920;transition:transform .2s ease}
+#searchform[data-round=true] .trip-type:before{transform:translateX(100%)}
+.trip-type label{position:relative;display:grid;place-items:center;min-height:36px;padding:0 13px;font-size:.85rem;font-weight:600;color:#625b6c;cursor:pointer}
+.trip-type input{position:absolute;opacity:0;width:1px;height:1px}.trip-type label:has(:checked){color:#54269b}.trip-type label:has(:focus-visible){outline:2px solid #54269b;border-radius:2rem}
+#searchform[data-round=false] [data-date-field=back],.trip-calendar [data-cal=back][hidden]{display:none}
+.trip-calendar .cal-selection:has([data-cal=back][hidden]){grid-template-columns:1fr}
+#searchform[data-round=true] [data-date-field=back]{animation:reveal-home .18s ease-out}
+@media(min-width:1151px){#booking #searchform[data-round=false] .route-fields{grid-template-columns:repeat(2,minmax(0,1.27fr)) minmax(0,1.2fr) minmax(0,.9fr) auto}}
+@media(max-width:1150px){#booking #searchform[data-round=false] [data-date-field=date]{grid-column:span 2}}
+@media(max-width:680px){.trip-type{margin:12px 12px 0}.route-swap{right:6px}}
+@media(prefers-reduced-motion:reduce){.trip-type:before{transition:none}#searchform[data-round=true] [data-date-field=back]{animation:none}}

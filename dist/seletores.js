@@ -136,6 +136,17 @@ function bindSearch(root) {
   root.addEventListener('focusout',e=>{
     if(openPanel && e.relatedTarget && !openPanel.parentElement.contains(e.relatedTarget))close();
   });
+  root.addEventListener('change',event=>{
+    if(event.target.name!=='tripType')return;
+    const form=event.target.form;
+    plan.round=event.target.value==='round';
+    if(!plan.round){
+      plan.back='';
+      const label=form.querySelector('[data-date-field=back] b');
+      label.textContent='Adicionar volta';label.classList.add('placeholder');
+    }
+    form.dataset.round=String(plan.round);savePlan();
+  });
   root.addEventListener('click',e=>{
     const field=e.target.closest('[data-route-end]');
     if(field){

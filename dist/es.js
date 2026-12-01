@@ -126,6 +126,7 @@ const esMessages = {
   "Limpar datas": "Borrar fechas",
   "Remover volta": "Quitar regreso",
   "Escolha a ida": "Elige la ida",
+  "Escolha a volta": "Elige el regreso",
   "Escolha a volta ou confirme": "Elige el regreso o confirma",
   "Data passada": "Fecha pasada",
   "Anterior à ida": "Anterior a la ida",

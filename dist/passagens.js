@@ -28,6 +28,7 @@ function restorePlan() {
   plan.to=Object.hasOwn(aeroportos,src.to) && (!plan.from || rede.destinos(plan.from).includes(src.to))?src.to:'';
   plan.date=rede.dataValida(src.date) && src.date>=today()?src.date:'';
   plan.back=(saved || src.round) && plan.date && rede.dataValida(src.back) && src.back>=plan.date?src.back:'';
+  plan.round=src.round===true || Boolean(plan.back);
   plan.party=partyFor(src);plan.count=headcount(plan.party);
   plan.students=beneficios.estudantes({...plan,students:src.students});
   return plan;
@@ -79,8 +80,11 @@ function dateField(name,label,value) {
   return '<button class="fieldbox travel-date" type="button" data-date-field="'+name+'" aria-haspopup="dialog" aria-expanded="false">'+icon('calendar')+'<span><small>'+label+'</small><b class="'+(value?'':'placeholder')+'">'+(value?dateText(value):name==='date'?'Selecionar ida':'Adicionar volta')+'</b></span></button>';
 }
 function searchForm() {
-  return '<form id="searchform"><div class="searchgrid route-fields"><div class="route-pair">'+airportField('from','Origem',plan.from)+'<button type="button" class="route-swap" aria-label="Inverter trajeto" title="Inverter trajeto" '+(!plan.from&&!plan.to?'disabled':'')+'><span aria-hidden="true">⇄</span></button>'+airportField('to','Destino',plan.to)+'</div>'+
-    dateField('date','Data de ida',plan.date)+dateField('back','Volta (opcional)',plan.back)+
+  const mode=`<div class="trip-type" role="radiogroup" aria-label="Tipo de viagem">
+    <label><input type="radio" name="tripType" value="one" ${plan.round?'':'checked'}><span>Somente ida</span></label>
+    <label><input type="radio" name="tripType" value="round" ${plan.round?'checked':''}><span>Ida e volta</span></label></div>`;
+  return '<form id="searchform" data-round="'+plan.round+'">'+mode+'<div class="searchgrid route-fields"><div class="route-pair">'+airportField('from','Origem',plan.from)+'<button type="button" class="route-swap" aria-label="Inverter trajeto" title="Inverter trajeto" '+(!plan.from&&!plan.to?'disabled':'')+'><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4"/></svg></button>'+airportField('to','Destino',plan.to)+'</div>'+
+    dateField('date','Data de ida',plan.date)+dateField('back','Data da volta',plan.back)+
     passengersField()+'<button class="primary">'+icon('search')+' Buscar voos</button></div></form>';
 }
 function submitSearch(form) {
@@ -89,7 +93,8 @@ function submitSearch(form) {
     form.querySelector('[data-route-end="'+(from?'to':'from')+'"]').click();return;
   }
   if(!plan.date || plan.date<today()){calendario.abrir(form.querySelector('[data-date-field=date]'));return}
-  const q={from,to,date:plan.date,back:plan.back,round:!!plan.back,count:headcount(plan.party),party:{...plan.party},students:beneficios.estudantes(plan)};
+  if(plan.round && (!plan.back || plan.back<plan.date)){calendario.abrir(form.querySelector('[data-date-field=back]'));return}
+  const q={from,to,date:plan.date,back:plan.round?plan.back:'',round:plan.round,count:headcount(plan.party),party:{...plan.party},students:beneficios.estudantes(plan)};
   if(!validQuery(q))return;
   search=q;remember();setPlanFromResults();resetSelection();go('voos');
 }
