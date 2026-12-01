@@ -2,6 +2,8 @@
 // Keys are the original interface copy. Proper names, account identifiers and
 // airport codes keep their original spelling.
 const esMessages = {
+  "Saldo desta conta":"Saldo de esta cuenta",
+  "Saldo de milhas":"Saldo de millas",
   "Cupom e milhas":"Cupón y millas",
   "Cupom de desconto":"Cupón de descuento",
   "Usar milhas":"Usar millas",

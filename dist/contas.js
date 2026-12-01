@@ -26,8 +26,9 @@ const contas = (() => {
     }
     return list;
   }
-  function mileBalance(){
-    try{return Math.max(0,10000-records().reduce((sum,r)=>sum+(r.beneficio?.miles||0),0))}
+  function mileBalance(p=current()){
+    if(!p?.demo)return 0;
+    try{return Math.max(0,10000-trips(p.id).filter(r=>!r.claimed).reduce((sum,r)=>sum+(r.beneficio?.miles||0),0))}
     catch{return 0}
   }
   const trips = id => records().filter(r => r.owner === id);

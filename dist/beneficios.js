@@ -26,7 +26,8 @@ const beneficios = (() => {
         if(soma>economia){escolhido=nome;economia=soma;descontos=valores}
       }
     }
-    let remainingMiles=permitir && Number.isSafeInteger(q.miles)?Math.max(0,q.miles):0;
+    const profile=q.miles && permitir?contas.current():null;
+    let remainingMiles=profile?.demo && profile.id===q.milesOwner && Number.isSafeInteger(q.miles)?Math.max(0,q.miles):0;
     const trechos=custos.map((unit,i)=>{
       const base=unit*qtd, afterPlan=base-descontos[i];
       const coupon=permitir && q.coupon==='VARION10'?Math.round(afterPlan*.1):0;
