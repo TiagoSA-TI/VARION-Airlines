@@ -252,3 +252,41 @@ body:has(#tech-return:not([hidden]))>header { position:relative; }
 @media(max-width:680px){.homepage #booking #searchform .route-fields{grid-template-columns:1fr 1fr}.homepage #searchform .route-airport:last-child{border-inline-start:0!important;border-top:1px solid #dfdce5!important}.homepage #booking #searchform .party-field{grid-column:1/-1;border-inline-start:0!important;border-top:1px solid #dfdce5}.search-actions{display:grid;gap:8px;margin-top:6px}.search-actions>.primary{width:100%;justify-content:center}.reward-fields{gap:8px}.reward-fields input{font-size:1rem}}
 @media(prefers-reduced-motion:no-preference){.search-rewards[open] .reward-fields{animation:reveal-home .18s ease-out}}
 @media(prefers-reduced-motion:reduce){.search-rewards summary:before{transition:none}}
+
+
+/* Progressive flight search — scoped to the home booking form. */
+#searchform .search-step{margin:0 0 12px;color:#625b70;font-size:.88rem;font-weight:600}
+.homepage #booking #searchform[data-stage] .route-fields{display:flex;flex-wrap:wrap;gap:8px;background:transparent;border:0;align-items:stretch}
+.homepage #booking #searchform[data-stage] .fieldbox{border:1px solid #e1dce8!important;border-radius:12px;background:#faf9fc;min-width:0;min-height:62px;flex:1 1 145px}
+.homepage #booking #searchform[data-stage] .fieldbox:hover,.homepage #booking #searchform[data-stage] .fieldbox:focus-within{background:#f3eff8;border-color:#9b83bc!important}
+.homepage #booking #searchform[data-stage] .route-pair{display:flex;flex:2 1 360px;gap:8px;border:0;min-width:0}
+#searchform[data-stage=origin]:not([data-prefilled]) .route-pair{flex-basis:100%}
+#searchform[data-stage=origin] .route-swap{display:none}
+#searchform[data-stage] .route-swap{background:white;border:1px solid #e1dce8;border-radius:50%;width:30px;height:30px}
+#searchform[data-stage] .route-swap svg{background:transparent;width:17px}
+#searchform[data-stage] .route-pair .route-airport{padding-inline:15px 22px}
+#searchform[data-stage] .route-pair .route-airport:last-child{padding-inline:22px 15px}
+#searchform[data-stage] .route-fields > [inert],#searchform[data-stage] .route-pair > [inert],#searchform[data-stage] .search-actions[inert]{display:none!important}
+#searchform[data-stage] .route-fields > :not([inert]),#searchform[data-stage] .route-airport:not([inert]),#searchform[data-stage] .search-actions:not([inert]){animation:search-arrive .28s cubic-bezier(.2,.75,.25,1) both}
+@keyframes search-arrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+#searchform .payment-options{display:block;max-width:30rem;border:0}
+#searchform .payment-options summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:#54269b;font-size:.87rem;font-weight:650;list-style:none}
+#searchform .payment-options summary::-webkit-details-marker{display:none}
+#searchform .payment-options summary:after{content:'+';font-size:1.25rem;margin-left:auto;transition:transform .2s}
+#searchform .payment-options[open] summary:after{transform:rotate(45deg)}
+#searchform .payment-hint{color:#777080;font-size:.75rem;font-weight:400}
+#searchform .payment-body{display:none}
+#searchform .payment-options[open] .payment-body{display:grid;gap:8px;padding:6px 0 0;animation:search-arrive .24s ease-out both}
+#searchform .search-actions>.primary{align-self:flex-start;transition:transform .18s,box-shadow .18s}
+#searchform .search-actions>.primary:hover{transform:translateY(-2px);box-shadow:0 5px 15px #54269b30}
+@media(max-width:680px){
+ .homepage #booking #searchform[data-stage] .route-pair{flex-direction:column;flex-basis:100%}
+ .homepage #booking #searchform[data-stage] .route-pair .route-airport{flex:0 0 auto;width:100%;padding-inline:14px 44px}
+ #searchform[data-stage] .route-swap{right:12px;left:auto;transform:translateY(-50%) rotate(90deg)}
+ .homepage #booking #searchform[data-stage] .party-field{flex-basis:100%}
+ #searchform .search-actions>.primary{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ #searchform[data-stage] *,#searchform[data-stage] *:after{animation:none!important;transition:none!important}
+ #searchform .search-actions>.primary:hover{transform:none}
+}
