@@ -200,3 +200,40 @@ function bindSearch(root) {
   window.addEventListener('scroll',reposition,{passive:true});
   window.addEventListener('hashchange',()=>{close();if(dialog.open)dialog.close()});
 }
+
+
+// Progressive disclosure: retain native controls and the existing booking state.
+function updateSearchProgress(){
+  const form=document.getElementById('searchform');
+  if(!form)return;
+  const route=!!plan.from && rede.destinos(plan.from).includes(plan.to);
+  const dates=route && !!plan.date && (!plan.round || !!plan.back);
+  const stage=!plan.from?'origin':!route?'destination':!dates?'dates':'ready';
+  if(form.dataset.stage!==stage)form.dataset.stage=stage;
+  const hint=form.querySelector('.search-step');
+  const message={origin:'De onde você vai sair?',destination:'Qual é o seu destino?',dates:'Quando você quer viajar?',ready:'Tudo pronto para buscar seu voo.'}[stage];
+  if(hint && hint.textContent!==regional.text(message))hint.textContent=regional.text(message);
+  const visibility=(selector,visible)=>{
+    const el=form.querySelector(selector);
+    if(el && el.inert===visible)el.inert=!visible;
+  };
+  visibility('[data-route-end="to"]',!!plan.from || !!plan.to);
+  visibility('[data-date-field="date"]',route);
+  visibility('[data-date-field="back"]',route && plan.round);
+  visibility('.party-field',dates);
+  visibility('.search-actions',dates);
+  if(!plan.from && plan.to){
+    form.dataset.prefilled='true';
+  }else if(form.hasAttribute('data-prefilled'))delete form.dataset.prefilled;
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  const root=document.getElementById('route-content');
+  if(!root)return;
+  const observer=new MutationObserver(updateSearchProgress);
+  observer.observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-round']});
+  updateSearchProgress();
+  root.addEventListener('invalid',event=>{
+    const details=event.target.closest('.payment-options');
+    if(details)details.open=true;
+  },true);
+});
