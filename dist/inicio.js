@@ -99,20 +99,31 @@ function prepareWelcome(){
   const note=document.getElementById('welcome-note'), links=note.parentElement;
   const trigger=links.querySelector(':scope > a');
   const close=note.querySelector('.login-close');
+  function show(){
+    if(contas.current())return;
+    note.hidden=false;
+    trigger.setAttribute('aria-expanded','true');
+  }
   function hide(restore=false){
     note.hidden=true;
-    try{sessionStorage.setItem('varion.boas-vindas.dispensado','1')}catch{}
-    if(restore)trigger.focus();
+    if(!contas.current())trigger.setAttribute('aria-expanded','false');
+    if(restore && trigger.getClientRects().length)trigger.focus();
   }
+  trigger.addEventListener('click',event=>{
+    if(contas.current() || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+    event.preventDefault();
+    if(note.hidden)show();else hide();
+  });
   close.addEventListener('click',()=>hide(true));
-  document.addEventListener('pointerdown',event=>{if(!note.hidden && !links.contains(event.target))hide()});
-  document.addEventListener('keydown',event=>{if(event.key==='Escape' && !note.hidden){event.preventDefault();hide(!matchMedia('(max-width:1020px)').matches || !!trigger.offsetWidth)}});
-  window.addEventListener('hashchange',()=>{note.hidden=true});
-  try{if(sessionStorage.getItem('varion.boas-vindas.dispensado'))return}catch{}
-  if(location.hash && !['#inicio','#buscar','#buscar/voos'].includes(location.hash))return;
-  if(!contas.current())note.hidden=false;
+  document.addEventListener('pointerdown',event=>{
+    if(!note.hidden && !links.contains(event.target) && !event.target.closest('.menu-toggle'))hide();
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && !note.hidden){event.preventDefault();hide(true)}
+  });
+  window.addEventListener('hashchange',()=>hide());
+  if(!location.hash || ['#inicio','#buscar','#buscar/voos'].includes(location.hash))show();
 }
-prepareWelcome();
 
 const plannerObserver=new IntersectionObserver(entries=>{
   const entry=entries[entries.length-1];

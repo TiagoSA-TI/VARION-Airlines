@@ -155,7 +155,7 @@ header { position:sticky; top:0; z-index:7; border-color:#e1e4e9; }
 /* Keep planning within reach when the main form scrolls out of view. */
 @media (min-width:1021px) {
   .planner-out .bar .mobile-search { display:inline-flex; align-items:center; justify-content:center; color:var(--purple); width:40px; height:40px; border:1px solid #d9d3e4; border-radius:50%; }
-  .planner-out .login-card { display:none; }
+  /* The login card remains available when the booking form is offscreen. */
 }
 body:has(#tech-return:not([hidden]))>header { position:relative; }
 @media (max-width:680px) {

@@ -31,7 +31,7 @@ function setMenu(open) {
  toggle.setAttribute('aria-label',open?'Fechar menu':'Abrir menu');
 }
 toggle.onclick=()=>setMenu(!nav.classList.contains('open'));
-nav.addEventListener('click',event=>{if(event.target.closest('a'))setMenu(false)});
+nav.addEventListener('click',event=>{if(!event.defaultPrevented && event.target.closest('a'))setMenu(false)});
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape' && nav.classList.contains('open')){setMenu(false);toggle.focus()}
 });
@@ -250,3 +250,4 @@ window.addEventListener('storage',e=>{
  if(e.key==='varion.sessao.v1'){sessionStorage.removeItem('varion.bilhete.aberto');render();}
 });
 render();
+prepareWelcome();

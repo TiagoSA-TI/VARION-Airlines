@@ -14,7 +14,15 @@ const cliente = (() => {
     trigger.href='#'+(p?'conta':'conta/acessar'+tail);
     card.querySelector('.login-enter').href='#conta/acessar'+tail;
     card.querySelector('.login-create').href='#conta/criar'+tail;
-    if(p || page==='conta')card.hidden=true;
+    if(p){
+      card.hidden=true;
+      trigger.removeAttribute('aria-expanded');
+      trigger.removeAttribute('aria-controls');
+    }else{
+      if(page==='conta')card.hidden=true;
+      trigger.setAttribute('aria-controls','welcome-note');
+      trigger.setAttribute('aria-expanded',String(!card.hidden));
+    }
   }
   function checkout(page) {
     const p=contas.current();
