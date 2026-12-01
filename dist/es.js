@@ -2,6 +2,13 @@
 // Keys are the original interface copy. Proper names, account identifiers and
 // airport codes keep their original spelling.
 const esMessages = {
+  "Fazer login":"Iniciar sesión",
+  "Viaje mais com a VARION":"Viaja más con VARION",
+  "Entre na sua conta e aproveite seus benefícios.":"Inicia sesión y disfruta de tus beneficios.",
+  "5% OFF na primeira compra":"5 % de descuento en la primera compra",
+  "Crie sua conta ou faça login para aproveitar o desconto nas passagens elegíveis.":"Crea tu cuenta o inicia sesión para disfrutar del descuento en los boletos elegibles.",
+  "Acompanhe suas reservas e acesse os benefícios da sua conta.":"Consulta tus reservas y accede a los beneficios de tu cuenta.",
+  "Fechar convite de login":"Cerrar invitación de inicio de sesión",
   "Código promocional":"Código promocional",
   "Detalhes da busca":"Detalles de la búsqueda",
   "Voltar à busca":"Volver a la búsqueda",

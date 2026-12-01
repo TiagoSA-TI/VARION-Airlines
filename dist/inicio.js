@@ -96,16 +96,21 @@ document.addEventListener('keydown',event=>{
   if(group){group.open=false;group.querySelector('summary').focus()}
 });
 function prepareWelcome(){
-  const note=document.getElementById('welcome-note');
-  try{if(sessionStorage.getItem('varion.boas-vindas.dispensado'))return}catch{}
-  if(location.hash && !['#inicio','#buscar'].includes(location.hash))return;
-  note.hidden=false;
-  note.querySelector('button').onclick=()=>{
+  const note=document.getElementById('welcome-note'), links=note.parentElement;
+  const trigger=links.querySelector(':scope > a');
+  const close=note.querySelector('.login-close');
+  function hide(restore=false){
     note.hidden=true;
     try{sessionStorage.setItem('varion.boas-vindas.dispensado','1')}catch{}
-    document.querySelector(matchMedia('(max-width:1020px)').matches?'.menu-toggle':'.account-links a')?.focus();
-  };
-  window.addEventListener('hashchange',()=>{note.hidden=true},{once:true});
+    if(restore)trigger.focus();
+  }
+  close.addEventListener('click',()=>hide(true));
+  document.addEventListener('pointerdown',event=>{if(!note.hidden && !links.contains(event.target))hide()});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape' && !note.hidden){event.preventDefault();hide(!matchMedia('(max-width:1020px)').matches || !!trigger.offsetWidth)}});
+  window.addEventListener('hashchange',()=>{note.hidden=true});
+  try{if(sessionStorage.getItem('varion.boas-vindas.dispensado'))return}catch{}
+  if(location.hash && !['#inicio','#buscar','#buscar/voos'].includes(location.hash))return;
+  if(!contas.current())note.hidden=false;
 }
 prepareWelcome();
 

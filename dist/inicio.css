@@ -16,9 +16,23 @@ header { position:sticky; top:0; z-index:7; border-color:#e1e4e9; }
 .bar .join { padding:11px 17px; color:white; background:var(--purple); border-radius:24px; }
 .bar .join:hover,.bar .join[aria-current] { color:white; background:#432078; }
 .mobile-search { display:none; }
-.welcome-note { position:absolute; right:0; top:calc(100% + 5px); max-width:320px; padding:10px 40px 10px 14px; color:var(--blue); background:#f5f1fa; border:1px solid #dcd0ea; border-radius:10px; font-size:.76rem; line-height:1.4; }
-.welcome-note strong { color:var(--purple); }
-.welcome-note button { position:absolute; right:4px; top:3px; border:0; background:transparent; font-size:1.3rem; width:33px; height:33px; }
+.account-links{position:relative;flex-shrink:0}
+.bar .join{white-space:nowrap;transition:background .18s,transform .18s}
+.bar .join:active{transform:scale(.97)}
+.login-card{position:absolute;top:calc(100% + 14px);right:0;width: min(355px,90vw);padding:22px;background:#fff;border:1px solid #e4ddea;border-radius:16px;box-shadow:0 14px 38px #24143d26;color:var(--blue);z-index:10;animation:login-reveal .24s cubic-bezier(.2,.7,.2,1)}
+.login-card::before{content:"";position:absolute;right:34px;top:-7px;width:12px;height:12px;transform:rotate(45deg);background:#fff;border-top:1px solid #e4ddea;border-left:1px solid #e4ddea}
+.login-card h2{font-size:1.13rem;letter-spacing:-.025em;padding-right:24px;margin:0 0 7px}
+.login-card p{font-size:.82rem;line-height:1.55;color:var(--muted)}
+.login-close{position:absolute;top:9px;right:9px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:1.35rem}
+.login-close:hover{background:#f4eff9}
+.login-benefit{margin:15px 0 12px;padding:13px 14px;background:#f5f0fa;border:1px solid #e5daef;border-radius:10px}
+.login-benefit strong{display:block;color:var(--purple);font-size:1rem;margin-bottom:4px}
+.login-actions{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px;margin-top:17px}
+.bar nav .login-actions a{text-align:center;font-size:.85rem;text-decoration:none}
+.bar nav .login-create{color:var(--purple);padding:10px 4px}
+.bar nav .login-enter{color:white}
+@keyframes login-reveal{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.login-card,.bar .join{animation:none;transition:none}}
 .site-footer { background:#f3f4f7; color:var(--blue); padding-top:42px; }
 .footer-grid { display:grid; grid-template-columns:1.3fr repeat(3,1fr); gap:28px; padding-bottom:30px; }
 .footer-grid .brand { align-self:start; }
@@ -103,7 +117,10 @@ header { position:sticky; top:0; z-index:7; border-color:#e1e4e9; }
   .bar nav>a,.nav-group summary { display:flex; justify-content:space-between; padding:14px 0; border-bottom:1px solid #e6e7eb; }
   .nav-panel { position:static; width:100%; padding:4px 10px; border:0; box-shadow:none; background:#f6f4f9; }
   .account-links { margin-top:16px; padding:0; border:0; }
-  .welcome-note { position:relative; right:auto; top:auto; margin-top:14px; }
+  .account-links{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+  .account-links > .join{align-self:flex-start}
+  .login-card{position:relative;top:auto;right:auto;width:100%;max-width:420px;box-shadow:none}
+  .login-card::before{display:none}
   .trip-shortcuts { grid-template-columns:repeat(2,1fr); gap:5px; }
   .trip-shortcuts a,.trip-shortcuts a:first-child { padding:10px; border:0; }
 }
@@ -138,7 +155,7 @@ header { position:sticky; top:0; z-index:7; border-color:#e1e4e9; }
 /* Keep planning within reach when the main form scrolls out of view. */
 @media (min-width:1021px) {
   .planner-out .bar .mobile-search { display:inline-flex; align-items:center; justify-content:center; color:var(--purple); width:40px; height:40px; border:1px solid #d9d3e4; border-radius:50%; }
-  .planner-out .welcome-note { display:none; }
+  .planner-out .login-card { display:none; }
 }
 body:has(#tech-return:not([hidden]))>header { position:relative; }
 @media (max-width:680px) {

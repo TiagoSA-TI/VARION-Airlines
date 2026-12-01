@@ -9,8 +9,12 @@ const cliente = (() => {
   function header(page) {
     const tail=suffix(page);
     const links=document.querySelector('.account-links'), p=contas.current();
-    links.innerHTML=p?button('Minha conta','conta','join'):button('Acessar conta','conta/acessar'+tail,'')+button('Criar conta','conta/criar'+tail,'join');
-    if (p) document.querySelector('#welcome-note').hidden=true;
+    const trigger=links.querySelector(':scope > a'), card=links.querySelector('#welcome-note');
+    trigger.textContent=p?'Minha conta':'Fazer login';
+    trigger.href='#'+(p?'conta':'conta/acessar'+tail);
+    card.querySelector('.login-enter').href='#conta/acessar'+tail;
+    card.querySelector('.login-create').href='#conta/criar'+tail;
+    if(p || page==='conta')card.hidden=true;
   }
   function checkout(page) {
     const p=contas.current();
