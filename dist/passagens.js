@@ -91,11 +91,11 @@ function searchForm() {
   const milesPanel=profile?.demo
     ? `<label>Quantidade de milhas<input name="miles" type="text" inputmode="numeric" maxlength="8" autocomplete="off" value="${requested||balance}" required></label><small><span>Saldo desta conta</span> · ${balance} · <span>100 milhas</span> = ${money(1)}</small>`
     : '<p>As milhas estão disponíveis nas contas de exemplo.</p><a href="#conta/acessar">'+(profile?'Gerenciar conta':'Acessar conta de exemplo')+'</a>';
-  const rewards=`<div class="payment-options">
+  const rewards=`<details class="payment-options" ${requested||plan.coupon?'open':''}><summary><span>Opções de pagamento</span><span class="payment-hint">Cupom e milhas</span></summary><div class="payment-body">
     <input class="promo-code" name="coupon" autocomplete="off" maxlength="24" aria-label="Código promocional" placeholder="Código promocional" value="${esc(plan.coupon||'')}">
     <label class="miles-switch"><input type="checkbox" name="useMiles" aria-controls="miles-panel" ${requested?'checked':''}><span>Usar milhas + dinheiro</span></label>
-    <fieldset id="miles-panel" ${requested?'':'hidden disabled'}>${milesPanel}</fieldset></div>`;
-  return '<form id="searchform" data-round="'+plan.round+'">'+mode+'<div class="searchgrid route-fields"><div class="route-pair">'+airportField('from','Origem',plan.from)+'<button type="button" class="route-swap" aria-label="Inverter trajeto" title="Inverter trajeto" '+(!plan.from&&!plan.to?'disabled':'')+'><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4"/></svg></button>'+airportField('to','Destino',plan.to)+'</div>'+
+    <fieldset id="miles-panel" ${requested?'':'hidden disabled'}>${milesPanel}</fieldset></div></details>`;
+  return '<form id="searchform" data-round="'+plan.round+'">'+mode+'<p class="search-step" aria-live="polite"></p><div class="searchgrid route-fields"><div class="route-pair">'+airportField('from','Origem',plan.from)+'<button type="button" class="route-swap" aria-label="Inverter trajeto" title="Inverter trajeto" '+(!plan.from&&!plan.to?'disabled':'')+'><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4"/></svg></button>'+airportField('to','Destino',plan.to)+'</div>'+
     dateField('date','Data de ida',plan.date)+dateField('back','Data da volta',plan.back)+
     passengersField()+'</div><div class="search-actions">'+rewards+'<button class="primary">'+icon('search')+' Buscar voos</button></div></form>';
 }
