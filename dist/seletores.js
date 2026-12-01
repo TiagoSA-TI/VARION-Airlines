@@ -57,6 +57,13 @@ function placeSelector(panel) {
   panel.classList.toggle('above',up);
 }
 
+function setSearchExpanded(form,expanded) {
+  const button=form.querySelector('.flight-search-toggle');
+  button.setAttribute('aria-expanded',String(expanded));
+  button.querySelector('[data-search-toggle-label]').textContent=expanded?'Recolher busca':'Expandir busca';
+  form.querySelector('.flight-search-options').inert=!expanded;
+}
+
 function bindSearch(root) {
   let openPanel=null, trigger=null, edit=null;
   function close() {
@@ -73,7 +80,7 @@ function bindSearch(root) {
   const dialog=document.getElementById('airport-dialog');
   const query=dialog.querySelector('input');
   const results=dialog.querySelector('.airport-results');
-  let end;
+  let end,airportTrigger;
   function paintResults(){
     const codes=end==='to' && plan.from?rede.destinos(plan.from):
       end==='from' && !plan.from && plan.to?rede.destinos(plan.to):
@@ -101,7 +108,9 @@ function bindSearch(root) {
   function choose(code){
     plan[end]=code;
     if(end==='from' && plan.to && !rede.destinos(code).includes(plan.to))plan.to='';
-    syncRoute();dialog.close();
+    syncRoute();
+    dialog.close();
+    if(plan.from && plan.to)setSearchExpanded(airportTrigger.form,true);
   }
   query.oninput=paintResults;
   dialog.querySelector('.region-close').onclick=()=>dialog.close();
@@ -137,11 +146,6 @@ function bindSearch(root) {
     if(openPanel && e.relatedTarget && !openPanel.parentElement.contains(e.relatedTarget))close();
   });
   root.addEventListener('change',event=>{
-    if(event.target.name==='useMiles'){
-      const panel=event.target.form.querySelector('#miles-panel');
-      panel.hidden=panel.disabled=!event.target.checked;
-      return;
-    }
     if(event.target.name!=='tripType')return;
     const form=event.target.form;
     plan.round=event.target.value==='round';
@@ -153,9 +157,15 @@ function bindSearch(root) {
     form.dataset.round=String(plan.round);savePlan();
   });
   root.addEventListener('click',e=>{
+    const toggle=e.target.closest('.flight-search-toggle');
+    if(toggle){
+      close();
+      setSearchExpanded(toggle.form,toggle.getAttribute('aria-expanded')==='false');
+      return;
+    }
     const field=e.target.closest('[data-route-end]');
     if(field){
-      close();end=field.dataset.routeEnd;
+      close();airportTrigger=field;end=field.dataset.routeEnd;
       dialog.querySelector('h2').textContent=end==='from'?'De onde você vai sair?':'Para onde você quer ir?';
       query.value='';paintResults();dialog.showModal();query.focus();return;
     }
@@ -200,40 +210,3 @@ function bindSearch(root) {
   window.addEventListener('scroll',reposition,{passive:true});
   window.addEventListener('hashchange',()=>{close();if(dialog.open)dialog.close()});
 }
-
-
-// Progressive disclosure: retain native controls and the existing booking state.
-function updateSearchProgress(){
-  const form=document.getElementById('searchform');
-  if(!form)return;
-  const route=!!plan.from && rede.destinos(plan.from).includes(plan.to);
-  const dates=route && !!plan.date && (!plan.round || !!plan.back);
-  const stage=!plan.from?'origin':!route?'destination':!dates?'dates':'ready';
-  if(form.dataset.stage!==stage)form.dataset.stage=stage;
-  const hint=form.querySelector('.search-step');
-  const message={origin:'De onde você vai sair?',destination:'Qual é o seu destino?',dates:'Quando você quer viajar?',ready:'Tudo pronto para buscar seu voo.'}[stage];
-  if(hint && hint.textContent!==regional.text(message))hint.textContent=regional.text(message);
-  const visibility=(selector,visible)=>{
-    const el=form.querySelector(selector);
-    if(el && el.inert===visible)el.inert=!visible;
-  };
-  visibility('[data-route-end="to"]',!!plan.from || !!plan.to);
-  visibility('[data-date-field="date"]',route);
-  visibility('[data-date-field="back"]',route && plan.round);
-  visibility('.party-field',dates);
-  visibility('.search-actions',dates);
-  if(!plan.from && plan.to){
-    form.dataset.prefilled='true';
-  }else if(form.hasAttribute('data-prefilled'))delete form.dataset.prefilled;
-}
-document.addEventListener('DOMContentLoaded',()=>{
-  const root=document.getElementById('route-content');
-  if(!root)return;
-  const observer=new MutationObserver(updateSearchProgress);
-  observer.observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-round']});
-  updateSearchProgress();
-  root.addEventListener('invalid',event=>{
-    const details=event.target.closest('.payment-options');
-    if(details)details.open=true;
-  },true);
-});

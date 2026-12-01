@@ -3,6 +3,9 @@
 // airport codes keep their original spelling.
 const esMessages = {
   "Código promocional":"Código promocional",
+  "Expandir busca":"Ampliar búsqueda",
+  "Recolher busca":"Contraer búsqueda",
+  "Opcional":"Opcional",
   "Usar milhas + dinheiro":"Usar millas + dinero",
   "Quantidade de milhas":"Cantidad de millas",
   "As milhas estão disponíveis nas contas de exemplo.":"Las millas están disponibles en las cuentas de demostración.",

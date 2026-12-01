@@ -196,7 +196,7 @@ main.addEventListener('click',async e=>{
   const routes=visiveis();updateMap(routes.some(r=>r.code===mapa.code)?mapa.code:routes[0].code);return;
  }
  if(el.dataset.board){boardMode=el.dataset.board;main.innerHTML=painel();main.querySelector('[data-board="'+boardMode+'"]').focus({preventScroll:true});return}
- if(el.hasAttribute('data-benefit-search')){plan=defaultSearch();savePlan();go('buscar');return}
+ if(el.hasAttribute('data-benefit-search')){plan=defaultSearch(true);savePlan();go('buscar');return}
  const back=location.hash==='#voos/volta' && search.round && !!outbound;
  if(el.dataset.day){
   if(back){search.back=el.dataset.day;flight=null;draft=null}else{search.date=el.dataset.day;if(search.round && search.back<search.date)search.back=search.date;resetSelection()}

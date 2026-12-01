@@ -8,7 +8,7 @@ const dateText = iso => iso.split('-').reverse().join('/');
 const duration = n => Math.floor(n/60)+'h'+String(n%60).padStart(2,'0');
 const shortDay = iso => new Intl.DateTimeFormat('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',timeZone:'UTC'}).format(new Date(iso+'T12:00Z')).replace('.','');
 const searchKey='varion.busca.v2';
-function defaultSearch() {return {from:'',to:'',date:'',back:'',round:false,count:1,party:{adults:1,children:0,infants:0}}}
+function defaultSearch(round=false) {return {from:'',to:'',date:'',back:'',round,count:1,party:{adults:1,children:0,infants:0}}}
 function validQuery(q) {
   return q && rede.destinos(q.from).includes(q.to) && rede.dataValida(q.date) && q.date>=today() && Number.isInteger(q.count) && (q.party ? validParty(q.party) && q.count===headcount(q.party) : q.count>=1 && q.count<=9) && typeof q.round==='boolean' && (!q.round || (rede.dataValida(q.back) && q.back>=q.date));
 }
@@ -23,7 +23,7 @@ const formKey='varion.planejamento.v1';
 function restorePlan() {
   let saved;
   try {saved=JSON.parse(sessionStorage.getItem(formKey))}catch{}
-  const src=saved || search, plan=defaultSearch();
+  const plan=defaultSearch(true), src=saved || (validQuery(search)?search:plan);
   plan.from=Object.hasOwn(aeroportos,src.from)?src.from:'';
   plan.to=Object.hasOwn(aeroportos,src.to) && (!plan.from || rede.destinos(plan.from).includes(src.to))?src.to:'';
   plan.date=rede.dataValida(src.date) && src.date>=today()?src.date:'';
@@ -83,32 +83,58 @@ function dateField(name,label,value) {
   return '<button class="fieldbox travel-date" type="button" data-date-field="'+name+'" aria-haspopup="dialog" aria-expanded="false">'+icon('calendar')+'<span><small>'+label+'</small><b class="'+(value?'':'placeholder')+'">'+(value?dateText(value):name==='date'?'Selecionar ida':'Adicionar volta')+'</b></span></button>';
 }
 function searchForm() {
-  const mode=`<div class="trip-type" role="radiogroup" aria-label="Tipo de viagem">
-    <label><input type="radio" name="tripType" value="one" ${plan.round?'':'checked'}><span>Somente ida</span></label>
-    <label><input type="radio" name="tripType" value="round" ${plan.round?'checked':''}><span>Ida e volta</span></label></div>`;
   const profile=contas.current(),balance=contas.mileBalance(profile);
-  const requested=profile?.demo && profile.id===plan.milesOwner?plan.miles:0;
-  const eligible=Boolean(profile?.demo && balance>0);
-  const milesOption=eligible
-    ? `<div class="miles-option"><label class="miles-switch"><input type="checkbox" name="useMiles" aria-controls="miles-panel" ${requested?'checked':''}><span>Usar milhas + dinheiro</span></label>
-      <fieldset id="miles-panel" ${requested?'':'hidden disabled'}><label>Quantidade de milhas<input name="miles" type="text" inputmode="numeric" maxlength="8" autocomplete="off" value="${Math.min(requested||balance,balance)}" required></label><small><span>Saldo desta conta</span> · ${balance} · <span>100 milhas</span> = ${money(1)}</small></fieldset></div>`
-    : (!profile?'<div class="miles-option"><a class="miles-link" href="#conta/acessar"><span>Usar milhas + dinheiro</span><span aria-hidden="true">↗</span></a></div>':'');
-  const rewards=`<div class="search-extras"><details class="coupon-option" ${plan.coupon?'open':''}><summary>Código promocional</summary>
-    <input class="promo-code" name="coupon" autocomplete="off" maxlength="24" aria-label="Código promocional" placeholder="Código promocional" value="${esc(plan.coupon||'')}"></details>${milesOption}</div>`;
-  return '<form id="searchform" data-round="'+plan.round+'">'+mode+'<p class="search-step" aria-live="polite"></p><div class="searchgrid route-fields"><div class="route-pair">'+airportField('from','Origem',plan.from)+'<button type="button" class="route-swap" aria-label="Inverter trajeto" title="Inverter trajeto" '+(!plan.from&&!plan.to?'disabled':'')+'><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4"/></svg></button>'+airportField('to','Destino',plan.to)+'</div>'+
-    dateField('date','Data de ida',plan.date)+dateField('back','Data da volta',plan.back)+
-    passengersField()+'</div><div class="search-actions">'+rewards+'<button class="primary">'+icon('search')+' Buscar voos</button></div></form>';
+  const useMiles=profile?.id===plan.milesOwner && plan.miles>0;
+  return `<form id="searchform" data-round="${plan.round}">
+    <div class="flight-search-header">
+      <div class="trip-type" role="radiogroup" aria-label="Tipo de viagem">
+        <label><input type="radio" name="tripType" value="round" ${plan.round?'checked':''}><span>Ida e volta</span></label>
+        <label><input type="radio" name="tripType" value="one" ${plan.round?'':'checked'}><span>Somente ida</span></label>
+      </div>
+      <button type="button" class="flight-search-toggle" aria-controls="flight-search-options" aria-expanded="false">
+        <span data-search-toggle-label>Expandir busca</span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </div>
+    <div class="route-pair">
+      ${airportField('from','Origem',plan.from)}
+      <button type="button" class="route-swap" aria-label="Inverter trajeto" title="Inverter trajeto" ${!plan.from&&!plan.to?'disabled':''}>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4"/></svg>
+      </button>
+      ${airportField('to','Destino',plan.to)}
+    </div>
+    <div id="flight-search-options" class="flight-search-options" inert>
+      <div class="flight-search-inner">
+        <div class="flight-search-fields">
+          <div class="flight-search-dates">
+            ${dateField('date','Data de ida',plan.date)}
+            ${dateField('back','Data da volta',plan.back)}
+          </div>
+          ${passengersField()}
+          <label class="flight-promo fieldbox">
+            <small>Código promocional</small>
+            <input name="coupon" autocomplete="off" maxlength="24" placeholder="Opcional" value="${esc(plan.coupon||'')}">
+          </label>
+        </div>
+        <div class="flight-search-actions">
+          ${profile?.demo && balance>0?`<label class="flight-miles">
+            <input type="checkbox" name="useMiles" ${useMiles?'checked':''}><span>Usar milhas + dinheiro</span>
+          </label>`:''}
+          <button class="primary" type="submit">${icon('search')} Buscar voos</button>
+        </div>
+      </div>
+    </div>
+  </form>`;
 }
 function submitSearch(form) {
-  const coupon=form.elements.coupon.value.trim().toUpperCase(),rawMiles=form.elements.useMiles?.checked?(form.elements.miles?.value.trim()||''):'';
-  const miles=Number(rawMiles),balance=contas.mileBalance();
-  const invalidCoupon=coupon && coupon!=='VARION10';
-  if(invalidCoupon || (rawMiles && !/^\d+$/.test(rawMiles)) || miles>balance || (form.elements.useMiles?.checked && miles<1)){
-    const input=invalidCoupon?form.elements.coupon:form.elements.miles;
-    input.setCustomValidity(regional.text(invalidCoupon?'Código promocional inválido.':'Informe uma quantidade inteira dentro do saldo disponível.'));
-    if(invalidCoupon)form.querySelector('.coupon-option').open=true;
-    input.focus();input.reportValidity();input.setCustomValidity('');return;
+  if(form.querySelector('.flight-search-options').inert)return;
+  const couponInput=form.elements.coupon;
+  const coupon=couponInput.value.trim().toUpperCase();
+  if(coupon && coupon!=='VARION10'){
+    couponInput.setCustomValidity(regional.text('Código promocional inválido.'));
+    couponInput.focus();couponInput.reportValidity();couponInput.setCustomValidity('');return;
   }
+  const miles=form.elements.useMiles?.checked?contas.mileBalance():0;
   plan.coupon=coupon;plan.miles=miles;plan.milesOwner=miles?contas.current()?.id:null;savePlan();
   const {from,to}=plan;
   if(!from || !rede.destinos(from).includes(to)){
