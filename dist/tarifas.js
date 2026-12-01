@@ -19,8 +19,8 @@ function compararVoos(f,i,back=false){
   const opcoes=f.tarifas.map((t,j)=>{
     const info=familiasTarifarias[t.nome],executiva=t.nome==='Executiva';
     const b=cotar(t);
-    return `<section class="fare-column ${executiva?'business-fare':''}"><h3>${t.nome}</h3><strong class="fare-unit">${money(t.valor)}</strong><small>por passageiro com assento${b.plano?' · antes do desconto':''}</small>
-      ${b.plano?beneficios.detalhe(b):lugares>1?`<p class="fare-party">${money(b.final)} pelo grupo</p>`:''}
+    return `<section class="fare-column ${executiva?'business-fare':''}"><h3>${t.nome}</h3><strong class="fare-unit">${money(t.valor)}</strong><small>por passageiro com assento${b.economia?' · antes do desconto':''}</small>
+      ${b.economia?beneficios.detalhe(b):lugares>1?`<p class="fare-party">${money(b.final)} pelo grupo</p>`:''}
       <h4>Incluído</h4>${executiva?lista(['Assento executivo reclinável com divisória','Check-in exclusivo e sala VIP','Embarque e bagagem prioritários'])+'<details><summary>Todos os benefícios</summary>'+lista(info.beneficios)+'</details>':lista(info.beneficios)}<h4>Condições</h4>${lista(info.condicoes)}
       <button class="primary" data-fare="${i}-${j}" ${t.lugares<lugares?'disabled':''}>${t.lugares<lugares?'Sem lugares para o grupo':'Selecionar '+t.nome}</button></section>`;
   }).join('');

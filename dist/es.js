@@ -2,6 +2,19 @@
 // Keys are the original interface copy. Proper names, account identifiers and
 // airport codes keep their original spelling.
 const esMessages = {
+  "Cupom e milhas":"Cupón y millas",
+  "Cupom de desconto":"Cupón de descuento",
+  "Usar milhas":"Usar millas",
+  "VARION10 dá 10% nas passagens.":"VARION10 ofrece un 10 % de descuento en los boletos.",
+  "Saldo demonstrativo neste navegador":"Saldo de demostración en este navegador",
+  "100 milhas":"100 millas",
+  "Cupom VARION10":"Cupón VARION10",
+  "Milhas utilizadas":"Millas utilizadas",
+  "Desconto do plano":"Descuento del plan",
+  "Desconto na reserva":"Descuento en la reserva",
+  "Cupom inválido. Use VARION10.":"Cupón no válido. Usa VARION10.",
+  "Informe uma quantidade inteira dentro do saldo disponível.":"Ingresa una cantidad entera dentro del saldo disponible.",
+  "Saldo de milhas atualizado. Confira o total antes de confirmar.":"El saldo de millas cambió. Revisa el total antes de confirmar.",
   "Ver conexão": "Ver conexión",
   "Tempo de conexão": "Tiempo de conexión",
   "1 conexão": "1 conexión",

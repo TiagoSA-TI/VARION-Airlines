@@ -211,6 +211,10 @@ main.addEventListener('click',async e=>{
    const displayed=Number(el.dataset.confirm);
    await cliente.exclusive(()=>{
    const profile=contas.current(),quote=precificacao.resumo(search,flight);
+   if(quote.beneficio.miles>contas.mileBalance()){
+     search.miles=contas.mileBalance();plan.miles=search.miles;remember();savePlan();saveSelection();render();
+     document.querySelector('#save-status').textContent='Saldo de milhas atualizado. Confira o total antes de confirmar.';return;
+   }
    const welcomeCents=contas.discount(profile,quote,flight);
    if(displayed!==welcomeCents || el.dataset.owner!==(profile?.id||'')){render();document.querySelector('#save-status').textContent='Sua conta ou benefício mudou. Confira o total atualizado antes de confirmar.';return;}
    const code=contas.code();

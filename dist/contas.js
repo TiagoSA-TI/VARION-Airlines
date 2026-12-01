@@ -26,6 +26,10 @@ const contas = (() => {
     }
     return list;
   }
+  function mileBalance(){
+    try{return Math.max(0,10000-records().reduce((sum,r)=>sum+(r.beneficio?.miles||0),0))}
+    catch{return 0}
+  }
   const trips = id => records().filter(r => r.owner === id);
   function available(p) {
     return !!p && !p.priorPurchase && !trips(p.id).some(r => r.welcomeCents > 0);
@@ -132,5 +136,5 @@ const contas = (() => {
     r.owner=p.id; r.claimed=true;
     localStorage.setItem(storagePrefix+code,JSON.stringify(r));
   }
-  return {personas,names,read,save,current,trips,available,discount,code,create,issue,login,enter,logout,contact,demo,reset,match,allow,canView,claim};
+  return {mileBalance,personas,names,read,save,current,trips,available,discount,code,create,issue,login,enter,logout,contact,demo,reset,match,allow,canView,claim};
 })();

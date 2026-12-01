@@ -14,21 +14,33 @@ const beneficios = (() => {
   function estudantes(q){
     return lugares(q).map(p=>p.id).filter(id=>Array.isArray(q.students) && q.students.includes(id));
   }
-  function cotar(q,trechos,permitir=true){
+  function cotar(q,voos,permitir=true){
     const qtd=seatCount(q),alunos=estudantes(q).length;
-    const custos=trechos.map(t=>Math.round(t.price*100));
+    const custos=voos.map(t=>Math.round(t.price*100));
     const original=custos.reduce((v,c)=>v+c*qtd,0);
     let escolhido=null,economia=0,descontos=custos.map(()=>0);
-    if(permitir && (politica.combinarComCampanhas || !trechos.some(t=>t.emCampanha))){
+    if(permitir && (politica.combinarComCampanhas || !voos.some(t=>t.emCampanha))){
       for(const [nome,quantidade] of [['Family',qtd===3||qtd===4?qtd:0],['Duo',qtd===2?qtd:0],['Student',alunos]]){
         const valores=custos.map(c=>Math.round(c*planos[nome].taxa/100)*quantidade);
         const soma=valores.reduce((a,b)=>a+b,0);
         if(soma>economia){escolhido=nome;economia=soma;descontos=valores}
       }
     }
-    return {plano:escolhido,percentual:planos[escolhido]?.taxa||0,original:original/100,economia:economia/100,
-      final:(original-economia)/100,elegiveis:escolhido==='Student'?alunos:escolhido?qtd:0,
-      trechos:custos.map((c,i)=>({original:c*qtd/100,economia:descontos[i]/100,final:(c*qtd-descontos[i])/100}))};
+    let remainingMiles=permitir && Number.isSafeInteger(q.miles)?Math.max(0,q.miles):0;
+    const trechos=custos.map((unit,i)=>{
+      const base=unit*qtd, afterPlan=base-descontos[i];
+      const coupon=permitir && q.coupon==='VARION10'?Math.round(afterPlan*.1):0;
+      const miles=Math.min(remainingMiles,afterPlan-coupon);
+      remainingMiles-=miles;
+      const final=afterPlan-coupon-miles;
+      return {original:base/100,economia:(base-final)/100,final:final/100,couponCents:coupon,miles};
+    });
+    const couponCents=trechos.reduce((sum,t)=>sum+t.couponCents,0);
+    const miles=trechos.reduce((sum,t)=>sum+t.miles,0);
+    const savings=economia+couponCents+miles;
+    return {plano:escolhido,percentual:planos[escolhido]?.taxa||0,original:original/100,economia:savings/100,
+      final:(original-savings)/100,elegiveis:escolhido==='Student'?alunos:escolhido?qtd:0,
+      couponCents,miles,trechos};
   }
   function tarifa(q,t,ida){
     const atuais=(t.parts||[t]).map(p=>({price:p.valor,emCampanha:p.emCampanha}));
@@ -37,12 +49,15 @@ const beneficios = (() => {
     for(const leg of quote.trechos.slice(-atuais.length)){
       for(const key of Object.keys(totals))totals[key]=(Math.round(totals[key]*100)+Math.round(leg[key]*100))/100;
     }
-    return {...quote,...totals};
+    const parts=quote.trechos.slice(-atuais.length);
+    return {...quote,...totals,couponCents:parts.reduce((v,p)=>v+p.couponCents,0),miles:parts.reduce((v,p)=>v+p.miles,0)};
   }
   function detalhe(b){
-    if(!b?.plano)return '';
+    if(!b?.plano && !b?.couponCents && !b?.miles)return '';
+    const extras=(b.couponCents?'<div><dt>Cupom VARION10</dt><dd>− '+money(b.couponCents/100)+'</dd></div>':'')+
+      (b.miles?'<div><dt>Milhas utilizadas</dt><dd>'+b.miles+' · − '+money(b.miles/100)+'</dd></div>':'');
     const quem=b.plano==='Student'?' · '+b.elegiveis+(b.elegiveis===1?' estudante':' estudantes'):'';
-    return `<section class="benefit-saving" aria-label="Benefício aplicado"><strong>Varion ${b.plano} · ${b.percentual}%</strong><small>Passagens${quem}</small><dl><div><dt>Valor original</dt><dd>${money(b.original)}</dd></div><div><dt>Economia</dt><dd>− ${money(b.economia)}</dd></div><div><dt>Com desconto</dt><dd>${money(b.final)}</dd></div></dl></section>`;
+    return `<section class="benefit-saving" aria-label="Benefício aplicado"><strong>${b.plano?'Varion '+b.plano+' · '+b.percentual+'%':'Desconto na reserva'}</strong><small>Passagens${quem}</small><dl><div><dt>Valor original</dt><dd>${money(b.original)}</dd></div>${b.plano?'<div><dt>Desconto do plano</dt><dd>− '+money((Math.round(b.economia*100)-(b.couponCents||0)-(b.miles||0))/100)+'</dd></div>':''}${extras}<div><dt>Com desconto</dt><dd>${money(b.final)}</dd></div></dl></section>`;
   }
   function declaracao(q){
     const ids=estudantes(q);

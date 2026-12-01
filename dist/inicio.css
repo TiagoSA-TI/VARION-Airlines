@@ -226,3 +226,29 @@ body:has(#tech-return:not([hidden]))>header { position:relative; }
 @media(max-width:1150px){#booking #searchform[data-round=false] [data-date-field=date]{grid-column:span 2}}
 @media(max-width:680px){.trip-type{margin:12px 12px 0}.route-swap{right:6px}}
 @media(prefers-reduced-motion:reduce){.trip-type:before{transition:none}#searchform[data-round=true] [data-date-field=back]{animation:none}}
+
+/* A single search surface, with secondary controls below the itinerary. */
+.homepage #booking{border-radius:18px;border-color:#e2deea;box-shadow:0 5px 22px #24183709}
+.homepage #searchform{padding:0 clamp(14px,2vw,26px) 18px}
+#searchform .trip-type{margin:16px 0}
+.homepage #booking #searchform .route-fields{padding:0;gap:0;border:1px solid #dddce5;border-radius:12px;background:#faf9fc}
+.homepage #booking #searchform .fieldbox{border:0;border-radius:0;background:transparent;box-shadow:none}
+.homepage #booking #searchform .fieldbox:focus-within,.homepage #booking #searchform .fieldbox:hover{background:#f3eff8}
+#searchform .route-pair{gap:0}
+#searchform .route-airport:last-child,#searchform .travel-date,#searchform .party-field{border-inline-start:1px solid #dfdce5!important}
+#searchform .route-swap svg{background:#faf9fc}
+.search-actions{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-top:16px}
+.search-actions>.primary{min-height:44px;border-radius:10px}
+.search-rewards{flex:1;min-width:0}.search-rewards summary{width:fit-content;cursor:pointer;list-style:none;padding:10px 0;color:#54269b;font-size:.9rem;font-weight:620}
+.search-rewards summary::-webkit-details-marker{display:none}
+.search-rewards summary:before{content:'+';display:inline-block;margin-right:.55rem;transition:transform .16s}
+.search-rewards[open] summary:before{transform:rotate(45deg)}
+.reward-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:34rem}
+.reward-fields label{display:grid;align-content:start;gap:4px;color:#233650;font-size:.86rem;font-weight:600}
+.reward-fields input{width:100%;padding:10px;border:1px solid #c8c3d2;border-radius:8px;font:inherit;background:white}
+.reward-fields small{color:#605b68;font-size:.76rem;font-weight:400}
+@media(min-width:1151px){.homepage #booking #searchform .route-fields{grid-template-columns:1.4fr 1.4fr 1fr 1fr 1fr}.homepage #booking #searchform[data-round=false] .route-fields{grid-template-columns:1.4fr 1.4fr 1.2fr 1fr}}
+@media(max-width:1150px){.homepage #booking #searchform .route-fields{grid-template-columns:repeat(3,minmax(0,1fr))}.homepage #searchform .route-pair{grid-column:1/-1;border-bottom:1px solid #dfdce5}.homepage #booking #searchform [data-date-field=date]{border-inline-start:0!important}}
+@media(max-width:680px){.homepage #booking #searchform .route-fields{grid-template-columns:1fr 1fr}.homepage #searchform .route-airport:last-child{border-inline-start:0!important;border-top:1px solid #dfdce5!important}.homepage #booking #searchform .party-field{grid-column:1/-1;border-inline-start:0!important;border-top:1px solid #dfdce5}.search-actions{display:grid;gap:8px;margin-top:6px}.search-actions>.primary{width:100%;justify-content:center}.reward-fields{gap:8px}.reward-fields input{font-size:1rem}}
+@media(prefers-reduced-motion:no-preference){.search-rewards[open] .reward-fields{animation:reveal-home .18s ease-out}}
+@media(prefers-reduced-motion:reduce){.search-rewards summary:before{transition:none}}

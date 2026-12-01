@@ -28,6 +28,8 @@ function restorePlan() {
   plan.to=Object.hasOwn(aeroportos,src.to) && (!plan.from || rede.destinos(plan.from).includes(src.to))?src.to:'';
   plan.date=rede.dataValida(src.date) && src.date>=today()?src.date:'';
   plan.back=(saved || src.round) && plan.date && rede.dataValida(src.back) && src.back>=plan.date?src.back:'';
+  plan.coupon=src.coupon==='VARION10'?src.coupon:'';
+  plan.miles=Number.isSafeInteger(src.miles)?Math.max(0,src.miles):0;
   plan.round=src.round===true || Boolean(plan.back);
   plan.party=partyFor(src);plan.count=headcount(plan.party);
   plan.students=beneficios.estudantes({...plan,students:src.students});
@@ -83,18 +85,32 @@ function searchForm() {
   const mode=`<div class="trip-type" role="radiogroup" aria-label="Tipo de viagem">
     <label><input type="radio" name="tripType" value="one" ${plan.round?'':'checked'}><span>Somente ida</span></label>
     <label><input type="radio" name="tripType" value="round" ${plan.round?'checked':''}><span>Ida e volta</span></label></div>`;
+  const balance=contas.mileBalance();
+  const rewards=`<details class="search-rewards" ${plan.coupon||plan.miles?'open':''}><summary>Cupom e milhas</summary>
+    <div class="reward-fields"><label>Cupom de desconto<input name="coupon" autocomplete="off" maxlength="24" placeholder="VARION10" value="${esc(plan.coupon||'')}"><small>VARION10 dá 10% nas passagens.</small></label>
+    <label>Usar milhas<input name="miles" type="text" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="0" value="${plan.miles||''}"><small><span>Saldo demonstrativo neste navegador</span> · ${balance}</small><small><span>100 milhas</span> = ${money(1)}</small></label></div></details>`;
   return '<form id="searchform" data-round="'+plan.round+'">'+mode+'<div class="searchgrid route-fields"><div class="route-pair">'+airportField('from','Origem',plan.from)+'<button type="button" class="route-swap" aria-label="Inverter trajeto" title="Inverter trajeto" '+(!plan.from&&!plan.to?'disabled':'')+'><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4"/></svg></button>'+airportField('to','Destino',plan.to)+'</div>'+
     dateField('date','Data de ida',plan.date)+dateField('back','Data da volta',plan.back)+
-    passengersField()+'<button class="primary">'+icon('search')+' Buscar voos</button></div></form>';
+    passengersField()+'</div><div class="search-actions">'+rewards+'<button class="primary">'+icon('search')+' Buscar voos</button></div></form>';
 }
 function submitSearch(form) {
+  const coupon=form.elements.coupon.value.trim().toUpperCase(),rawMiles=form.elements.miles.value.trim();
+  const miles=Number(rawMiles),balance=contas.mileBalance();
+  const invalidCoupon=coupon && coupon!=='VARION10';
+  if(invalidCoupon || (rawMiles && !/^\d+$/.test(rawMiles)) || miles>balance){
+    form.querySelector('.search-rewards').open=true;
+    const input=invalidCoupon?form.elements.coupon:form.elements.miles;
+    input.setCustomValidity(regional.text(invalidCoupon?'Cupom inválido. Use VARION10.':'Informe uma quantidade inteira dentro do saldo disponível.'));
+    input.focus();input.reportValidity();input.setCustomValidity('');return;
+  }
+  plan.coupon=coupon;plan.miles=miles;savePlan();
   const {from,to}=plan;
   if(!from || !rede.destinos(from).includes(to)){
     form.querySelector('[data-route-end="'+(from?'to':'from')+'"]').click();return;
   }
   if(!plan.date || plan.date<today()){calendario.abrir(form.querySelector('[data-date-field=date]'));return}
   if(plan.round && (!plan.back || plan.back<plan.date)){calendario.abrir(form.querySelector('[data-date-field=back]'));return}
-  const q={from,to,date:plan.date,back:plan.round?plan.back:'',round:plan.round,count:headcount(plan.party),party:{...plan.party},students:beneficios.estudantes(plan)};
+  const q={from,to,coupon,miles,date:plan.date,back:plan.round?plan.back:'',round:plan.round,count:headcount(plan.party),party:{...plan.party},students:beneficios.estudantes(plan)};
   if(!validQuery(q))return;
   search=q;remember();setPlanFromResults();resetSelection();go('voos');
 }
