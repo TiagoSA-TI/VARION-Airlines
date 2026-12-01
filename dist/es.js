@@ -2,6 +2,10 @@
 // Keys are the original interface copy. Proper names, account identifiers and
 // airport codes keep their original spelling.
 const esMessages = {
+  "Preferências de viagem": "Preferencias de viaje",
+  "País e moeda": "País y moneda",
+  "Aplicar preferências": "Aplicar preferencias",
+  "Fechar": "Cerrar",
   "Idioma e moeda": "Idioma y moneda",
   "Moeda": "Moneda",
   "Aplicar": "Aplicar",

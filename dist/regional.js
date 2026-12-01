@@ -46,12 +46,39 @@ const regional = (() => {
     for(const attr of attributes)if(node.hasAttribute(attr))update(node,attr);
     for(const child of node.childNodes)visit(child);
   }
-  function options(lang){
-    const names=new Intl.DisplayNames(lang,{type:'currency'});
-    const countries=new Intl.DisplayNames(lang,{type:'region'});
-    form.elements.currency.replaceChildren(...Object.entries(markets).map(([code,[country]])=>
-      new Option(countries.of(country)+' · '+names.of(code)+' ('+code+')',code)));
+  const symbols={BRL:'R$',ARS:'$',CLP:'$',UYU:'$',PYG:'₲',PEN:'S/',COP:'$'};
+  const picker=form.querySelector('.market-picker');
+  const list=picker.querySelector('.market-list');
+  const marketName=(code,lang)=>new Intl.DisplayNames(lang,{type:'region'}).of(markets[code][0]);
+  const flagPath=code=>'assets/flags/'+markets[code][0].toLowerCase()+'.svg';
+
+  function previewMarket(code){
+    picker.querySelector('img').src=flagPath(code);
+    picker.querySelector('[data-market-label]').textContent=
+      marketName(code,form.elements.language.value)+' · '+code+' '+symbols[code];
   }
+  function options(lang,selected){
+    list.querySelectorAll('label').forEach(label=>label.remove());
+    for(const code of Object.keys(markets)){
+      const label=document.createElement('label');
+      const radio=document.createElement('input');
+      radio.type='radio';radio.name='currency';radio.value=code;radio.checked=code===selected;
+      const flag=new Image();flag.className='region-flag';flag.src=flagPath(code);flag.alt='';
+      const name=document.createElement('span');name.textContent=marketName(code,lang);
+      const unit=document.createElement('small');unit.textContent=code+' · '+symbols[code];
+      label.append(radio,flag,name,unit);list.append(label);
+    }
+    previewMarket(selected);
+  }
+  // Arrow keys can move through the native radio group before confirmation.
+  list.addEventListener('change',()=>previewMarket(form.elements.currency.value));
+  list.addEventListener('click',event=>{
+    if(event.target.matches('input')){
+      previewMarket(event.target.value);
+      picker.open=false;picker.querySelector('summary').focus();
+    }
+  });
+  form.querySelector('.region-close').onclick=()=>dialog.close();
   const observer=new MutationObserver(records=>{
     for(const record of records){
       if(record.type==='attributes')update(record.target,record.attributeName);
@@ -62,17 +89,18 @@ const regional = (() => {
   function apply(){
     document.documentElement.lang=locale();
     formatter=new Intl.NumberFormat(locale(),{style:'currency',currency,currencyDisplay:currency==='BRL'?'symbol':'code'});
-    trigger.querySelector('span').textContent=language.toUpperCase()+' · '+currency;
-    trigger.setAttribute('aria-label',(language==='es'?'Idioma y moneda':'Idioma e moeda')+' · '+currency);
+    trigger.querySelector('img').src=flagPath(currency);
+    trigger.querySelector('span').textContent=currency+' · '+symbols[currency];
+    trigger.setAttribute('aria-label',(language==='es'?'Idioma y moneda':'Idioma e moeda')+' · '+marketName(currency,language)+' · '+currency);
     visit(document.body);
     visit(document.querySelector('title'));
   }
   trigger.onclick=()=>{
     form.elements.language.value=language;
-    options(language);form.elements.currency.value=currency;dialog.showModal();
+    picker.open=false;options(language,currency);dialog.showModal();
   };
   form.elements.language.onchange=()=>{
-    const selected=form.elements.currency.value;options(form.elements.language.value);form.elements.currency.value=selected;
+    options(form.elements.language.value,form.elements.currency.value);
   };
   form.addEventListener('submit',event=>{
     if(event.submitter?.value!=='apply')return;

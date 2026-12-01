@@ -61,16 +61,24 @@
       <div class="account-links"><a href="#conta/acessar">Acessar conta</a><a class="join" href="#conta/criar">Criar conta</a></div>
     <aside class="welcome-note" id="welcome-note" hidden><button type="button" aria-label="Dispensar aviso">×</button><strong>Tem 5% OFF esperando por você!</strong><p>Entre ou crie sua conta e economize na primeira compra elegível.</p></aside>
     </nav>
-    <button class="region-trigger" type="button" aria-haspopup="dialog" aria-controls="region-dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>PT · BRL</span></button>
+    <button class="region-trigger" type="button" aria-haspopup="dialog" aria-controls="region-dialog"><img class="region-flag" src="assets/flags/br.svg" alt=""><span>BRL · R$</span><i class="region-chevron" aria-hidden="true"></i></button>
     <button class="menu-toggle" aria-controls="navigation" aria-expanded="false" aria-label="Abrir menu"><i data-icon="menu"></i></button>
   </div></header>
   <dialog id="region-dialog" aria-labelledby="region-title">
     <form method="dialog" class="region-form">
-      <h2 id="region-title">Idioma e moeda</h2>
-      <label>Idioma<select name="language"><option value="pt" lang="pt">Português</option><option value="es" lang="es">Español</option></select></label>
-      <label>Moeda<select name="currency"></select></label>
+      <div class="region-heading"><h2 id="region-title">Preferências de viagem</h2>
+        <button type="button" class="region-close" aria-label="Fechar">×</button></div>
+      <details class="market-picker"><summary>
+        <img class="region-flag" alt="" src="assets/flags/br.svg">
+        <span><small>País e moeda</small><strong data-market-label></strong></span>
+        <i class="region-chevron" aria-hidden="true"></i>
+      </summary><fieldset class="market-list"><legend class="sr">País e moeda</legend></fieldset></details>
+      <fieldset class="region-languages"><legend>Idioma</legend>
+        <label><input type="radio" name="language" value="pt"><span lang="pt">Português</span></label>
+        <label><input type="radio" name="language" value="es"><span lang="es">Español</span></label>
+      </fieldset>
       <p>Os valores usam taxas de câmbio fixas para esta simulação.</p>
-      <div class="actions"><button value="cancel" class="secondary">Cancelar</button><button value="apply" class="primary">Aplicar</button></div>
+      <button value="apply" class="primary">Aplicar preferências</button>
     </form>
   </dialog>
   <main id="main" tabindex="-1">
