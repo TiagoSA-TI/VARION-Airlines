@@ -111,6 +111,9 @@ function support(){
 }
 function render(){
  const [page,code,groundRoute,groundDirection]=location.hash.slice(1).split('/');
+ if(page==='companhia' && code==='apresentacao-final' && !tecnologia.active()){
+  location.replace('#conta/acessar/apresentacao');return;
+ }
  cliente.header(page);
  calendario.fecharImediato();
  const showingCanva=tecnologia.route(page,code,groundRoute);

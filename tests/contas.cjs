@@ -68,7 +68,7 @@ async function test(browser,width) {
   const before=await selection();
   await page.locator('.identity a[href*="acessar"]').click();
   await page.locator('[name=id]').fill(id);await page.locator('[name=pin]').fill(pin);
-  await page.locator('[data-account=login] button').click();
+  await page.locator('[data-account=login] button[type=submit]').click();
   await page.locator('[data-confirm]').waitFor();
   assert.equal(await selection(),before);
   await page.reload();

@@ -4,13 +4,10 @@ const tecnologia = (() => {
   const overview = '#companhia/apresentacao-final';
   const fullPage = overview + '/em-tela';
   const host = document.getElementById('canva-show');
-  const form = document.getElementById('canva-login');
-  const status = document.getElementById('canva-login-status');
   const player = document.getElementById('canva-player');
   const screen = host.querySelector('.canva-screen');
   const actions = host.querySelector('.canva-actions');
   const demo = actions.querySelector('[data-demo]');
-  const heading = document.getElementById('canva-title');
   const content = document.getElementById('route-content');
   let frame;
   let presenting = false;
@@ -19,67 +16,58 @@ const tecnologia = (() => {
   function route(page, part, subpage) {
     const show = page === 'companhia' && part === 'apresentacao-final'
       && (!subpage || subpage === 'em-tela');
-    presenting = Boolean(show && frame && subpage === 'em-tela');
+    presenting = show && subpage === 'em-tela';
     if (show) demonstrating = false;
     document.body.classList.toggle('canva-presenting', presenting);
     host.hidden = !show;
     content.hidden = show;
-    form.hidden = Boolean(frame);
-    player.hidden = !frame;
     actions.hidden = !presenting;
     if (show) {
       document.title = 'Apresentação final | VARION Airlines';
       window.scrollTo(0, 0);
-      const focusTarget = presenting ? actions.querySelector('summary') : frame ? player.querySelector('.primary') : heading;
+      const focusTarget = presenting ? actions.querySelector('summary') : player.querySelector('.primary');
       focusTarget.focus({ preventScroll: true });
     }
     return show;
   }
 
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    const submit = form.querySelector('button[type="submit"]');
-    if (submit.disabled) return;
-    const { username, password } = Object.fromEntries(new FormData(form));
-    submit.disabled = true;
-    status.textContent = 'Verificando acesso…';
+  async function access(username, password, form) {
+    let response, result;
     try {
-      const response = await fetch('/api/apresentacao', {
+      response = await fetch('/api/apresentacao', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: username.trim().toLowerCase(), password })
+        body: JSON.stringify({ username, password })
       });
-      const result = await response.json();
-      if (!response.ok) {
-        status.textContent = result.message;
-        return;
-      }
-
-      const url = new URL(result.embed);
-      if (url.origin !== 'https://www.canva.com' || !url.pathname.startsWith('/design/')) {
-        throw new Error('Endereço do player inválido');
-      }
-      frame = document.createElement('iframe');
-      frame.title = 'Apresentação final da VARION Airlines';
-      frame.allow = 'fullscreen';
-      frame.allowFullscreen = true;
-      frame.src = url.href;
-      screen.append(frame);
-      form.reset();
-      status.textContent = '';
-      render();
+      result = await response.json();
     } catch {
-      status.textContent = 'Não foi possível abrir a apresentação. Tente novamente.';
-    } finally {
-      submit.disabled = false;
+      throw Error('Não foi possível fazer login agora. Tente novamente.');
     }
-  });
+    if (!response.ok) throw Error(result.message || 'Não foi possível fazer login.');
+    if (!form.isConnected) return;
 
-  player.querySelector('[data-presenter-exit]').addEventListener('click', () => {
-    frame.remove();
+    const url = new URL(result.embed);
+    if (url.origin !== 'https://www.canva.com' || !url.pathname.startsWith('/design/')) {
+      throw Error('Não foi possível carregar a apresentação.');
+    }
+    contas.logout();
+    frame = document.createElement('iframe');
+    frame.title = 'Apresentação final da VARION Airlines';
+    frame.allow = 'fullscreen';
+    frame.allowFullscreen = true;
+    frame.src = url.href;
+    screen.append(frame);
+    location.hash = overview;
+  }
+
+  function exit() {
+    frame?.remove();
     frame = undefined;
-    render();
-  });
+    demonstrating = false;
+    go('conta/acessar');
+  }
+
+  player.querySelector('[data-presenter-exit]').addEventListener('click', exit);
 
   function demonstrate() {
     actions.open = false;
@@ -105,5 +93,5 @@ const tecnologia = (() => {
     }
   });
 
-  return { route };
+  return { route, access, exit, active: () => Boolean(frame) };
 })();

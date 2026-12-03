@@ -8,10 +8,6 @@
 #route-content:focus { outline: none; }
 .canva-intro { padding-block: 24px 12px; }
 .canva-intro h1 { font-size: clamp(1.6rem, 3vw, 2.35rem); margin: 5px 0 0; }
-#canva-login { width: min(90%, 420px); margin: 16px auto 40px; }
-#canva-login > p:first-child { margin-bottom: 18px; }
-#canva-login-status:empty { display: none; }
-#canva-login-status { margin-top: 12px; }
 .canva-toolbar, .canva-buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
 .canva-toolbar { justify-content: space-between; padding-block: 8px 16px; }
 .canva-toolbar kbd { font: inherit; font-weight: 700; }

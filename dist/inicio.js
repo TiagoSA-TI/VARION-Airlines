@@ -100,17 +100,17 @@ function prepareWelcome(){
   const trigger=links.querySelector(':scope > a');
   const close=note.querySelector('.login-close');
   function show(){
-    if(contas.current())return;
+    if(contas.current() || tecnologia.active())return;
     note.hidden=false;
     trigger.setAttribute('aria-expanded','true');
   }
   function hide(restore=false){
     note.hidden=true;
-    if(!contas.current())trigger.setAttribute('aria-expanded','false');
+    if(!contas.current() && !tecnologia.active())trigger.setAttribute('aria-expanded','false');
     if(restore && trigger.getClientRects().length)trigger.focus();
   }
   trigger.addEventListener('click',event=>{
-    if(contas.current() || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+    if(contas.current() || tecnologia.active() || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
     event.preventDefault();
     if(note.hidden)show();else hide();
   });

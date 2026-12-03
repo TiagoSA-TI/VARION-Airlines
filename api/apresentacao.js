@@ -9,7 +9,7 @@ module.exports = (request, response) => {
     return response.status(405).end();
   }
 
-  const passwordHash = process.env.VARION_PRESENTER_PASSWORD_SHA256;
+  const passwordHash = process.env.VARION_PRESENTATION_PASSWORD_SHA256;
   const embed = process.env.VARION_PRESENTATION_EMBED_URL;
   if (!passwordHash || !/^[a-f0-9]{64}$/.test(passwordHash) || !embed) {
     return response.status(503).json({ message: 'A apresentação está indisponível no momento.' });
@@ -20,7 +20,7 @@ module.exports = (request, response) => {
     return response.status(401).json({ message: 'Usuário ou senha incorretos.' });
   }
   const submittedHash = createHash('sha256').update(password).digest();
-  if (!timingSafeEqual(submittedHash, Buffer.from(passwordHash, 'hex')) || username !== 'apresentador') {
+  if (!timingSafeEqual(submittedHash, Buffer.from(passwordHash, 'hex')) || username !== 'apresentação') {
     return response.status(401).json({ message: 'Usuário ou senha incorretos.' });
   }
 

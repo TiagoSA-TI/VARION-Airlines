@@ -55,7 +55,7 @@
       <a href="#ofertas">Ofertas</a><a href="#club">Varion Club</a>
       <details class="nav-group"><summary>Companhia</summary><div class="nav-panel">
         <a href="#companhia">A VARION</a>
-        <a href="#companhia/apresentacao-final">Apresentação final</a>
+        <a href="#companhia/apresentacao-final" data-presentation-link hidden>Apresentação final</a>
         <a href="#destinos">Destinos</a><a href="#malha">Mapa de rotas</a><a href="#atendimento">Atendimento</a>
       </div></details>
       <div class="account-links"><a class="join" href="#conta/acessar" aria-controls="welcome-note" aria-expanded="false">Fazer login</a><aside class="login-card" id="welcome-note" aria-labelledby="login-card-title" hidden><button class="login-close" type="button" aria-label="Fechar convite de login">×</button><h2 id="login-card-title">Viaje mais com a VARION</h2><p>Entre na sua conta e aproveite seus benefícios.</p><div class="login-benefit"><strong>5% OFF na primeira compra</strong><p>Crie sua conta ou faça login para aproveitar o desconto nas passagens elegíveis.</p></div><p class="login-extra">Acompanhe suas reservas e acesse os benefícios da sua conta.</p><div class="login-actions"><a class="login-create" href="#conta/criar">Criar conta</a><a class="join login-enter" href="#conta/acessar">Fazer login</a></div></aside></div>
@@ -94,14 +94,7 @@
         <a href="#companhia">Companhia</a>
         <h1 id="canva-title" tabindex="-1">Apresentação final</h1>
       </div>
-      <form id="canva-login" class="panel" method="post" action="/api/apresentacao">
-        <p>Entre com a conta de apresentador para abrir os slides.</p>
-        <label class="formfield">Usuário<input name="username" autocomplete="username" required maxlength="64" autocapitalize="none" spellcheck="false"></label>
-        <label class="formfield">Senha<input type="password" name="password" autocomplete="current-password" required maxlength="128"></label>
-        <button class="primary" type="submit">Entrar</button>
-        <p id="canva-login-status" role="status"></p>
-      </form>
-      <div id="canva-player" hidden>
+      <div id="canva-player">
         <div class="canva-toolbar wrap">
           <p><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd> para demonstrar o site<br><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>A</kbd> para voltar aos slides</p>
           <div class="canva-buttons">
