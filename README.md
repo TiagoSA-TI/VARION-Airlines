@@ -26,7 +26,7 @@ O código em `dist/` é o próprio fonte editável. As alterações entram em vi
 | Busca, seletores de aeroportos e passageiros, calendário e trechos | passagens.js, seletores.js, calendario.js |
 | Preços dinâmicos, planos gratuitos e famílias tarifárias | precos.js, beneficios.js, tarifas.js |
 | Aeronaves, disponibilidade, mapas de cabine e seleção de poltronas | frota.js, assentos.js |
-| Apresentação final em Companhia e login do apresentador | dist/tecnologia.js, dist/tecnologia.css, dist/index.html e api/apresentacao.mjs |
+| Apresentação final em Companhia e login do apresentador | dist/tecnologia.js, dist/tecnologia.css, dist/index.html e api/apresentacao.js |
 | Identidade visual, layouts e animações | Arquivos .css, imagens e fonte Montserrat em assets/ |
 
 Os créditos de fotografias e a licença da fonte acompanham os arquivos em `dist/assets/`.
