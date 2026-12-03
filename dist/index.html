@@ -42,7 +42,6 @@
 </head>
 <body>
   <a class="skip" href="#main">Pular para o conteúdo</a>
-  <aside id="tech-return" aria-label="Demonstração do site" hidden><a href="#companhia/apresentar">Voltar à apresentação</a></aside>
   <header><div class="wrap bar">
     <a href="#inicio" class="brand" aria-label="VARION, página inicial"><img src="assets/marca.png" alt=""><img src="assets/nome.png" alt="VARION"></a>
     <a class="mobile-search" href="#buscar" aria-label="Pesquisar voos"><i data-icon="search"></i></a>
@@ -55,7 +54,7 @@
       </div></details>
       <a href="#ofertas">Ofertas</a><a href="#club">Varion Club</a>
       <details class="nav-group"><summary>Companhia</summary><div class="nav-panel">
-        <a href="#companhia">A VARION</a><a href="#companhia/quem-somos">Quem somos · Apresentação</a>
+        <a href="#companhia">A VARION</a>
         <a href="#companhia/apresentacao-final">Apresentação final</a>
         <a href="#destinos">Destinos</a><a href="#malha">Mapa de rotas</a><a href="#atendimento">Atendimento</a>
       </div></details>
@@ -92,21 +91,34 @@
     <div id="route-content" tabindex="-1"></div>
     <section id="canva-show" aria-labelledby="canva-title" hidden>
       <div class="canva-intro wrap">
-        <div><a href="#companhia">Companhia</a><span id="canva-crumb"> / Quem somos</span><h1 id="canva-title">Tecnologia e Inovação</h1></div>
-        <a class="primary" href="#companhia/apresentar">Apresentar</a>
+        <a href="#companhia">Companhia</a>
+        <h1 id="canva-title" tabindex="-1">Apresentação final</h1>
       </div>
-      <div class="canva-stage">
-        <div class="canva-screen"></div>
-        <div class="canva-actions" hidden>
-          <button type="button" class="canva-reveal" aria-label="Mostrar controles da VARION" aria-controls="canva-tools" aria-expanded="false">•••</button>
-          <div id="canva-tools" aria-label="Controles da VARION" role="group" inert>
-            <a href="#inicio" data-demo>Demonstrar site</a>
-            <a href="#companhia/quem-somos" data-close-presentation>Fechar</a>
+      <form id="canva-login" class="panel" method="post" action="/api/apresentacao">
+        <p>Entre com a conta de apresentador para abrir os slides.</p>
+        <label class="formfield">Usuário<input name="username" autocomplete="username" required maxlength="64" autocapitalize="none" spellcheck="false"></label>
+        <label class="formfield">Senha<input type="password" name="password" autocomplete="current-password" required maxlength="128"></label>
+        <button class="primary" type="submit">Entrar</button>
+        <p id="canva-login-status" role="status"></p>
+      </form>
+      <div id="canva-player" hidden>
+        <div class="canva-toolbar wrap">
+          <p><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd> para demonstrar o site<br><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>A</kbd> para voltar aos slides</p>
+          <div class="canva-buttons">
+            <button class="textbtn" type="button" data-presenter-exit>Encerrar acesso</button>
+            <a class="primary" href="#companhia/apresentacao-final/em-tela">Apresentar</a>
           </div>
         </div>
-      </div>
-      <div class="canva-credit wrap"><span>Para demonstrar o site, use o canto superior esquerdo ou a tecla Tab.</span>
-        <span><span id="canva-credit-author">Por Tecnologia da Informação · VARION · </span><a id="canva-open" target="_blank" rel="noopener">Abrir no Canva <span aria-hidden="true">↗</span></a></span>
+        <div class="canva-stage">
+          <div class="canva-screen"></div>
+          <details class="canva-actions" hidden>
+            <summary aria-label="Controles da apresentação">•••</summary>
+            <div class="canva-menu">
+              <button type="button" data-demo aria-keyshortcuts="Alt+Shift+D">Demonstrar site</button>
+              <a href="#companhia/apresentacao-final">Fechar modo apresentação</a>
+            </div>
+          </details>
+        </div>
       </div>
     </section>
   </main>
@@ -114,7 +126,7 @@
     <a class="brand" href="#inicio" aria-label="VARION, início"><img src="assets/marca.png" alt=""><img src="assets/nome.png" alt="VARION"></a>
     <div><strong>Planeje sua viagem</strong><a href="#buscar">Buscar voos</a><a href="#destinos">Destinos</a><a href="#servicos/transporte">Transfer rodoviário</a><a href="#beneficios">Planos de benefícios</a></div>
     <div><strong>Sua reserva</strong><a href="#reservas">Minhas viagens</a><a href="#painel">Painel de voos</a><a href="#atendimento">Atendimento</a></div>
-    <div><strong>Institucional</strong><a href="#companhia">A companhia</a><a href="#companhia/quem-somos">Quem somos</a><a href="#malha">Mapa de rotas</a></div>
+    <div><strong>Institucional</strong><a href="#companhia">A companhia</a><a href="#malha">Mapa de rotas</a></div>
   </div><p class="wrap demo-foot">VARION Airlines · Voos e reservas simulados para demonstração.</p></footer>
   <noscript>Ative o JavaScript para pesquisar voos e consultar reservas.</noscript>
 </body>

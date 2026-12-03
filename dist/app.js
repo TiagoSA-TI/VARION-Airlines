@@ -87,7 +87,6 @@ function company() {
  <p class="company-intro">De Minas para a América do Sul.</p>
  <p>Nossa sede e nosso principal aeroporto de conexão ficam em Confins, na região de Belo Horizonte. Daqui, a VARION liga Minas Gerais a treze destinos no Brasil e seis no exterior.</p>
  <p>Por trás de cada viagem, as equipes de tecnologia, logística, vendas e atendimento trabalham juntas, da escolha do voo ao portão de embarque.</p>
- <a class="company-more" href="#companhia/quem-somos">Quem somos <span aria-hidden="true">→</span></a>
  <small>Tecnologia e Inovação</small></div>
  <img src="assets/brasilia.webp" alt="Catedral de Brasília, um dos destinos da VARION"></article></div>`;
 }

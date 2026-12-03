@@ -6,29 +6,25 @@
   font-display: swap;
 }
 #route-content:focus { outline: none; }
-.canva-intro, .canva-credit { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
-.canva-intro { padding-block:18px; font-size:.85rem; }
-.canva-intro h1 { font-size:clamp(1.45rem,2.5vw,2.35rem); margin:5px 0 0; }
-.canva-credit { font-size:.86rem; padding-block:12px 22px; }
-.canva-credit a { color:#54269b; text-decoration:underline; }
-.canva-stage { display:grid; place-items:center; position:relative; background:#10182b; }
-.canva-screen { width:min(100%,177.7778vh); width:min(100%,177.7778dvh); aspect-ratio:16/9; position:relative; }
-.canva-screen iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; background:white; }
-.canva-presenting { overflow:hidden; }
-.canva-presenting > header,.canva-presenting > footer,.canva-presenting > .skip,
-.canva-presenting .canva-intro,.canva-presenting .canva-credit { display:none; }
-.canva-presenting .canva-stage { position:fixed; inset:0; z-index:10; }
-.canva-actions { position:absolute; left:max(4px,env(safe-area-inset-left)); top:max(4px,env(safe-area-inset-top)); display:flex; align-items:start; gap:4px; }
-.canva-reveal,.canva-actions a,#tech-return a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 13px; border-radius:8px; border:0; color:white; background:#142d59; font:600 .87rem Montserrat,Arial,sans-serif; }
-.canva-reveal { width:44px; opacity:0; transition:opacity .18s ease; }
-#canva-tools { display:flex; gap:2px; padding:2px; border-radius:9px; background:#142d59; opacity:0; visibility:hidden; transition:opacity .18s ease, visibility 0s linear .18s; }
-.canva-actions:not(.is-visible) { pointer-events:none; }
-.canva-reveal { pointer-events:auto; }
-.canva-actions.is-visible .canva-reveal,.canva-reveal:focus-visible { opacity:1; }
-.canva-actions.is-visible #canva-tools { visibility:visible; opacity:1; transition-delay:0s; }
-#canva-tools a:hover { background:#54269b; }
-#tech-return { position:sticky; top:0; z-index:9; display:flex; justify-content:center; background:#eee8f6; padding:4px; }
-#tech-return a { background:#54269b; }
-@media(prefers-reduced-motion:reduce) {
-  .canva-actions * { transition:none!important; }
-}
+.canva-intro { padding-block: 24px 12px; }
+.canva-intro h1 { font-size: clamp(1.6rem, 3vw, 2.35rem); margin: 5px 0 0; }
+#canva-login { width: min(90%, 420px); margin: 16px auto 40px; }
+#canva-login > p:first-child { margin-bottom: 18px; }
+#canva-login-status:empty { display: none; }
+#canva-login-status { margin-top: 12px; }
+.canva-toolbar, .canva-buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.canva-toolbar { justify-content: space-between; padding-block: 8px 16px; }
+.canva-toolbar kbd { font: inherit; font-weight: 700; }
+.canva-stage { display: grid; place-items: center; position: relative; background: #10182b; }
+.canva-screen { width: min(100%, 177.7778vh); width: min(100%, 177.7778dvh); aspect-ratio: 16 / 9; position: relative; }
+.canva-screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.canva-presenting { overflow: hidden; }
+.canva-presenting > header, .canva-presenting > footer, .canva-presenting > .skip,
+.canva-presenting .canva-intro, .canva-presenting .canva-toolbar { display: none; }
+.canva-presenting .canva-stage { position: fixed; inset: 0; z-index: 10; }
+.canva-actions { position: absolute; top: max(6px, env(safe-area-inset-top)); left: max(6px, env(safe-area-inset-left)); padding: 0; border: 0; }
+.canva-actions summary { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; color: white; background: #142d59; list-style: none; }
+.canva-actions summary::-webkit-details-marker { display: none; }
+.canva-menu { position: absolute; top: calc(100% + 4px); left: 0; display: grid; width: max-content; padding: 4px; border-radius: 8px; background: #142d59; }
+.canva-menu > * { min-height: 44px; padding: 10px 14px; border: 0; border-radius: 6px; background: transparent; color: white; text-align: left; }
+.canva-menu > *:hover, .canva-menu > *:focus-visible { background: #54269b; }
