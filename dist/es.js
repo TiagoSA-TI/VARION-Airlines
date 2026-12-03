@@ -4,7 +4,7 @@
 const esMessages = {
   "Fazer login":"Iniciar sesión",
   "Entre na sua conta":"Inicia sesión",
-  "Acesse suas reservas e benefícios VARION.":"Accede a tus reservas y beneficios VARION.",
+  "Entre para gerenciar suas viagens.":"Accede para gestionar tus viajes.",
   "Usuário":"Usuario",
   "Senha":"Contraseña",
   "Mostrar":"Mostrar",
@@ -12,9 +12,6 @@ const esMessages = {
   "Esqueci minha senha":"Olvidé mi contraseña",
   "Primeira vez na VARION?":"¿Es tu primera vez en VARION?",
   "Contas de exemplo":"Cuentas de ejemplo",
-  "Benefício de boas-vindas":"Beneficio de bienvenida",
-  "5% OFF na primeira viagem":"5 % de descuento en tu primer viaje",
-  "Desconto automático em passagens elegíveis.":"Descuento automático en los boletos elegibles.",
   "Voltar ao início":"Volver al inicio",
   "Apresentação final":"Presentación final",
   "Viaje mais com a VARION":"Viaja más con VARION",

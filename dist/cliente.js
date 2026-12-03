@@ -36,7 +36,7 @@ const cliente = (() => {
     const make=mode==='criar',recover=mode==='recuperar';
     const login=!make && !recover;
     const title=make?'Crie sua conta':recover?'Recupere o acesso':'Entre na sua conta';
-    const instruction=make?'Escolha um nome fictício para gerar seu acesso.':recover?'Informe seu usuário para gerar uma nova senha neste navegador.':'Acesse suas reservas e benefícios VARION.';
+    const instruction=make?'Escolha um nome fictício para gerar seu acesso.':recover?'Informe seu usuário para gerar uma nova senha neste navegador.':'Entre para gerenciar suas viagens.';
     const access=field('Usuário','id','text','','maxlength="64" autocomplete="username" autocapitalize="none" spellcheck="false"');
     const password=`<div class="auth-password">
       <label class="formfield">Senha<input required id="auth-password" name="pin" type="password" maxlength="128" autocomplete="current-password"></label>
@@ -49,19 +49,15 @@ const cliente = (() => {
       <button class="primary" type="submit">${make?'Criar conta':recover?'Gerar nova senha':'Entrar'}</button>
     </form>`;
     const examples=login?`<details class="demo-picker"><summary>Contas de exemplo</summary>${contas.personas.map(([key,name,scene])=>`<button type="button" data-persona="${key}"><strong>${name}</strong><span>${scene}</span></button>`).join('')}</details>`:'';
-    return `<div class="wrap auth-page">
-      <div class="auth-shell">
-        <aside class="auth-visual">
-          <div class="auth-benefit"><p>Benefício de boas-vindas</p><h2>5% OFF na primeira viagem</h2><p>Desconto automático em passagens elegíveis.</p></div>
-        </aside>
-        <section class="auth-content">
-          ${button(tail?(ret==='buscar'?'Voltar à busca':'Voltar à reserva'):'Voltar ao início',tail?ret:'inicio','auth-back')}
-          <h1>${title}</h1><p class="auth-lead">${instruction}</p>
-          ${form}
-          <p class="auth-register">${login?'Primeira vez na VARION? '+button('Criar conta','conta/criar'+tail,'auth-link'):button('Já tenho acesso','conta/acessar'+tail,'auth-link')}</p>
-          ${examples}
-        </section>
-      </div>
+    return `<div class="auth-page">
+      <section class="auth-content" aria-labelledby="auth-title">
+        <div class="brand auth-brand"><img src="assets/marca.png" alt=""><img src="assets/nome.png" alt="VARION"></div>
+        <h1 id="auth-title">${title}</h1><p class="auth-lead">${instruction}</p>
+        ${form}
+        <p class="auth-register">${login?'Primeira vez na VARION? '+button('Criar conta','conta/criar'+tail,'auth-link'):button('Já tenho acesso','conta/acessar'+tail,'auth-link')}</p>
+        ${examples}
+        ${button(tail?(ret==='buscar'?'Voltar à busca':'Voltar à reserva'):'Voltar ao início',tail?ret:'inicio','auth-back')}
+      </section>
     </div>`;
   }
   function tripList(list) {
