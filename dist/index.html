@@ -56,6 +56,7 @@
       <a href="#ofertas">Ofertas</a><a href="#club">Varion Club</a>
       <details class="nav-group"><summary>Companhia</summary><div class="nav-panel">
         <a href="#companhia">A VARION</a><a href="#companhia/quem-somos">Quem somos · Apresentação</a>
+        <a href="#companhia/apresentacao-final">Apresentação final</a>
         <a href="#destinos">Destinos</a><a href="#malha">Mapa de rotas</a><a href="#atendimento">Atendimento</a>
       </div></details>
       <div class="account-links"><a class="join" href="#conta/acessar" aria-controls="welcome-note" aria-expanded="false">Fazer login</a><aside class="login-card" id="welcome-note" aria-labelledby="login-card-title" hidden><button class="login-close" type="button" aria-label="Fechar convite de login">×</button><h2 id="login-card-title">Viaje mais com a VARION</h2><p>Entre na sua conta e aproveite seus benefícios.</p><div class="login-benefit"><strong>5% OFF na primeira compra</strong><p>Crie sua conta ou faça login para aproveitar o desconto nas passagens elegíveis.</p></div><p class="login-extra">Acompanhe suas reservas e acesse os benefícios da sua conta.</p><div class="login-actions"><a class="login-create" href="#conta/criar">Criar conta</a><a class="join login-enter" href="#conta/acessar">Fazer login</a></div></aside></div>
@@ -89,9 +90,9 @@
   </dialog>
   <main id="main" tabindex="-1">
     <div id="route-content" tabindex="-1"></div>
-    <section id="canva-show" aria-label="Tecnologia e Inovação" hidden>
+    <section id="canva-show" aria-labelledby="canva-title" hidden>
       <div class="canva-intro wrap">
-        <div><a href="#companhia">Companhia</a> / Quem somos<h1>Tecnologia e Inovação</h1></div>
+        <div><a href="#companhia">Companhia</a><span id="canva-crumb"> / Quem somos</span><h1 id="canva-title">Tecnologia e Inovação</h1></div>
         <a class="primary" href="#companhia/apresentar">Apresentar</a>
       </div>
       <div class="canva-stage">
@@ -100,12 +101,12 @@
           <button type="button" class="canva-reveal" aria-label="Mostrar controles da VARION" aria-controls="canva-tools" aria-expanded="false">•••</button>
           <div id="canva-tools" aria-label="Controles da VARION" role="group" inert>
             <a href="#inicio" data-demo>Demonstrar site</a>
-            <a href="#companhia/quem-somos">Fechar</a>
+            <a href="#companhia/quem-somos" data-close-presentation>Fechar</a>
           </div>
         </div>
       </div>
       <div class="canva-credit wrap"><span>Para demonstrar o site, use o canto superior esquerdo ou a tecla Tab.</span>
-        <span>Por Tecnologia da Informação · VARION · <a href="https://www.canva.com/design/DAHbwG4uaaA/Con643UnKq09c1_P31aFBg/view" target="_blank" rel="noopener">Abrir no Canva <span aria-hidden="true">↗</span></a></span>
+        <span><span id="canva-credit-author">Por Tecnologia da Informação · VARION · </span><a id="canva-open" target="_blank" rel="noopener">Abrir no Canva <span aria-hidden="true">↗</span></a></span>
       </div>
     </section>
   </main>

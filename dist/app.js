@@ -114,7 +114,7 @@ function render(){
  const [page,code,groundRoute,groundDirection]=location.hash.slice(1).split('/');
  cliente.header(page);
  calendario.fecharImediato();
- const showingCanva=tecnologia.route(page,code);
+ const showingCanva=tecnologia.route(page,code,groundRoute);
  setMenu(false);
  document.querySelectorAll('header a').forEach(a=>{if(a.getAttribute('href')==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(showingCanva){observePlanner();return}

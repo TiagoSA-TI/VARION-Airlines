@@ -9,7 +9,32 @@ const tecnologia = (() => {
   const tools = document.getElementById('canva-tools');
   const returnBar = document.getElementById('tech-return');
   const content = document.getElementById('route-content');
-  let frame;
+  const title = document.getElementById('canva-title');
+  const crumb = document.getElementById('canva-crumb');
+  const presentLink = host.querySelector('.canva-intro .primary');
+  const closeLink = tools.querySelector('[data-close-presentation]');
+  const openLink = document.getElementById('canva-open');
+  const author = document.getElementById('canva-credit-author');
+  const decks = [
+    {
+      title: 'Tecnologia e Inovação',
+      frameTitle: 'Apresentação de Tecnologia e Inovação da VARION Airlines, por Tiago Souza Andrade',
+      preview: 'quem-somos',
+      presentation: 'apresentar',
+      credit: 'Por Tecnologia da Informação · VARION · ',
+      embed: 'https://www.canva.com/design/DAHbwG4uaaA/Con643UnKq09c1_P31aFBg/view?embed'
+    },
+    {
+      title: 'Apresentação final',
+      frameTitle: 'Apresentação final da VARION Airlines',
+      preview: 'apresentacao-final',
+      presentation: 'apresentacao-final/em-tela',
+      credit: 'VARION · ',
+      embed: 'https://www.canva.com/design/DAHcNOuJPWA/lObkT-HuEdVSOj0BoK3eRA/view?embed'
+    }
+  ];
+  const frames = new Map();
+  let activeDeck;
   let demonstrating = false;
   let inactivity;
   let lastPoint;
@@ -29,14 +54,18 @@ const tecnologia = (() => {
       if (!actions.querySelector(':focus-visible')) hideTools();
     }, 3000);
   }
-  function loadPlayer() {
-    if (frame) return;
-    frame = document.createElement('iframe');
-    frame.title = 'Apresentação de Tecnologia e Inovação da VARION Airlines, por Tiago Souza Andrade';
-    frame.allow = 'fullscreen';
-    frame.allowFullscreen = true;
-    frame.src = 'https://www.canva.com/design/DAHbwG4uaaA/Con643UnKq09c1_P31aFBg/view?embed';
-    screen.append(frame);
+  function showPlayer(deck) {
+    if (!frames.has(deck)) {
+      const frame = document.createElement('iframe');
+      frame.title = deck.frameTitle;
+      frame.allow = 'fullscreen';
+      frame.allowFullscreen = true;
+      frame.src = deck.embed;
+      frames.set(deck, frame);
+      screen.append(frame);
+    }
+    for (const [item, frame] of frames) frame.hidden = item !== deck;
+    return frames.get(deck);
   }
   // The external document owns all slide input. The parent listens only on its
   // own surface and small corner target, never over the full iframe.
@@ -54,19 +83,24 @@ const tecnologia = (() => {
   actions.addEventListener('focusout', event => {
     if (!actions.contains(event.relatedTarget)) hideTools();
   });
-  tools.querySelector('[data-demo]').addEventListener('click', () => { demonstrating = true; });
+  tools.querySelector('[data-demo]').addEventListener('click', () => {
+    demonstrating = true;
+    returnBar.querySelector('a').href = '#companhia/' + activeDeck.presentation;
+  });
   document.addEventListener('keydown', event => {
     if (!actions.hidden && event.key === 'Escape' && !document.fullscreenElement) {
-      location.hash = 'companhia/quem-somos';
+      location.hash = 'companhia/' + activeDeck.preview;
     }
   });
-  function route(page, part) {
-    const presenting = page === 'companhia' && part === 'apresentar';
-    const reading = page === 'companhia' && part === 'quem-somos';
-    const show = presenting || reading;
+  function route(page, part, subpage) {
+    const path = subpage ? part + '/' + subpage : part;
+    activeDeck = page === 'companhia'
+      ? decks.find(deck => path === deck.preview || path === deck.presentation)
+      : undefined;
+    const show = Boolean(activeDeck);
+    const presenting = show && path === activeDeck.presentation;
     document.body.classList.toggle('canva-presenting', presenting);
-    if (presenting) demonstrating = false;
-    if (show) loadPlayer();
+    if (show) demonstrating = false;
     host.hidden = !show;
     content.hidden = show;
     actions.hidden = !presenting;
@@ -74,10 +108,19 @@ const tecnologia = (() => {
     hideTools();
     lastPoint = undefined;
     if (show) {
-      document.title = 'Tecnologia e Inovação | VARION Airlines';
-      window.scrollTo(0,0);
+      const frame = showPlayer(activeDeck);
+      title.textContent = activeDeck.title;
+      crumb.hidden = activeDeck.preview !== 'quem-somos';
+      author.textContent = activeDeck.credit;
+      presentLink.href = '#companhia/' + activeDeck.presentation;
+      closeLink.href = '#companhia/' + activeDeck.preview;
+      const canvaUrl = new URL(activeDeck.embed);
+      canvaUrl.searchParams.delete('embed');
+      openLink.href = canvaUrl.href;
+      document.title = activeDeck.title + ' | VARION Airlines';
+      window.scrollTo(0, 0);
       if (presenting) frame.focus({preventScroll:true});
-      else host.querySelector('.canva-intro .primary').focus({preventScroll:true});
+      else presentLink.focus({preventScroll:true});
     }
     return show;
   }
