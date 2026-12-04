@@ -5,6 +5,7 @@ const tecnologia = (() => {
   const fullPage = overview + '/em-tela';
   const host = document.getElementById('canva-show');
   const player = document.getElementById('canva-player');
+  const stage = host.querySelector('.canva-stage');
   const screen = host.querySelector('.canva-screen');
   const actions = host.querySelector('.canva-actions');
   const demo = actions.querySelector('[data-demo]');
@@ -22,10 +23,11 @@ const tecnologia = (() => {
     host.hidden = !show;
     content.hidden = show;
     actions.hidden = !presenting;
+    if (!presenting) actions.open = false;
     if (show) {
       document.title = 'Apresentação final | VARION Airlines';
       window.scrollTo(0, 0);
-      const focusTarget = presenting ? actions.querySelector('summary') : player.querySelector('.primary');
+      const focusTarget = presenting ? stage : player.querySelector('.primary');
       focusTarget.focus({ preventScroll: true });
     }
     return show;
