@@ -5,6 +5,7 @@ const tecnologia = (() => {
   const fullPage = overview + '/em-tela';
   const host = document.getElementById('canva-show');
   const player = document.getElementById('canva-player');
+  const present = player.querySelector('.primary');
   const stage = host.querySelector('.canva-stage');
   const screen = host.querySelector('.canva-screen');
   const actions = host.querySelector('.canva-actions');
@@ -13,6 +14,24 @@ const tecnologia = (() => {
   let frame;
   let presenting = false;
   let demonstrating = false;
+
+  function enterPresentation() {
+    location.hash = fullPage;
+    host.hidden = false;
+    if (stage.requestFullscreen && !document.fullscreenElement) {
+      stage.requestFullscreen().catch(() => {
+        // The presentation route also works when the browser denies fullscreen.
+      });
+    }
+  }
+
+  function leaveFullscreen() {
+    if (stage.contains(document.fullscreenElement)) {
+      document.exitFullscreen().catch(() => {
+        // A browser exit may already be in progress.
+      });
+    }
+  }
 
   function route(page, part, subpage) {
     const show = page === 'companhia' && part === 'apresentacao-final'
@@ -23,11 +42,14 @@ const tecnologia = (() => {
     host.hidden = !show;
     content.hidden = show;
     actions.hidden = !presenting;
-    if (!presenting) actions.open = false;
+    if (!presenting) {
+      actions.open = false;
+      leaveFullscreen();
+    }
     if (show) {
       document.title = 'Apresentação final | VARION Airlines';
       window.scrollTo(0, 0);
-      const focusTarget = presenting ? stage : player.querySelector('.primary');
+      const focusTarget = presenting ? stage : present;
       focusTarget.focus({ preventScroll: true });
     }
     return show;
@@ -70,6 +92,19 @@ const tecnologia = (() => {
   }
 
   player.querySelector('[data-presenter-exit]').addEventListener('click', exit);
+  present.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    enterPresentation();
+  });
+
+  stage.addEventListener('fullscreenchange', () => {
+    if (location.hash !== fullPage) {
+      leaveFullscreen();
+    } else if (!document.fullscreenElement) {
+      location.replace(overview);
+    }
+  });
 
   function demonstrate() {
     actions.open = false;
@@ -81,8 +116,8 @@ const tecnologia = (() => {
   document.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.repeat || event.isComposing) return;
     if (presenting && event.key === 'Escape' && !document.fullscreenElement) {
-      actions.open = false;
-      location.hash = overview;
+      event.preventDefault();
+      location.replace(overview);
       return;
     }
     if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey || !frame) return;
@@ -91,7 +126,7 @@ const tecnologia = (() => {
       demonstrate();
     } else if (event.code === 'KeyA' && demonstrating) {
       event.preventDefault();
-      location.hash = fullPage;
+      enterPresentation();
     }
   });
 
