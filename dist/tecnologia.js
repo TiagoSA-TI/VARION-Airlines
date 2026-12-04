@@ -11,9 +11,20 @@ const tecnologia = (() => {
   const actions = host.querySelector('.canva-actions');
   const demo = actions.querySelector('[data-demo]');
   const content = document.getElementById('route-content');
+  const mousePresentation = window.matchMedia('(hover: hover) and (pointer: fine)');
   let frame;
   let presenting = false;
   let demonstrating = false;
+  let cursorTimer;
+
+  function showSlideCursor() {
+    clearTimeout(cursorTimer);
+    screen.classList.remove('canva-cursor-idle');
+    if (presenting && mousePresentation.matches) {
+      // Pointer events inside Canva do not bubble up to the host page.
+      cursorTimer = setTimeout(() => screen.classList.add('canva-cursor-idle'), 2500);
+    }
+  }
 
   function enterPresentation() {
     location.hash = fullPage;
@@ -36,6 +47,7 @@ const tecnologia = (() => {
   function route(page, part, subpage) {
     const show = page === 'companhia' && part === 'apresentacao-final'
       && (!subpage || subpage === 'em-tela');
+    const wasPresenting = presenting;
     presenting = show && subpage === 'em-tela';
     if (show) demonstrating = false;
     document.body.classList.toggle('canva-presenting', presenting);
@@ -46,11 +58,12 @@ const tecnologia = (() => {
       actions.open = false;
       leaveFullscreen();
     }
+    if (presenting !== wasPresenting) showSlideCursor();
     if (show) {
       document.title = 'Apresentação final | VARION Airlines';
       window.scrollTo(0, 0);
-      const focusTarget = presenting ? stage : present;
-      focusTarget.focus({ preventScroll: true });
+      if (!presenting) present.focus({ preventScroll: true });
+      else if (!wasPresenting) frame.focus({ preventScroll: true });
     }
     return show;
   }
@@ -98,11 +111,17 @@ const tecnologia = (() => {
     enterPresentation();
   });
 
+  screen.addEventListener('pointerenter', showSlideCursor);
+  screen.addEventListener('pointermove', showSlideCursor);
+  screen.addEventListener('pointerdown', showSlideCursor);
+
   stage.addEventListener('fullscreenchange', () => {
     if (location.hash !== fullPage) {
       leaveFullscreen();
     } else if (!document.fullscreenElement) {
       location.replace(overview);
+    } else if (document.fullscreenElement === stage) {
+      frame.focus({ preventScroll: true });
     }
   });
 
