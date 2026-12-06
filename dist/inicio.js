@@ -210,6 +210,27 @@ function journeyServices(){
     </div>
   </div></section>`;
 }
+function homeFaq(){
+  const questions=[
+    ['Como consulto minha reserva?', 'Abra <a href="#reservas">Minhas viagens</a> no mesmo navegador em que fez a reserva. Informe o código e o último sobrenome de um dos passageiros.'],
+    ['Preciso criar uma conta para reservar?', 'Você pode concluir a reserva como visitante. Se criar uma conta, pode vincular a reserva depois.'],
+    ['Como adiciono bagagem despachada?', 'Na revisão da reserva, abra <strong>Bagagem despachada</strong> e escolha quantas malas extras quer adicionar por passageiro e por sentido da viagem.'],
+    ['Posso reservar apenas o ônibus?', 'Sim. Em <a href="#servicos/transporte">Transporte</a>, escolha a rota e o horário do ônibus. Para consultar a reserva depois, basta o código.'],
+    ['Onde acompanho o status do meu voo?', 'Abra o <a href="#painel">Painel de voos</a> para consultar partidas e chegadas em Confins.']
+  ];
+  return `<section id="duvidas" class="wrap home-faq" aria-labelledby="home-faq-title" tabindex="-1">
+    <h2 id="home-faq-title">Dúvidas de viagem</h2>
+    <div class="home-faq-items">${questions.map(([question,answer])=>`<details name="home-travel-questions">
+      <summary><span>${question}</span><span class="faq-indicator" aria-hidden="true"></span></summary>
+      <p class="faq-answer">${answer}</p>
+    </details>`).join('')}</div>
+    <a class="home-faq-support" href="#atendimento">
+      <span class="shortcut-icon">${icon('people')}</span>
+      <span><strong>Ainda com dúvidas?</strong><small>Ir para o Atendimento</small></span>
+      ${icon('arrowRight')}
+    </a>
+  </section>`;
+}
 function home(mode){
   return `<div class="homepage"><div class="wrap planner"><h1>Planeje sua viagem</h1>
     <section id="booking" class="booking" aria-label="Busca de viagens" tabindex="-1">${booking(mode)}</section></div>
@@ -218,9 +239,7 @@ function home(mode){
     <section id="ofertas" class="wrap offer-section" tabindex="-1"><div class="section-head"><div><h2>Partindo de Confins</h2><p>Voos diretos pelo Brasil e pela América do Sul.</p></div><a href="#destinos">Ver todos os destinos →</a></div>
       <div class="featured-routes">${['SSA','SCL','GRU'].map(destaque).join('')}</div></section>
     ${journeyServices()}
-    <section class="wrap home-faq"><h2>Dúvidas de viagem</h2><div><details><summary>Como consulto minha reserva?</summary><p>Abra <a href="#reservas">Minhas viagens</a> e informe o código e o último sobrenome fictício no navegador da reserva.</p></details>
-      <details><summary>Posso reservar apenas o ônibus?</summary><p>Sim. Consulte as rotas e os horários de ônibus em <a href="#servicos/transporte">Transporte</a>.</p></details>
-      <details><summary>Preciso criar uma conta para reservar?</summary><p>Você pode concluir a reserva como visitante. Use dados de exemplo na demonstração.</p></details></div></section></div>`;
+    ${homeFaq()}</div>`;
 }
 function futureService(page,part){
   const content={

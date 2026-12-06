@@ -174,7 +174,7 @@ function render(){
    transporte.updateForm(groundForm);
  }
  document.title=(main.querySelector('h1')?.innerText.replace(/\n/g,' ')||'Voos e reservas')+' | VARION Airlines';
- const anchor=page==='buscar'?document.getElementById('booking'):page==='ofertas'?document.getElementById('ofertas'):null;
+ const anchor=['buscar','ofertas','duvidas'].includes(page)?document.getElementById(page==='buscar'?'booking':page):null;
  if(anchor){anchor.scrollIntoView({block:'start'});anchor.focus({preventScroll:true})}
  else{window.scrollTo(0,0);if(location.hash)main.focus({preventScroll:true})}
 }
