@@ -152,7 +152,6 @@ header { position:sticky; top:0; z-index:7; border-color:#e1e4e9; }
 .shortcut-text small { color:var(--muted); font-size:.73rem; }
 .trip-shortcuts a>.ico { width:15px; height:15px; color:var(--purple); }
 .offer-section { padding-block:clamp(35px,5vw,75px); scroll-margin-top:75px; }
-.featured-routes .feature-photo { border-radius:12px; }
 .journey-band { background:#f2eff7; padding-block:clamp(32px,5vw,68px); }
 .journey-layout,.home-faq { display:grid; grid-template-columns:1fr 1.25fr; gap:8%; }
 .journey-layout h2,.home-faq h2 { font-size:clamp(1.8rem,3.2vw,3rem); max-width:14ch; }

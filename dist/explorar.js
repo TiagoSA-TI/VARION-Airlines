@@ -1,14 +1,14 @@
 'use strict';
 const imagens={
- EZE:['buenos-aires.webp','Puente de la Mujer iluminada em Puerto Madero'],
  SCL:['santiago.webp','Costanera Center e a paisagem de Santiago ao entardecer'],
  GRU:['sao-paulo.webp','Avenida Paulista vista do alto'],
- BSB:['brasilia.webp','Catedral de Brasília sob o céu azul'],
- SSA:['salvador.jpg','Casarões do Pelourinho, em Salvador'],
- REC:['recife.jpg','Orla do Recife'], GIG:['rio.jpg','Pão de Açúcar e Baía de Guanabara']
+ SSA:['salvador.jpg','Casarões do Pelourinho, em Salvador']
 };
 function foto(code){const [src,alt]=imagens[code];return '<img src="assets/'+src+'" alt="'+alt+'" loading="lazy">'}
-function linkBusca(code,texto='Ver voos',data=''){return '<button class="dest-link" data-dest="'+code+'" '+(data?'data-offer-date="'+data+'"':'')+' aria-label="'+texto+' para '+city(code)+'">'+texto+' <span aria-hidden="true">↗</span></button>'}
+function linkBusca(code,texto){
+  return `<button type="button" class="dest-link" data-dest="${code}"
+    aria-label="${texto} para ${esc(city(code))}"><span>${texto}</span>${icon('arrowRight')}</button>`;
+}
 function destaque(code) {
   const a=aeroportos[code],compra=today();
   // Cota a semana a partir de 21 dias e leva a data da oferta ao formulário.
@@ -21,14 +21,103 @@ function destaque(code) {
         oferta={data,valor:economica.valor};
     }
   }
-  const preco=oferta?'<span>Por pessoa, só ida · '+dateText(oferta.data)+'<br>A partir de <b>'+money(oferta.valor)+'</b></span>':'';
-  return '<article class="feature-photo" data-photo="'+code+'">'+foto(code)+'<div class="photo-notes"><small>'+a.pais+' / '+code+'</small><h3>'+city(code)+'</h3><div>'+preco+linkBusca(code,'Ver voos',oferta?.data)+'</div></div></article>';
+  const preco=oferta?`<div id="offer-price-${code}" class="offer-price"><small>A partir de</small><strong>${money(oferta.valor)}</strong></div>`
+    :'<p class="offer-context">Consulte datas e tarifas.</p>';
+  return `<article class="destination-offer" data-photo="${code}">
+    <div class="offer-photo">${foto(code)}</div>
+    <div class="offer-body">
+      <p class="offer-location"><span>${a.pais}</span> <span aria-hidden="true">·</span> <span>${code}</span></p>
+      <h3>${a.cidade}</h3>
+      <div class="offer-bottom"><div>
+        ${preco}
+        ${oferta?`<p id="offer-context-${code}" class="offer-context"><span>Por pessoa, só ida</span><time datetime="${oferta.data}">${dateText(oferta.data)}</time></p>`:''}
+      </div><span class="offer-cta" aria-hidden="true"><span>Ver voos</span>${icon('arrowRight')}</span></div>
+    </div>
+    <button type="button" class="offer-trigger" data-dest="${code}" aria-label="Ver voos para ${esc(a.cidade)}"
+      ${oferta?`data-offer-date="${oferta.data}" aria-describedby="offer-price-${code} offer-context-${code}"`:''}></button>
+  </article>`;
+}
+const atlas={scope:'all',query:''};
+const atlasScopes=[['all','Todos'],['domestic','Brasil'],['international','Internacionais']];
+const atlasRoutes=rede.rotas.slice().sort((a,b)=>city(a.code).localeCompare(city(b.code),'pt-BR'));
+
+function atlasMatches(){
+  const terms=normalize(atlas.query).split(/\s+/).filter(Boolean);
+  return atlasRoutes.filter(route=>{
+    if(atlas.scope!=='all' && route.internacional!==(atlas.scope==='international'))return false;
+    const {code,cidade,aeroporto,regiao,pais}=aeroportos[route.code];
+    const names=[code,cidade,aeroporto,regiao,pais];
+    const text=normalize([...names,...names.map(spanishText)].join(' '));
+    return terms.every(term=>text.includes(term));
+  });
+}
+function atlasCount(routes){
+  return `${routes.length} ${routes.length===1?'destino':'destinos'}`;
+}
+function atlasCards(routes){
+  if(!routes.length){
+    return `<div class="atlas-empty">
+      <h2>Nenhum destino encontrado</h2><p>Tente outra cidade ou código de aeroporto.</p>
+      <button type="button" class="secondary" data-atlas-reset>Limpar filtros</button>
+    </div>`;
+  }
+  return routes.map(({code,frequencia,minutos,internacional})=>{
+    const {cidade,aeroporto,regiao,pais}=aeroportos[code];
+    const subtitles=[...new Set([aeroporto,internacional?pais:regiao])].filter(label=>label!==cidade);
+    return `<button type="button" class="atlas-destination" data-dest="${code}" aria-label="Buscar voos para ${esc(cidade)}"
+      aria-describedby="atlas-information-${code} atlas-times-${code}">
+      <span class="atlas-card-head"><b class="airport-code">${code}</b>
+        <span class="atlas-card-text"><strong>${cidade}</strong><small id="atlas-information-${code}">${subtitles.map(label=>`<span>${label}</span>`).join(' <span aria-hidden="true">·</span> ')}</small></span>
+        ${icon('chevronRight')}
+      </span>
+      <span class="atlas-card-meta" id="atlas-times-${code}"><span>${frequencia}</span><span><span class="sr">Duração prevista</span> ${duration(minutos)}</span></span>
+    </button>`;
+  }).join('');
 }
 function destinosPage(){
-  return '<div class="wrap sub atlas">'+homeLink+'<div class="atlas-head"><div><h1>Nossos destinos</h1><p class="lead">Treze destinos no Brasil e seis na América do Sul, com voos diretos de Confins.</p></div><a class="secondary" href="#malha">Explorar no mapa ↗</a></div>'+
-    [[false,'Brasil','BSB'],[true,'América do Sul','SCL']].map(([intl,label,code])=>{
-      return '<section class="atlas-section"><div class="atlas-photo">'+foto(code)+'<div><span>'+aeroportos[code].regiao+' · '+code+'</span><h2>'+label+'</h2></div></div><div class="atlas-list"><h3>'+ (intl?'Destinos internacionais':'Destinos nacionais')+'</h3>'+rede.rotas.filter(r=>r.internacional===intl).map(r=>'<button data-dest="'+r.code+'" aria-label="Buscar voos para '+city(r.code)+'"><b class="airport-code">'+r.code+'</b><span><strong>'+city(r.code)+'</strong><small>'+(intl?aeroportos[r.code].pais:aeroportos[r.code].regiao)+'</small></span><span class="atlas-freq">'+r.frequencia+'</span><b aria-hidden="true">↗</b></button>').join('')+'</div></section>';
-    }).join('')+'</div>';
+  const routes=atlasMatches();
+  return `<div class="wrap sub atlas">${homeLink}
+    <div class="atlas-head">
+      <div><h1>Nossos destinos</h1><p class="lead">Explore os destinos com voos diretos de Confins.</p></div>
+      <a class="secondary atlas-map-link" href="#malha">${icon('pin')} <span>Explorar no mapa</span></a>
+    </div>
+    <div class="atlas-tools">
+      <label class="atlas-search">${icon('search')}<span class="sr">Buscar destinos</span>
+        <input type="search" id="atlas-query" autocomplete="off" placeholder="Cidade, país ou aeroporto" value="${esc(atlas.query)}" aria-controls="atlas-results">
+      </label>
+      <div class="atlas-filters" role="group" aria-label="Filtrar destinos">${atlasScopes.map(([scope,label])=>
+        `<button type="button" data-atlas-scope="${scope}" aria-pressed="${scope===atlas.scope}" aria-controls="atlas-results">${label}</button>`).join('')}</div>
+    </div>
+    <p class="atlas-count" role="status" data-atlas-count>${atlasCount(routes)}</p>
+    <div id="atlas-results" class="atlas-grid">${atlasCards(routes)}</div>
+  </div>`;
+}
+function bindAtlas(root){
+  function update(page){
+    const routes=atlasMatches();
+    page.querySelector('[data-atlas-count]').textContent=atlasCount(routes);
+    page.querySelector('#atlas-results').innerHTML=atlasCards(routes);
+  }
+  root.addEventListener('input',event=>{
+    if(event.target.id!=='atlas-query')return;
+    atlas.query=event.target.value;
+    update(event.target.closest('.atlas'));
+  });
+  root.addEventListener('click',event=>{
+    const button=event.target.closest('[data-atlas-scope],[data-atlas-reset]');
+    if(!button)return;
+    const page=button.closest('.atlas'),reset=button.hasAttribute('data-atlas-reset');
+    atlas.scope=reset?'all':button.dataset.atlasScope;
+    if(reset){
+      atlas.query='';
+      const input=page.querySelector('#atlas-query');
+      input.value='';
+      input.focus();
+    }
+    page.querySelectorAll('[data-atlas-scope]').forEach(control=>
+      control.setAttribute('aria-pressed',String(control.dataset.atlasScope===atlas.scope)));
+    update(page);
+  });
 }
 const mapa={filtro:'Todas',code:'EZE'};
 const filtros=['Todas','Nacionais','Internacionais'];

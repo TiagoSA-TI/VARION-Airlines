@@ -71,7 +71,11 @@ function resetSelection(){outbound=null;flight=null;draft=null;saveSelection();t
 function bookDestination(code,offerDate) {
   if(!rede.porCodigo[code])return;
   plan.from=rede.hub;plan.to=code;
-  if(rede.dataValida(offerDate) && offerDate>=today()){plan.date=offerDate;if(plan.back<offerDate)plan.back=''}
+  if(rede.dataValida(offerDate) && offerDate>=today()){
+    plan.date=offerDate;
+    plan.round=false;
+    plan.back='';
+  }
   savePlan();go('buscar');
 }
 const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();

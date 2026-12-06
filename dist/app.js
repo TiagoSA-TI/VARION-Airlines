@@ -180,6 +180,7 @@ function render(){
 }
 function go(page){if(location.hash==='#'+page)render();else location.hash=page}
 bindSearch(main);
+bindAtlas(main);
 main.addEventListener('click',cabine.click);
 main.addEventListener('click',cliente.click);
 main.addEventListener('keydown',cabine.key);
