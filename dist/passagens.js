@@ -42,7 +42,7 @@ function setPlanFromResults(){plan={...search,party:partyFor(search),back:search
 // Mantém o valor escolhido durante a reserva, inclusive se a data da consulta mudar.
 const selectionKey='varion.trechos.v2';
 function saveSelection() {
-  const key=leg=>leg && [leg.number,leg.fare,leg.seats||[],leg.exitAccepted||[],leg.price,!!leg.emCampanha,leg.segments?.map(key)];
+  const key=leg=>leg && [leg.number,leg.fare,leg.seats||[],leg.exitAccepted||[],leg.price,!!leg.emCampanha,leg.segments?.map(key),leg.baggage];
   try {
     sessionStorage.setItem(selectionKey,JSON.stringify({query:JSON.stringify(search),draft,ida:key(flight||outbound),volta:key(flight?.returnLeg)}));
   } catch {}
@@ -173,6 +173,7 @@ function results(back=false) {
 }
 function selectJourney(f,t,saved){
   const leg={...f,fare:t.nome,price:saved?.[4]??t.valor,emCampanha:saved?.[5]??t.emCampanha};
+  if(Array.isArray(saved?.[7]))leg.baggage=saved[7];
   if(f.segments){
     leg.segments=f.segments.map((part,i)=>selectJourney(part,t.parts[i],saved?.[6]?.[i]));
   }else{
@@ -188,6 +189,7 @@ function selectFare(value,back){
   const same=previous?.date===f.date && previous?.number===f.number;
   const leg=selectJourney(f,t);
   if(same){
+    if(previous.fare===leg.fare && previous.baggage)leg.baggage=previous.baggage;
     directionLegs(leg).forEach((part,index)=>{
       const old=directionLegs(previous)[index];
       part.exitAccepted=old.exitAccepted||[];

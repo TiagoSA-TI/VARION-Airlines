@@ -141,7 +141,7 @@ const cliente = (() => {
     }
     if(el.hasAttribute('data-guest')){
       el.closest('.identity').innerHTML='<strong>Você está viajando como visitante.</strong>';
-      main.querySelector('#passengerform select, [data-confirm]')?.focus();
+      main.querySelector('#passengerform select, .baggage-panel>summary, [data-confirm]')?.focus();
     }
     if(el.hasAttribute('data-logout')){contas.logout();go('conta/acessar');}
     if(el.hasAttribute('data-reset') && confirm('Restaurar somente este perfil? As compras feitas nele serão removidas e as reservas vinculadas voltarão a ser de visitante.')){

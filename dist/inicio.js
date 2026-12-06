@@ -9,7 +9,7 @@ const campaigns = [
 ];
 const modes = {
   voos:{name:'Voos', icon:'fly'}, hoteis:{name:'Hotéis', icon:'hotel'},
-  pacotes:{name:'Pacotes', icon:'bag'}, transfer:{name:'Transfer', icon:'bus'}
+  pacotes:{name:'Pacotes', icon:'bag'}
 };
 let campaignIndex = 0;
 let campaignPlayback;
@@ -21,7 +21,6 @@ function booking(mode){
     `<a href="#buscar/${key}" ${key===selected?'aria-current="page"':''}>${icon(item.icon)}${item.name}</a>`).join('');
   let content;
   if(selected==='voos') content=searchForm();
-  else if(selected==='transfer') content=transferSearch();
   else {
     const hotel=selected==='hoteis';
     content=`<div class="planned-search"><div><small>Disponível em breve</small>
@@ -30,12 +29,6 @@ function booking(mode){
       <a class="secondary" href="#destinos">Explorar destinos →</a></div>`;
   }
   return `<div class="mode-links" aria-label="Modalidades de viagem" role="group">${links}</div>${content}`;
-}
-function transferSearch(){
-  const options=transporteCore.routes.map(r=>`<option value="${r.code}">${esc(r.terminal)} · ${r.code}</option>`).join('');
-  return `<form id="transfer-search" class="transfer-search"><label>Rota<select name="route">${options}</select></label>
-    <label>Sentido<select name="direction"><option value="to">Rodoviária → aeroporto</option><option value="from">Aeroporto → rodoviária</option></select></label>
-    <button class="primary">Ver horários →</button><p>Reserve só o ônibus, mesmo sem passagem aérea.</p></form>`;
 }
 function campaignPanel(){
   const c=campaigns[campaignIndex];
@@ -180,11 +173,21 @@ function mountCampaigns(){
     document.removeEventListener('visibilitychange',schedule);
   };
 }
+function tripShortcuts(){
+  const links=[
+    ['ticket','Minhas viagens','Consulte suas reservas','#reservas'],
+    ['takeoff','Painel de voos','Partidas e chegadas','#painel'],
+    ['bus','Transporte','Ônibus para o aeroporto','#servicos/transporte'],
+    ['people','Atendimento','Encontre ajuda','#atendimento']
+  ];
+  return `<nav class="wrap trip-shortcuts" aria-label="Atalhos de viagem">${links.map(([symbol,title,label,url])=>
+    `<a href="${url}"><span class="shortcut-icon">${icon(symbol)}</span><span class="shortcut-text"><strong>${title}</strong><small>${label}</small></span>${icon('chevronRight')}</a>`).join('')}</nav>`;
+}
 function home(mode){
   return `<div class="homepage"><div class="wrap planner"><h1>Planeje sua viagem</h1>
     <section id="booking" class="booking" aria-label="Busca de viagens" tabindex="-1">${booking(mode)}</section></div>
     ${campaignCarousel()}
-    <div class="wrap trip-shortcuts">${[['ticket','Minhas viagens','#reservas'],['takeoff','Painel de voos','#painel'],['bus','Transfer rodoviário','#buscar/transfer'],['people','Atendimento','#atendimento']].map(([i,t,h])=>`<a href="${h}">${icon(i)}${t}<span aria-hidden="true">↗</span></a>`).join('')}</div>
+    ${tripShortcuts()}
     <section id="ofertas" class="wrap offer-section" tabindex="-1"><div class="section-head"><div><h2>Partindo de Confins</h2><p>Voos diretos pelo Brasil e pela América do Sul.</p></div><a href="#destinos">Ver todos os destinos →</a></div>
       <div class="featured-routes">${['SSA','SCL','GRU'].map(destaque).join('')}</div></section>
     <section class="journey-band"><div class="wrap journey-layout"><div><h2>Mais para a sua viagem</h2><p>Do caminho até o aeroporto ao lugar que você escolhe na cabine.</p></div>
@@ -192,7 +195,7 @@ function home(mode){
       <a href="#servicos/executiva"><strong>Executiva VARION</strong><span>Conheça a cabine do Boeing 737 MAX 8.</span></a>
       <a href="#club"><strong>Varion Club <small>Em breve</small></strong><span>Veja a proposta do clube de pontos e recompensas.</span></a></div></div></section>
     <section class="wrap home-faq"><h2>Dúvidas de viagem</h2><div><details><summary>Como consulto minha reserva?</summary><p>Abra <a href="#reservas">Minhas viagens</a> e informe o código e o último sobrenome fictício no navegador da reserva.</p></details>
-      <details><summary>Posso reservar apenas o ônibus?</summary><p>Sim. Escolha sua rota no <a href="#buscar/transfer">transfer rodoviário</a> para consultar horários nos dois sentidos.</p></details>
+      <details><summary>Posso reservar apenas o ônibus?</summary><p>Sim. Consulte as rotas e os horários de ônibus em <a href="#servicos/transporte">Transporte</a>.</p></details>
       <details><summary>Preciso criar uma conta para reservar?</summary><p>Você pode concluir a reserva como visitante. Use dados de exemplo na demonstração.</p></details></div></section></div>`;
 }
 function futureService(page,part){

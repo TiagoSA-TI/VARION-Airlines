@@ -5,10 +5,10 @@ const experienciaExecutiva={
   apos:['Entrega prioritária da bagagem']
 };
 const familiasTarifarias={
-  'Básica':{percentual:100,inclui:[],beneficios:['Item pessoal e bagagem de mão'],condicoes:['Bagagem despachada à parte','Seleção antecipada de assento paga','Remarcação com taxa']},
-  Standard:{percentual:115,inclui:['standard'],beneficios:['Item pessoal e bagagem de mão','1 bagagem despachada de 23 kg','Escolha de assento padrão'],condicoes:['Fileiras dianteiras e Mais espaço à parte','Remarcação com taxa']},
-  Flex:{percentual:130,inclui:['standard','preferred'],beneficios:['Item pessoal e bagagem de mão','1 bagagem despachada de 23 kg','Assento padrão ou nas fileiras dianteiras','Remarcação sem taxa','Possibilidade de reembolso antes do voo'],condicoes:['Assentos Mais espaço à parte','Eventual diferença tarifária na remarcação']},
-  Executiva:{percentual:200,inclui:['business'],beneficios:['Seleção de assento executivo',...experienciaExecutiva.antes,...experienciaExecutiva.durante,...experienciaExecutiva.apos],condicoes:['Escolha de prato disponível apenas nos voos longos']}
+  'Básica':{percentual:100,bagagem:0,inclui:[],beneficios:['Item pessoal e bagagem de mão'],condicoes:['Bagagem despachada à parte','Seleção antecipada de assento paga','Remarcação com taxa']},
+  Standard:{percentual:115,bagagem:1,inclui:['standard'],beneficios:['Item pessoal e bagagem de mão','1 bagagem despachada de 23 kg','Escolha de assento padrão'],condicoes:['Fileiras dianteiras e Mais espaço à parte','Remarcação com taxa']},
+  Flex:{percentual:130,bagagem:1,inclui:['standard','preferred'],beneficios:['Item pessoal e bagagem de mão','1 bagagem despachada de 23 kg','Assento padrão ou nas fileiras dianteiras','Remarcação sem taxa','Possibilidade de reembolso antes do voo'],condicoes:['Assentos Mais espaço à parte','Eventual diferença tarifária na remarcação']},
+  Executiva:{percentual:200,bagagem:2,inclui:['business'],beneficios:['Seleção de assento executivo','2 bagagens despachadas de 23 kg',...experienciaExecutiva.antes,...experienciaExecutiva.durante,...experienciaExecutiva.apos],condicoes:['Escolha de prato disponível apenas nos voos longos']}
 };
 function compararVoos(f,i,back=false){
   const lugares=seatCount(search),disponiveis=f.tarifas.filter(t=>t.lugares>=lugares);

@@ -44,11 +44,10 @@ const transporte=(()=>{
  function changeIntegrated(e){
   const el=e.target,leg=el.closest('.ground-leg');if(!leg||!el.matches('[data-ground-time],[data-ground-person]'))return false;
   const select=leg.querySelector('[data-ground-time]'),fieldset=leg.querySelector('fieldset');
-  const previous=state.items[select.dataset.groundTime];
   if(el===select){fieldset.disabled=!select.value;if(!select.value)fieldset.querySelectorAll('input').forEach(c=>c.checked=false)}
   if(select.value)state.items[select.dataset.groundTime]={start:Number(select.value),passengers:Array.from(fieldset.querySelectorAll('input:checked'),c=>Number(c.dataset.groundPerson))};
   else delete state.items[select.dataset.groundTime];
-  persist();const target=document.querySelector('[data-ground-summary]');if(target)target.innerHTML=summary(search,flight,draft.names);
+  persist();
   return true;
  }
  const routeOptions=()=>C.routes.map(r=>'<option value="'+r.code+'">'+esc(r.terminal)+' / '+r.code+'</option>').join('');

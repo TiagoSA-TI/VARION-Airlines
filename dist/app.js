@@ -46,9 +46,11 @@ const section=(title,lead,body,narrow=false)=>'<div class="wrap sub'+(narrow?' n
 const field=(label,name,type,val='',props='')=>'<label class="formfield">'+label+'<input required name="'+name+'" type="'+type+'" value="'+esc(val)+'" '+props+'></label>';
 const lookupForm=()=>'<form id="lookupform" class="lookupform"><label class="formfield">Código da reserva<input name="code" placeholder="Ex.: VR7K3P" maxlength="12" required autocapitalize="characters" spellcheck="false" autocomplete="off"></label><label class="formfield">Último sobrenome fictício<input name="last" placeholder="Dispensado para traslado avulso" maxlength="90" autocomplete="off"></label><button class="primary">'+icon('search')+' Consultar reserva</button></form><p id="lookup-status" class="error" role="status"></p>';
 const rows = items=>'<dl class="facts">'+items.map(([title,value,cls])=>'<div class="'+(cls||'')+'"><dt>'+title+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
-function summary(q,f,names=[],savedExtra,savedBenefit,savedTransport,savedWelcome) {
+function summary(q,f,names=[],savedExtra,savedBenefit,savedTransport,savedWelcome,savedBaggage) {
  const ground=savedTransport===undefined?transporte.selected(q,f):savedTransport;
  const groundPrice=transporteCore.quote(ground);
+ const baggage=savedBaggage??bagagem.selected(q,f);
+ const baggagePrice=bagagem.total(baggage);
  const legs=bookingLegs(f),{beneficio,passagens,adicionais,total}=precificacao.resumo(q,f,savedExtra,savedBenefit);
  const welcome=savedWelcome===undefined?contas.discount(contas.current(),{beneficio,passagens},f):savedWelcome;
  const details=legs.map((leg,i)=>{
@@ -63,7 +65,10 @@ function summary(q,f,names=[],savedExtra,savedBenefit,savedTransport,savedWelcom
  const prices=[['Passageiros',passengerDescription(partyFor(q))]];
  if(frota[legs[0].aircraft])prices.push([beneficio.plano?'Passagens com desconto':'Passagens',money(passagens)],['Adicional de assentos',money(adicionais)]);
  if(welcome)prices.push(['Boas-vindas VARION · 5% nas passagens','− '+money(welcome/100)]);
- return details+beneficios.detalhe(beneficio)+transporte.details(ground,names)+rows([...prices,...transporte.priceRows(ground),['Total da viagem',money((Math.round(total*100)-welcome+groundPrice.total)/100),'total']]);
+ if(baggage.length)prices.push(['Bagagem despachada extra',money(baggagePrice/100)]);
+ if(ground.length)prices.push(...transporte.priceRows(ground));
+ prices.push(['Total da viagem',money((Math.round(total*100)-welcome+groundPrice.total+baggagePrice)/100),'total']);
+ return details+beneficios.detalhe(beneficio)+bagagem.details(baggage,names,q)+transporte.details(ground,names)+rows(prices);
 }
 function passengerForm(){
  const names=Array.from({length:search.count},(_,i)=>{
@@ -73,8 +78,20 @@ function passengerForm(){
  }).join('');
  return section('Dados dos passageiros','Use os nomes fictícios sugeridos e um endereço de exemplo.',cliente.checkout('passageiros')+'<div class="split"><form class="panel" id="passengerform"><h2>Quem vai viajar?</h2>'+names+beneficios.declaracao(search)+field('E-mail de contato','email','email',draft?.email || (contas.current()?contas.contact(contas.current()):'visitante@example.com'),'pattern="[^@ ]+@example[.]com" title="Use um endereço fictício terminado em @example.com" maxlength="120"')+'<div class="actions"><button class="primary">Revisar viagem</button><a class="link" href="#assentos">Alterar assentos</a></div></form><aside class="panel"><h2>Resumo da viagem</h2><div data-benefit-summary aria-live="polite">'+summary(search,flight)+'</div></aside></div>')
 }
-function review(){return section('Confira sua viagem','Confira o trecho, os horários e os dados dos passageiros.',transporte.integrated(search,flight,draft.names)+cliente.checkout('revisao')+'<div class="panel"><div data-ground-summary aria-live="polite">'+summary(search,flight,draft.names)+'</div>'+rows([['Passageiros',draft.names.map(esc).join('<br>')],['Contato',esc(draft.email)]])+'<p class="note">Esta reserva é ilustrativa e fica salva neste navegador. A confirmação não gera cobrança nem passagem válida para embarque.</p><div class="actions"><button class="primary" data-miles="'+precificacao.resumo(search,flight).beneficio.miles+'" data-confirm="'+contas.discount(contas.current(),precificacao.resumo(search,flight),flight)+'" data-owner="'+esc(contas.current()?.id||'')+'">Confirmar reserva</button><a class="link" href="#passageiros">Corrigir dados</a><a class="link" href="#assentos">Alterar assentos</a></div><p id="save-status" class="error" role="status"></p></div>',true)}
-function ticket(r){const {query:q,flight:f}=r;return '<article class="ticket"><div class="tickethead">'+brand+'<span>Reserva ilustrativa</span></div><div class="ticketbody"><div class="airline"><b>'+q.from+'</b><span></span>'+icon('fly')+'<span></span><b>'+q.to+'</b></div>'+summary(q,f,r.names,r.seatTotal??bookingLegs(f).reduce((v,l)=>v+seatFees(l,true),0),r.beneficio??null,r.transport??[],r.welcomeCents||0)+rows([['Passageiro'+(r.names.length>1?'s':''),r.names.map(esc).join('<br>')]])+'</div><div class="codearea"><small>Código da reserva</small><strong>'+esc(r.code)+'</strong></div></article>'}
+function review(){
+ const {names,email}=draft;
+ const quote=precificacao.resumo(search,flight);
+ const profile=contas.current();
+ return section('Confira sua viagem','Confira o trecho, os horários e os dados dos passageiros.',
+  cliente.checkout('revisao')+bagagem.integrated(search,flight,names)+transporte.integrated(search,flight,names)+
+  `<div class="panel"><div data-review-summary aria-live="polite">${summary(search,flight,names)}</div>
+    ${rows([['Passageiros',names.map(esc).join('<br>')],['Contato',esc(email)]])}
+    <p class="note">Esta reserva é ilustrativa e fica salva neste navegador. A confirmação não gera cobrança nem passagem válida para embarque.</p>
+    <div class="actions"><button class="primary" data-miles="${quote.beneficio.miles}" data-confirm="${contas.discount(profile,quote,flight)}" data-owner="${esc(profile?.id||'')}">Confirmar reserva</button><a class="link" href="#passageiros">Corrigir dados</a><a class="link" href="#assentos">Alterar assentos</a></div>
+    <p id="save-status" class="error" role="status"></p>
+  </div>`,true);
+}
+function ticket(r){const {query:q,flight:f}=r;return '<article class="ticket"><div class="tickethead">'+brand+'<span>Reserva ilustrativa</span></div><div class="ticketbody"><div class="airline"><b>'+q.from+'</b><span></span>'+icon('fly')+'<span></span><b>'+q.to+'</b></div>'+summary(q,f,r.names,r.seatTotal??bookingLegs(f).reduce((v,l)=>v+seatFees(l,true),0),r.beneficio??null,r.transport??[],r.welcomeCents||0,r.baggage??[])+rows([['Passageiro'+(r.names.length>1?'s':''),r.names.map(esc).join('<br>')]])+'</div><div class="codearea"><small>Código da reserva</small><strong>'+esc(r.code)+'</strong></div></article>'}
 function getRecord(code){const raw=localStorage.getItem(storagePrefix+code);return raw?JSON.parse(raw):null}
 function recordPage(confirmed,code){
  let r;try{r=getRecord(code)}catch{}if(!r || !contas.canView(r))return reservationPage();
@@ -116,6 +133,9 @@ function support(){
 }
 function render(){
  const [page,code,groundRoute,groundDirection]=location.hash.slice(1).split('/');
+ if(page==='buscar' && code==='transfer'){
+  location.replace('#servicos/transporte');return;
+ }
  if(page==='companhia' && code==='apresentacao-final' && !tecnologia.active()){
   location.replace('#conta/acessar/apresentacao');return;
  }
@@ -171,7 +191,13 @@ main.addEventListener('change',e=>{
    saveSelection();
   }
  }
- if(transporte.changeIntegrated(e))return;
+ const baggageChanged=bagagem.change(e,search,flight);
+ if(baggageChanged || transporte.changeIntegrated(e)){
+  if(baggageChanged)saveSelection();
+  const reviewSummary=main.querySelector('[data-review-summary]');
+  if(reviewSummary)reviewSummary.innerHTML=summary(search,flight,draft.names);
+  return;
+ }
  if(e.target.closest('#groundform')){transporte.updateForm(e.target.closest('#groundform'));return}
  if(e.target.matches('[data-student]')){
   search.students=Array.from(main.querySelectorAll('[data-student]:checked'),input=>input.dataset.student);
@@ -226,7 +252,9 @@ main.addEventListener('click',async e=>{
    const welcomeCents=contas.discount(profile,quote,flight);
    if(Number(el.dataset.miles)!==quote.beneficio.miles || displayed!==welcomeCents || el.dataset.owner!==(profile?.id||'')){render();document.querySelector('#save-status').textContent='Sua conta ou benefício mudou. Confira o total atualizado antes de confirmar.';return;}
    const code=contas.code();
-   const r={code,owner:profile?.id||null,welcomeCents,beneficio:quote.beneficio,seatTotal:quote.adicionais,transport:transporte.selected(search,flight),query:{...search},flight:{...flight},names:[...draft.names],email:draft.email};
+   const r={code,owner:profile?.id||null,welcomeCents,beneficio:quote.beneficio,seatTotal:quote.adicionais,
+     transport:transporte.selected(search,flight),baggage:bagagem.selected(search,flight),
+     query:{...search},flight:{...flight},names:[...draft.names],email:draft.email};
    localStorage.setItem(storagePrefix+code,JSON.stringify(r));contas.allow(code);resetSelection();go('emitida/'+code);
    })
   }catch{el.disabled=false;document.querySelector('#save-status').textContent='Não foi possível salvar a reserva. Permita o armazenamento neste navegador e tente novamente.'}
@@ -235,7 +263,6 @@ main.addEventListener('click',async e=>{
 main.addEventListener('submit',e=>{
  e.preventDefault();const f=e.target,fd=new FormData(f);
  if(f.dataset.account){cliente.submit(f);return}
- if(f.id==='transfer-search'){go('servicos/transporte/'+fd.get('route')+'/'+fd.get('direction'));return}
  if(f.id==='groundform'){transporte.confirm(f);return}
  if(f.id==='searchform'){submitSearch(f);return}
  if(f.id==='passengerform'){
