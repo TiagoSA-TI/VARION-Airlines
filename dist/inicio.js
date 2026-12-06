@@ -183,6 +183,33 @@ function tripShortcuts(){
   return `<nav class="wrap trip-shortcuts" aria-label="Atalhos de viagem">${links.map(([symbol,title,label,url])=>
     `<a href="${url}"><span class="shortcut-icon">${icon(symbol)}</span><span class="shortcut-text"><strong>${title}</strong><small>${label}</small></span>${icon('chevronRight')}</a>`).join('')}</nav>`;
 }
+function journeyServices(){
+  return `<section class="journey-band" aria-labelledby="journey-heading"><div class="wrap">
+    <h2 id="journey-heading">Mais para a sua viagem</h2>
+    <div class="journey-grid">
+      <a class="journey-executive" href="#servicos/executiva">
+        <img src="assets/cabine-executiva.webp" alt="" loading="lazy" decoding="async">
+        <div class="journey-executive-copy">
+          <h3>Executiva VARION</h3>
+          <p>Poltronas reclináveis, sala VIP e embarque prioritário.</p>
+          <span class="journey-action"><span>Conhecer a cabine</span>${icon('arrowRight')}</span>
+        </div>
+      </a>
+      <a class="journey-tile" href="#beneficios">
+        <span class="shortcut-icon">${icon('people')}</span>
+        <div><h3>Family, Duo e Student</h3>
+          <p><span>Até</span> <strong>${beneficios.descontoMaximo}%</strong> <span>de desconto nas passagens elegíveis.</span></p>
+        </div>${icon('chevronRight')}
+      </a>
+      <a class="journey-tile" href="#club">
+        <span class="shortcut-icon">${icon('ticket')}</span>
+        <div><h3><span>Varion Club</span> <small class="journey-status">Em breve</small></h3>
+          <p>Conheça o futuro programa de pontos e recompensas.</p>
+        </div>${icon('chevronRight')}
+      </a>
+    </div>
+  </div></section>`;
+}
 function home(mode){
   return `<div class="homepage"><div class="wrap planner"><h1>Planeje sua viagem</h1>
     <section id="booking" class="booking" aria-label="Busca de viagens" tabindex="-1">${booking(mode)}</section></div>
@@ -190,10 +217,7 @@ function home(mode){
     ${tripShortcuts()}
     <section id="ofertas" class="wrap offer-section" tabindex="-1"><div class="section-head"><div><h2>Partindo de Confins</h2><p>Voos diretos pelo Brasil e pela América do Sul.</p></div><a href="#destinos">Ver todos os destinos →</a></div>
       <div class="featured-routes">${['SSA','SCL','GRU'].map(destaque).join('')}</div></section>
-    <section class="journey-band"><div class="wrap journey-layout"><div><h2>Mais para a sua viagem</h2><p>Do caminho até o aeroporto ao lugar que você escolhe na cabine.</p></div>
-      <div class="journey-links"><a href="#beneficios"><strong>Family, Duo e Student</strong><span>Consulte os descontos conforme o perfil dos passageiros.</span></a>
-      <a href="#servicos/executiva"><strong>Executiva VARION</strong><span>Conheça a cabine do Boeing 737 MAX 8.</span></a>
-      <a href="#club"><strong>Varion Club <small>Em breve</small></strong><span>Veja a proposta do clube de pontos e recompensas.</span></a></div></div></section>
+    ${journeyServices()}
     <section class="wrap home-faq"><h2>Dúvidas de viagem</h2><div><details><summary>Como consulto minha reserva?</summary><p>Abra <a href="#reservas">Minhas viagens</a> e informe o código e o último sobrenome fictício no navegador da reserva.</p></details>
       <details><summary>Posso reservar apenas o ônibus?</summary><p>Sim. Consulte as rotas e os horários de ônibus em <a href="#servicos/transporte">Transporte</a>.</p></details>
       <details><summary>Preciso criar uma conta para reservar?</summary><p>Você pode concluir a reserva como visitante. Use dados de exemplo na demonstração.</p></details></div></section></div>`;

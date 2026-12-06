@@ -70,5 +70,6 @@ const beneficios = (() => {
   function pagina(){
     return `<article class="wrap sub benefit-guide">${homeLink}<div class="benefit-intro"><div><p class="eyebrow">Benefícios VARION</p><h1>Planos para quem viaja com você</h1><p>Três planos gratuitos. A cada reserva, aplicamos automaticamente o que oferece a maior economia.</p><button class="primary" data-benefit-search>Buscar passagens →</button></div><img src="assets/recife.jpg" alt="Orla do Recife vista do alto"></div>${Object.entries(planos).map(([nome,p])=>`<section class="benefit-rule"><div><small>${p.titulo}</small><h2>Varion ${nome}</h2></div><strong>${p.taxa}<small>%</small></strong><p>${p.descricao}</p></section>`).join('')}<div class="benefit-terms"><h2>Como calculamos a economia</h2><p>Contamos adultos e crianças com assento para o Duo e o Family. Bebês de colo viajam sem tarifa. O desconto incide sobre as passagens de ida e de volta. A escolha de assentos, bagagens e outros adicionais mantêm seus preços.</p><p>Os planos são gratuitos, sem assinatura ou mensalidade. Usamos um único plano por reserva. Descontos de campanhas e planos comerciais são aplicados separadamente.</p></div></article>`;
   }
-  return {cotar,tarifa,estudantes,detalhe,declaracao,inicio,pagina};
+  const descontoMaximo=Math.max(...Object.values(planos).map(plano=>plano.taxa));
+  return {cotar,tarifa,estudantes,detalhe,declaracao,inicio,pagina,descontoMaximo};
 })();
