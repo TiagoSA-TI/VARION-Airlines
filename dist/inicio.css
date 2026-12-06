@@ -68,8 +68,14 @@ header { position:sticky; top:0; z-index:7; border-color:#e1e4e9; }
   min-height:clamp(320px,29vw,380px); overflow:hidden;
   border-radius:18px; background:var(--campaign-base); color:white;
 }
-.campaign-sheet[data-theme=carnaval] { --campaign-base:#281349; }
-.campaign-sheet[data-theme=festival] { --campaign-base:#151b36; }
+.campaign-sheet[data-theme=carnaval] {
+  --campaign-base:#291324; --campaign-accent:#ffe0a3; --campaign-hover:#fff0d1;
+  --campaign-focal-point:63% 42%;
+}
+.campaign-sheet[data-theme=festival] {
+  --campaign-base:#101328; --campaign-accent:#b9f5fc; --campaign-hover:#e3fcff;
+  --campaign-focal-point:65% 46%;
+}
 .campaign-sheet[data-theme=club] { --campaign-base:#1f1939; }
 .campaign-sheet[data-theme=pacotes] { --campaign-base:#0b303c; }
 .campaign-visual {
@@ -80,7 +86,10 @@ header { position:sticky; top:0; z-index:7; border-color:#e1e4e9; }
   content:""; position:absolute; inset:0;
   background:linear-gradient(90deg,var(--campaign-base),transparent 73%);
 }
-.campaign-visual img { display:block; width:100%; height:100%; object-fit:cover; }
+.campaign-visual img {
+  display:block; width:100%; height:100%; object-fit:cover;
+  object-position:var(--campaign-focal-point,center);
+}
 .campaign-sheet[data-theme=festas] img { object-position:58% center; }
 .campaign-sheet[data-theme=pacotes] img { object-position:center 57%; }
 .campaign-story {
@@ -89,7 +98,7 @@ header { position:sticky; top:0; z-index:7; border-color:#e1e4e9; }
   animation:reveal-home .28s ease-out;
 }
 .campaign-story small {
-  color:#e7d9ff; text-transform:uppercase; font-size:.72rem;
+  color:var(--campaign-accent,#e7d9ff); text-transform:uppercase; font-size:.72rem;
   font-weight:750; letter-spacing:.12em; line-height:1.4;
 }
 .campaign-story h2 {
@@ -100,27 +109,14 @@ header { position:sticky; top:0; z-index:7; border-color:#e1e4e9; }
 .campaign-action {
   display:inline-flex; align-items:center; justify-content:space-between; gap:9px;
   max-width:100%; min-height:44px; margin-top:19px; padding:8px 15px;
-  border:0; border-radius:8px; background:white; color:#251542;
+  border:0; border-radius:8px; background:var(--campaign-accent,white); color:#251542;
   font-size:.86rem; font-weight:720; line-height:1.25; text-align:left;
   transition:background .18s ease,transform .18s ease;
 }
-.campaign-action:hover { background:#efe4ff; }
+.campaign-action:hover { background:var(--campaign-hover,#efe4ff); }
 .campaign-action:active { transform:scale(.98); }
 .campaign-action:focus-visible { outline:2px solid white; outline-offset:4px; }
 .campaign-action .ico { flex:none; width:17px; height:17px; }
-.carnival-art {
-  display:grid; place-items:center; height:100%; padding-left:22%; overflow:hidden;
-  background:
-    radial-gradient(ellipse at 82% 14%,#fa748e 0,transparent 39%),
-    radial-gradient(ellipse at 84% 95%,#6740ac 0,transparent 50%),
-    linear-gradient(128deg,#32135a 25%,#a03279 70%,#e98b7a);
-  color:#ffdcc2;
-}
-.carnival-art span {
-  display:block; font-size:clamp(8rem,23vw,21rem); font-weight:850;
-  line-height:.8; letter-spacing:-.12em; transform:rotate(-12deg);
-  text-shadow:4px 4px #a54585,8px 8px #6c3285,12px 12px #512569;
-}
 @keyframes campaign-photo-in { from { opacity:.55; } to { opacity:1; } }
 .campaign-controls {
   grid-row:2; display:flex; align-items:center; justify-content:space-between;
@@ -201,12 +197,16 @@ header { position:sticky; top:0; z-index:7; border-color:#e1e4e9; }
   .campaign-visual::after {
     background:linear-gradient(0deg,var(--campaign-base) 6%,color-mix(in srgb,var(--campaign-base) 92%,transparent) 42%,transparent 80%);
   }
+  .campaign-sheet:is([data-theme=carnaval],[data-theme=festival]) .campaign-visual::after {
+    background:
+      linear-gradient(0deg,var(--campaign-base) 8%,color-mix(in srgb,var(--campaign-base) 92%,transparent) 38%,color-mix(in srgb,var(--campaign-base) 76%,transparent) 60%,transparent 86%),
+      linear-gradient(90deg,#110d2a60,transparent 78%);
+  }
   .campaign-story { width:100%; padding:104px clamp(16px,5vw,24px) 18px; }
   .campaign-story small { font-size:.68rem; }
   .campaign-story h2 { max-width:18ch; margin-block:6px 7px; font-size:clamp(1.75rem,7.2vw,2.45rem); }
   .campaign-story p { font-size:.83rem; }
   .campaign-action { margin-top:13px; font-size:.79rem; }
-  .carnival-art { place-items:start end; padding:13px 28px 0 0; }
   .planned-search,.transfer-search { flex-direction:column; align-items:stretch; padding:16px; }
   .trip-shortcuts { padding:6px 0; }
   .trip-shortcuts a { font-size:.78rem; gap:6px; }

@@ -1,9 +1,9 @@
 'use strict';
 
 const campaigns = [
+  {theme:'carnaval', label:'Carnaval em Belo Horizonte', title:'A folia começa no embarque.', copy:'Voe para Confins. O bloco te espera.', image:'campanha-carnaval-bh.webp', mobileImage:'campanha-carnaval-bh-mobile.webp', action:'Buscar voos para BH', destination:'CNF'},
+  {theme:'festival', label:'Rock in Rio', title:'Cante até o último bis.', copy:'Voe para o Rio e viva o festival de perto.', image:'campanha-rock-in-rio.webp', mobileImage:'campanha-rock-in-rio-mobile.webp', action:'Buscar voos para o Rio', destination:'GIG'},
   {theme:'festas', label:'Festas de fim de ano', title:'Tem abraço te esperando.', copy:'Passe as festas em Buenos Aires com quem faz falta.', image:'buenos-aires.webp', action:'Buscar voos para Buenos Aires', destination:'EZE'},
-  {theme:'carnaval', label:'Carnaval em Belo Horizonte', title:'Pouse no ritmo de BH.', copy:'Do desembarque em Confins direto para a folia.', action:'Buscar voos para BH', destination:'CNF'},
-  {theme:'festival', label:'Rock in Rio', title:'O Rio já está no seu setlist.', copy:'Planeje seu voo para um fim de semana de música.', image:'rio.jpg', action:'Buscar voos para o Rio', destination:'GIG'},
   {theme:'club', label:'Varion Club · Em breve', title:'Viajar vai render pontos.', copy:'Conheça o programa de fidelidade da VARION.', image:'cabine-executiva.webp', action:'Conhecer o Club', href:'#club'},
   {theme:'pacotes', label:'Voo + hotel · Em breve', title:'Férias em um só lugar.', copy:'Combine passagem e hospedagem na mesma viagem.', image:'recife.jpg', action:'Explorar pacotes', href:'#buscar/pacotes'}
 ];
@@ -43,11 +43,11 @@ function campaignPanel(){
   const action=c.destination
     ? `<button class="campaign-action" type="button" data-campaign-to="${c.destination}">${label}</button>`
     : `<a class="campaign-action" href="${c.href}">${label}</a>`;
-  const visual=c.image
-    ? `<img src="assets/${c.image}" alt="" ${campaignIndex===0?'fetchpriority="high"':''} draggable="false">`
-    : '<div class="carnival-art"><span>BH</span></div>';
+  const mobileSource=c.mobileImage?`<source media="(max-width: 680px)" srcset="assets/${c.mobileImage}">`:'';
   return `<article class="campaign-sheet" data-theme="${c.theme}">
-    <div class="campaign-visual" aria-hidden="true">${visual}</div>
+    <picture class="campaign-visual" aria-hidden="true">
+      ${mobileSource}<img src="assets/${c.image}" alt="" ${campaignIndex===0?'fetchpriority="high"':''} draggable="false">
+    </picture>
     <div class="campaign-story"><small>${c.label}</small><h2>${c.title}</h2><p>${c.copy}</p>${action}</div>
   </article>`;
 }

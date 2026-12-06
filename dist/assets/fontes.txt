@@ -10,3 +10,7 @@ buenos-aires.webp — Puerto Madero e Puente de la Mujer, Buenos Aires — Solim
 santiago.webp — Costanera Center e vista de Santiago ao anoitecer — Ian Murray — https://unsplash.com/photos/PqWL_aKXpXY
 brasilia.webp — Catedral de Brasília — Wellington Ferreira — https://unsplash.com/photos/Dy920WJmHAQ
 sao-paulo.webp — Avenida Paulista, São Paulo — Joao Tzanno — https://unsplash.com/photos/BxoaHOKCD_Q
+
+Artes promocionais geradas para a VARION (em versões para desktop e celular):
+campanha-carnaval-bh — bloco de rua e percussionistas no Carnaval.
+campanha-rock-in-rio — palco e público em um festival de música.
