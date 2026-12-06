@@ -60,27 +60,89 @@ header { position:sticky; top:0; z-index:7; border-color:#e1e4e9; }
 .transfer-search label { display:grid; gap:4px; font-size:.78rem; font-weight:650; flex:1; }
 .transfer-search select { background:#f5f6f8; border:1px solid #dce0e8; border-radius:8px; padding:10px; color:var(--ink); min-height:45px; width:100%; }
 .transfer-search p { flex-basis:100%; }
-.campaigns { margin-block:24px 12px; }
-.campaign-sheet { display:grid; grid-template-columns:46% 54%; overflow:hidden; border-radius:17px; color:white; background:var(--blue); animation:reveal-home .24s ease-out; }
-.campaign-story { display:flex; flex-direction:column; align-items:start; justify-content:center; min-height:clamp(340px,30vw,430px); padding:clamp(28px,3.8vw,58px); }
-.campaign-story small { color:#e1d1ff; text-transform:uppercase; font-size:.75rem; font-weight:700; letter-spacing:.13em; }
-.campaign-story h2 { font-size:clamp(2.6rem,4.4vw,4.4rem); font-weight:650; line-height:.99; max-width:12ch; margin:13px 0; letter-spacing:-.067em; }
-.campaign-story p { max-width:39ch; color:#edf0f7; font-size:clamp(.9rem,1.1vw,1rem); }
-.campaign-action { display:inline-flex; align-items:center; padding:11px 20px; min-height:44px; color:var(--blue); font-size:.89rem; font-weight:700; background:white; border-radius:24px; border:0; margin-top:20px; }
-.campaign-action:hover { background:#eae2f4; }
-.campaign-sheet figure { position:relative; margin:0; background:#32205d; min-width:0; }
-.campaign-sheet figure img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-.campaign-sheet figcaption { position:absolute; right:16px; bottom:15px; display:flex; align-items:center; gap:5px; color:white; padding:4px 10px; border-radius:20px; background:#101e35de; font-size:.73rem; }
-.campaign-sheet figcaption .ico { width:13px; height:13px; }
-.bh-poster { display:grid; height:100%; align-content:center; justify-content:center; background:var(--purple); overflow:hidden; color:#eee6ff; }
-.bh-poster b { font-size:clamp(6rem,13vw,12rem); line-height:.82; letter-spacing:-.11em; font-weight:850; transform:rotate(-8deg); }
-.bh-poster span { margin-top:10px; letter-spacing:.18em; font-weight:750; transform:rotate(-8deg); }
-.campaign-controls { display:flex; align-items:center; justify-content:end; gap:7px; padding:6px 0; }
-.campaign-controls button { width:40px; height:40px; border:1px solid #ced2dc; background:white; color:var(--blue); border-radius:50%; font-size:1.06rem; }
-.campaign-controls button:hover { color:white; background:var(--purple); }
-.campaign-progress { margin-right:auto; display:flex; gap:4px; }
-.campaign-progress i { width:15px; height:4px; border-radius:3px; background:#d6dae3; }
-.campaign-progress i.current { width:31px; background:var(--purple); }
+.campaigns { display:grid; margin-block:24px 8px; }
+#campaign-panel { grid-row:1; touch-action:pan-y pinch-zoom; }
+.campaign-sheet {
+  --campaign-base:#101d39;
+  position:relative; isolation:isolate; display:flex; align-items:center;
+  min-height:clamp(320px,29vw,380px); overflow:hidden;
+  border-radius:18px; background:var(--campaign-base); color:white;
+}
+.campaign-sheet[data-theme=carnaval] { --campaign-base:#281349; }
+.campaign-sheet[data-theme=festival] { --campaign-base:#151b36; }
+.campaign-sheet[data-theme=club] { --campaign-base:#1f1939; }
+.campaign-sheet[data-theme=pacotes] { --campaign-base:#0b303c; }
+.campaign-visual {
+  position:absolute; z-index:-1; inset:0 0 0 28%;
+  background:var(--campaign-base); animation:campaign-photo-in .36s ease-out;
+}
+.campaign-visual::after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(90deg,var(--campaign-base),transparent 73%);
+}
+.campaign-visual img { display:block; width:100%; height:100%; object-fit:cover; }
+.campaign-sheet[data-theme=festas] img { object-position:58% center; }
+.campaign-sheet[data-theme=pacotes] img { object-position:center 57%; }
+.campaign-story {
+  display:flex; flex-direction:column; align-items:flex-start;
+  width:min(58%,40rem); padding:clamp(26px,4vw,56px);
+  animation:reveal-home .28s ease-out;
+}
+.campaign-story small {
+  color:#e7d9ff; text-transform:uppercase; font-size:.72rem;
+  font-weight:750; letter-spacing:.12em; line-height:1.4;
+}
+.campaign-story h2 {
+  max-width:16ch; margin:9px 0 10px; font-size:clamp(2.25rem,4vw,3.8rem);
+  font-weight:720; line-height:1.04; letter-spacing:-.055em; text-wrap:balance;
+}
+.campaign-story p { max-width:40ch; color:#f3effa; font-size:.94rem; line-height:1.45; }
+.campaign-action {
+  display:inline-flex; align-items:center; justify-content:space-between; gap:9px;
+  max-width:100%; min-height:44px; margin-top:19px; padding:8px 15px;
+  border:0; border-radius:8px; background:white; color:#251542;
+  font-size:.86rem; font-weight:720; line-height:1.25; text-align:left;
+  transition:background .18s ease,transform .18s ease;
+}
+.campaign-action:hover { background:#efe4ff; }
+.campaign-action:active { transform:scale(.98); }
+.campaign-action:focus-visible { outline:2px solid white; outline-offset:4px; }
+.campaign-action .ico { flex:none; width:17px; height:17px; }
+.carnival-art {
+  display:grid; place-items:center; height:100%; padding-left:22%; overflow:hidden;
+  background:
+    radial-gradient(ellipse at 82% 14%,#fa748e 0,transparent 39%),
+    radial-gradient(ellipse at 84% 95%,#6740ac 0,transparent 50%),
+    linear-gradient(128deg,#32135a 25%,#a03279 70%,#e98b7a);
+  color:#ffdcc2;
+}
+.carnival-art span {
+  display:block; font-size:clamp(8rem,23vw,21rem); font-weight:850;
+  line-height:.8; letter-spacing:-.12em; transform:rotate(-12deg);
+  text-shadow:4px 4px #a54585,8px 8px #6c3285,12px 12px #512569;
+}
+@keyframes campaign-photo-in { from { opacity:.55; } to { opacity:1; } }
+.campaign-controls {
+  grid-row:2; display:flex; align-items:center; justify-content:space-between;
+  gap:4px; padding:5px 0;
+}
+.campaign-progress,.campaign-navigation { display:flex; align-items:center; }
+.campaign-progress { margin-inline-end:auto; }
+.campaign-controls button {
+  display:grid; place-items:center; padding:0; border:0; background:transparent;
+  color:var(--blue); touch-action:manipulation;
+}
+.campaign-controls button:focus-visible { outline:2px solid var(--purple); outline-offset:-2px; border-radius:8px; }
+.campaign-progress button { width:24px; height:44px; }
+.campaign-progress button::before {
+  content:""; width:6px; height:6px; border-radius:8px; background:#858092;
+  transition:width .2s ease,background .2s ease;
+}
+.campaign-progress button[aria-current]::before { width:18px; background:var(--purple); }
+.campaign-progress button:hover::before { background:var(--purple); }
+.campaign-navigation button,.campaign-controls [data-campaign-playback] { width:44px; height:44px; border-radius:8px; }
+.campaign-navigation button:hover,.campaign-controls [data-campaign-playback]:hover { color:var(--purple); background:#f5f0fa; }
+.campaign-controls .ico { width:18px; height:18px; pointer-events:none; }
 .trip-shortcuts { display:grid; grid-template-columns:repeat(4,1fr); padding-block:16px; border-block:1px solid #e0e3e9; }
 .trip-shortcuts a { display:flex; align-items:center; gap:10px; padding:9px 16px; color:var(--blue); border-right:1px solid #e0e3e9; font-size:.9rem; font-weight:630; }
 .trip-shortcuts a:first-child { padding-left:0; }
@@ -134,12 +196,17 @@ header { position:sticky; top:0; z-index:7; border-color:#e1e4e9; }
   .homepage #booking .route-fields>.airport-field { grid-column:1/-1; }
   .homepage #booking .primary { font-size:.85rem; }
   .campaigns { margin-top:16px; }
-  .campaign-sheet { grid-template-columns:1fr; border-radius:13px; }
-  .campaign-story { min-height:0; padding:24px; }
-  .campaign-story h2 { font-size:2.55rem; max-width:14ch; }
-  .campaign-sheet figure { height:clamp(150px,46vw,240px); }
+  .campaign-sheet { min-height:clamp(300px,78vw,360px); align-items:end; border-radius:14px; }
+  .campaign-visual { inset:0; }
+  .campaign-visual::after {
+    background:linear-gradient(0deg,var(--campaign-base) 6%,color-mix(in srgb,var(--campaign-base) 92%,transparent) 42%,transparent 80%);
+  }
+  .campaign-story { width:100%; padding:104px clamp(16px,5vw,24px) 18px; }
   .campaign-story small { font-size:.68rem; }
-  .campaign-action { margin-top:14px; }
+  .campaign-story h2 { max-width:18ch; margin-block:6px 7px; font-size:clamp(1.75rem,7.2vw,2.45rem); }
+  .campaign-story p { font-size:.83rem; }
+  .campaign-action { margin-top:13px; font-size:.79rem; }
+  .carnival-art { place-items:start end; padding:13px 28px 0 0; }
   .planned-search,.transfer-search { flex-direction:column; align-items:stretch; padding:16px; }
   .trip-shortcuts { padding:6px 0; }
   .trip-shortcuts a { font-size:.78rem; gap:6px; }
@@ -149,7 +216,7 @@ header { position:sticky; top:0; z-index:7; border-color:#e1e4e9; }
   .footer-grid .brand { grid-column:1/-1; }
 }
 @media (prefers-reduced-motion:reduce) {
-  .campaign-sheet,.nav-panel,.homepage *,header * { transition:none!important; animation:none!important; }
+  .campaign-progress button::before,.nav-panel,.homepage *,header * { transition:none!important; animation:none!important; }
 }
 
 /* Keep planning within reach when the main form scrolls out of view. */
@@ -158,9 +225,6 @@ header { position:sticky; top:0; z-index:7; border-color:#e1e4e9; }
   /* The login card remains available when the booking form is offscreen. */
 }
 body:has(#tech-return:not([hidden]))>header { position:relative; }
-@media (max-width:680px) {
-  .campaign-sheet figure { grid-row:1; height:clamp(145px,41vw,220px); }
-}
 
 /* Regional preferences */
 .region-trigger,.region-close,.market-picker summary,.market-list label,.region-languages label{cursor:pointer}

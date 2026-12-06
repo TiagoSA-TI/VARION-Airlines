@@ -1,6 +1,11 @@
 'use strict';
 const main = document.getElementById('route-content');
 const paths = {
+ arrowRight:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
+ chevronLeft:'<path d="m14 6-6 6 6 6"/>',
+ chevronRight:'<path d="m10 6 6 6-6 6"/>',
+ pause:'<path d="M9 5v14m6-14v14"/>',
+ play:'<path d="m8 5 11 7-11 7Z"/>',
  plane:'<path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="m11 13 7-7"/>',
  fly:'<path d="m22 2-1.5 5-4.8 4.8 2.2 7.3-2 2-4.2-6.1-4 3.2-.4 3.1-1.5 1-1.6-4.4-4.1-1.5 1-1.5 3.1-.3 3.2-4.1-6-4.1 1.9-2 7.2 2.1L17 4c1.2-1.2 3.1-2 5-2Z"/>',
  ticket:'<path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Z"/><path d="M15 7.5v1m0 3v1m0 3v1"/>',
@@ -119,7 +124,7 @@ function render(){
  const showingCanva=tecnologia.route(page,code,groundRoute);
  setMenu(false);
  document.querySelectorAll('header a').forEach(a=>{if(a.getAttribute('href')==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- if(showingCanva){observePlanner();return}
+ if(showingCanva){mountCampaigns();observePlanner();return}
  if(['voos','assentos','passageiros','revisao'].includes(page) && !validQuery(search)){location.replace('#buscar');return}
  switch(page){
  case 'conta':main.innerHTML=cliente.page(code,groundRoute);break;
@@ -141,6 +146,7 @@ function render(){
  case 'emitida':case 'reserva':activeCode=code||'';main.innerHTML=recordPage(page==='emitida',activeCode);break;
  default:main.innerHTML=home(page==='buscar'?code:'voos');break
  }
+ mountCampaigns();
  observePlanner();
  const groundForm=main.querySelector('#groundform');if(groundForm){
    if(transporteCore.get(groundRoute))groundForm.elements.route.value=groundRoute;

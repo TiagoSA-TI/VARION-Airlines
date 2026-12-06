@@ -1,17 +1,19 @@
 'use strict';
 
 const campaigns = [
-  {label:'Natal e Ano Novo', title:'O melhor destino é o reencontro.', copy:'Escolha seu voo para as festas de fim de ano. Tem gente contando os dias para ver você.', image:'buenos-aires.webp', alt:'Puerto Madero iluminado à noite', place:'Buenos Aires, Argentina', action:'Encontrar meu voo', href:'#buscar'},
-  {label:'Carnaval de Belo Horizonte 2027', title:'O próximo bloco é em BH.', copy:'Do desembarque em Confins ao Carnaval mineiro. A participação no trio da Ivete é uma proposta simulada da VARION.', poster:'BH', action:'Buscar voos para BH', destination:'CNF'},
-  {label:'Rock in Rio', title:'Seu destino é o palco.', copy:'Planeje seu voo para o Rio de Janeiro. O camarote VARION é uma proposta simulada para o festival.', image:'rio.jpg', alt:'Baía de Guanabara vista do alto', place:'Rio de Janeiro, Brasil', action:'Buscar voos para o Rio', destination:'GIG'},
-  {label:'Varion Club · Em breve', title:'Cada viagem vai contar.', copy:'Conheça a proposta do clube de pontos e recompensas da VARION.', image:'cabine-executiva.webp', alt:'Interior da cabine executiva', action:'Conhecer o Club', href:'#club'},
-  {label:'Pacotes de viagem · Em breve', title:'Do voo à hospedagem.', copy:'Veja como vai funcionar a escolha de voo e hotel para uma mesma viagem.', image:'recife.jpg', alt:'Orla do Recife vista do alto', place:'Recife, Brasil', action:'Explorar pacotes', href:'#buscar/pacotes'}
+  {theme:'festas', label:'Festas de fim de ano', title:'Tem abraço te esperando.', copy:'Passe as festas em Buenos Aires com quem faz falta.', image:'buenos-aires.webp', action:'Buscar voos para Buenos Aires', destination:'EZE'},
+  {theme:'carnaval', label:'Carnaval em Belo Horizonte', title:'Pouse no ritmo de BH.', copy:'Do desembarque em Confins direto para a folia.', action:'Buscar voos para BH', destination:'CNF'},
+  {theme:'festival', label:'Rock in Rio', title:'O Rio já está no seu setlist.', copy:'Planeje seu voo para um fim de semana de música.', image:'rio.jpg', action:'Buscar voos para o Rio', destination:'GIG'},
+  {theme:'club', label:'Varion Club · Em breve', title:'Viajar vai render pontos.', copy:'Conheça o programa de fidelidade da VARION.', image:'cabine-executiva.webp', action:'Conhecer o Club', href:'#club'},
+  {theme:'pacotes', label:'Voo + hotel · Em breve', title:'Férias em um só lugar.', copy:'Combine passagem e hospedagem na mesma viagem.', image:'recife.jpg', action:'Explorar pacotes', href:'#buscar/pacotes'}
 ];
 const modes = {
   voos:{name:'Voos', icon:'fly'}, hoteis:{name:'Hotéis', icon:'hotel'},
   pacotes:{name:'Pacotes', icon:'bag'}, transfer:{name:'Transfer', icon:'bus'}
 };
 let campaignIndex = 0;
+let campaignPlayback;
+let unmountCampaigns = () => {};
 
 function booking(mode){
   const selected = Object.hasOwn(modes,mode) ? mode : 'voos';
@@ -37,18 +39,151 @@ function transferSearch(){
 }
 function campaignPanel(){
   const c=campaigns[campaignIndex];
-  const action=c.destination?`<button class="campaign-action" data-campaign-to="${c.destination}">${c.action} →</button>`:`<a class="campaign-action" href="${c.href}">${c.action} →</a>`;
-  const visual=c.image?`<img src="assets/${c.image}" alt="${c.alt}" fetchpriority="high">${c.place?`<figcaption>${icon('pin')}${c.place}</figcaption>`:''}`:`<div class="bh-poster" aria-hidden="true"><b>BH</b><span>CARNAVAL<br>2027</span></div>`;
-  return `<article class="campaign-sheet"><div class="campaign-story"><small>${c.label}</small><h2>${c.title}</h2><p>${c.copy}</p>${action}</div><figure>${visual}</figure></article>`;
+  const label=`<span>${c.action}</span>${icon('arrowRight')}`;
+  const action=c.destination
+    ? `<button class="campaign-action" type="button" data-campaign-to="${c.destination}">${label}</button>`
+    : `<a class="campaign-action" href="${c.href}">${label}</a>`;
+  const visual=c.image
+    ? `<img src="assets/${c.image}" alt="" ${campaignIndex===0?'fetchpriority="high"':''} draggable="false">`
+    : '<div class="carnival-art"><span>BH</span></div>';
+  return `<article class="campaign-sheet" data-theme="${c.theme}">
+    <div class="campaign-visual" aria-hidden="true">${visual}</div>
+    <div class="campaign-story"><small>${c.label}</small><h2>${c.title}</h2><p>${c.copy}</p>${action}</div>
+  </article>`;
+}
+function campaignCarousel(){
+  return `<section class="wrap campaigns" aria-label="Campanhas VARION">
+    <div class="campaign-controls">
+      <button type="button" data-campaign-playback aria-label="Pausar rotação automática">${icon('pause')}</button>
+      <div class="campaign-progress" role="group" aria-label="Escolher campanha">
+        ${campaigns.map((c,i)=>`<button type="button" data-campaign-index="${i}" aria-label="${c.label}" aria-controls="campaign-panel" ${i===campaignIndex?'aria-current="true"':''}></button>`).join('')}
+      </div>
+      <div class="campaign-navigation" role="group" aria-label="Navegação das campanhas">
+        <button type="button" data-campaign-step="-1" aria-label="Campanha anterior" aria-controls="campaign-panel">${icon('chevronLeft')}</button>
+        <button type="button" data-campaign-step="1" aria-label="Próxima campanha" aria-controls="campaign-panel">${icon('chevronRight')}</button>
+      </div>
+    </div>
+    <div id="campaign-panel">${campaignPanel()}</div>
+    <div class="sr" role="status" data-campaign-status></div>
+  </section>`;
+}
+function mountCampaigns(){
+  unmountCampaigns();
+  const carousel=main.querySelector('.campaigns');
+  if(!carousel || main.hidden)return;
+
+  const panel=carousel.querySelector('#campaign-panel');
+  const indicators=Array.from(carousel.querySelectorAll('[data-campaign-index]'));
+  const playback=carousel.querySelector('[data-campaign-playback]');
+  const status=carousel.querySelector('[data-campaign-status]');
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  let visible=false, hovering=matchMedia('(any-hover: hover)').matches && carousel.matches(':hover');
+  let timer, swipe;
+
+  function schedule(){
+    clearTimeout(timer);
+    if(carousel.isConnected && campaignPlayback && visible && !hovering && !swipe &&
+      !document.hidden && !panel.contains(document.activeElement)){
+      timer=setTimeout(()=>show(campaignIndex+1),8000);
+    }
+  }
+  function setPlaying(next){
+    campaignPlayback=next;
+    playback.setAttribute('aria-label',next?'Pausar rotação automática':'Retomar rotação automática');
+    playback.innerHTML=icon(next?'pause':'play');
+    schedule();
+  }
+  function show(index,announce=false){
+    const next=(index+campaigns.length)%campaigns.length;
+    if(next!==campaignIndex){
+      indicators[campaignIndex].removeAttribute('aria-current');
+      campaignIndex=next;
+      indicators[next].setAttribute('aria-current','true');
+      panel.innerHTML=campaignPanel();
+      if(announce)status.textContent=campaigns[next].title;
+    }
+    schedule();
+  }
+
+  carousel.addEventListener('click',event=>{
+    const control=event.target.closest('.campaign-controls button');
+    if(!control)return;
+    if(control===playback)setPlaying(!campaignPlayback);
+    else if(control.hasAttribute('data-campaign-index'))show(Number(control.dataset.campaignIndex),true);
+    else show(campaignIndex+Number(control.dataset.campaignStep),true);
+  });
+  carousel.addEventListener('keydown',event=>{
+    if(!event.target.closest('.campaign-controls'))return;
+    if(event.key!=='ArrowLeft' && event.key!=='ArrowRight')return;
+    event.preventDefault();
+    show(campaignIndex+(event.key==='ArrowRight'?1:-1),true);
+    if(event.target.hasAttribute('data-campaign-index'))indicators[campaignIndex].focus();
+  });
+  carousel.addEventListener('focusin',event=>{
+    if(event.target.matches(':focus-visible'))setPlaying(false);
+    else schedule();
+  });
+  panel.addEventListener('focusout',()=>queueMicrotask(schedule));
+  carousel.addEventListener('pointerenter',event=>{
+    if(event.pointerType!=='mouse')return;
+    hovering=true;
+    schedule();
+  });
+  carousel.addEventListener('pointerleave',event=>{
+    if(event.pointerType!=='mouse')return;
+    hovering=false;
+    schedule();
+  });
+  panel.addEventListener('touchstart',event=>{
+    const touch=event.touches.length===1?event.touches[0]:null;
+    swipe=touch?{id:touch.identifier,x:touch.clientX,y:touch.clientY}:null;
+    schedule();
+  },{passive:true});
+  function swipeDistance(touch){
+    const x=touch.clientX-swipe.x, y=touch.clientY-swipe.y;
+    return Math.abs(x)>Math.abs(y)*1.3?x:0;
+  }
+  panel.addEventListener('touchmove',event=>{
+    const touch=event.changedTouches[0];
+    if(swipe?.id===touch.identifier && Math.abs(swipeDistance(touch))>12 && event.cancelable)event.preventDefault();
+  },{passive:false});
+  panel.addEventListener('touchend',event=>{
+    const touch=event.changedTouches[0];
+    if(swipe?.id!==touch.identifier)return;
+    const distance=swipeDistance(touch);
+    swipe=null;
+    if(Math.abs(distance)>45){
+      if(event.cancelable)event.preventDefault();
+      show(campaignIndex+(distance<0?1:-1),true);
+    }else schedule();
+  },{passive:false});
+  panel.addEventListener('touchcancel',()=>{
+    swipe=null;
+    schedule();
+  });
+
+  const observer=new IntersectionObserver(([entry])=>{
+    visible=entry.intersectionRatio>=.5;
+    schedule();
+  },{threshold:.5});
+  const updateMotion=()=>{
+    if(reducedMotion.matches)setPlaying(false);
+  };
+  observer.observe(carousel);
+  reducedMotion.addEventListener('change',updateMotion);
+  document.addEventListener('visibilitychange',schedule);
+  setPlaying(campaignPlayback ?? !reducedMotion.matches);
+  unmountCampaigns=()=>{
+    clearTimeout(timer);
+    observer.disconnect();
+    reducedMotion.removeEventListener('change',updateMotion);
+    document.removeEventListener('visibilitychange',schedule);
+  };
 }
 function home(mode){
   return `<div class="homepage"><div class="wrap planner"><h1>Planeje sua viagem</h1>
     <section id="booking" class="booking" aria-label="Busca de viagens" tabindex="-1">${booking(mode)}</section></div>
-    <section class="wrap campaigns" aria-label="Campanhas VARION" aria-roledescription="carrossel">
-      <div id="campaign-panel" aria-live="polite" aria-atomic="true">${campaignPanel()}</div>
-      <div class="campaign-controls"><div class="campaign-progress" aria-hidden="true">${campaigns.map((_,i)=>`<i class="${i===campaignIndex?'current':''}"></i>`).join('')}</div>
-      <button type="button" data-campaign-step="-1" aria-label="Campanha anterior">←</button><button type="button" data-campaign-step="1" aria-label="Próxima campanha">→</button></div>
-    </section>
+    ${campaignCarousel()}
     <div class="wrap trip-shortcuts">${[['ticket','Minhas viagens','#reservas'],['takeoff','Painel de voos','#painel'],['bus','Transfer rodoviário','#buscar/transfer'],['people','Atendimento','#atendimento']].map(([i,t,h])=>`<a href="${h}">${icon(i)}${t}<span aria-hidden="true">↗</span></a>`).join('')}</div>
     <section id="ofertas" class="wrap offer-section" tabindex="-1"><div class="section-head"><div><h2>Partindo de Confins</h2><p>Voos diretos pelo Brasil e pela América do Sul.</p></div><a href="#destinos">Ver todos os destinos →</a></div>
       <div class="featured-routes">${['SSA','SCL','GRU'].map(destaque).join('')}</div></section>
@@ -75,17 +210,11 @@ document.addEventListener('click',event=>{
     render();
     return;
   }
-  const step=event.target.closest('[data-campaign-step]');
-  if(step){
-    campaignIndex=(campaignIndex+Number(step.dataset.campaignStep)+campaigns.length)%campaigns.length;
-    document.getElementById('campaign-panel').innerHTML=campaignPanel();
-    document.querySelectorAll('.campaign-progress i').forEach((item,i)=>item.classList.toggle('current',i===campaignIndex));
-  }
   const to=event.target.closest('[data-campaign-to]')?.dataset.campaignTo;
-  if(to==='CNF'){
-    plan.from=rede.destinos(plan.from).includes(to)?plan.from:'';
+  if(to){
+    if(!rede.destinos(plan.from).includes(to))plan.from=to===rede.hub?'':rede.hub;
     plan.to=to;savePlan();go('buscar');
-  }else if(to){bookDestination(to)}
+  }
   document.querySelectorAll('.nav-group[open]').forEach(group=>{
     if(!group.contains(event.target))group.open=false;
   });
