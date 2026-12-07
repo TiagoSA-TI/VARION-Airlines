@@ -8,13 +8,13 @@ const pacotes = (() => {
   const stays=from=>codes().filter(c=>c!==from && hoteis.options(c).length);
   function form(){
     const start=rede.adicionar(today(),7);
-    return `<section class="pkg"><div class="pkg-head"><div><span class="pkg-partner">VARION <b>×</b> CVC</span><h2>Monte seu pacote de viagem</h2><p>Combine voos de ida e volta com a hospedagem no destino.</p></div><img src="assets/recife.jpg" alt=""></div>
+    return `<section class="pkg"><div class="pkg-head"><div><span class="pkg-partner"><img class="pkg-symbol" src="assets/marca.png" alt=""><img class="pkg-wordmark" src="assets/nome.png" alt="VARION"><b aria-hidden="true">×</b><img class="pkg-cvc" src="assets/cvc.png" alt="CVC"></span><h2>Monte seu pacote de viagem</h2><p>Combine voos de ida e volta com a hospedagem no destino.</p></div><img src="assets/recife.jpg" alt=""></div>
       <form id="pkg-form"><div class="pkg-route">
-      <label>Origem<select name="from">${airports(codes(),'CNF')}</select></label>
-      <label>Destino<select name="to">${airports(stays('CNF'),'REC')}</select></label>
-      <label>Ida<input name="start" type="date" required min="${today()}" value="${start}"></label>
-      <label>Volta<input name="end" type="date" required min="${rede.adicionar(start,1)}" value="${rede.adicionar(start,3)}"></label></div>
-      <div class="pkg-bottom"><label>Viajantes<select name="people">${range(1,8,2)}</select></label><label>Quartos<select name="rooms">${range(1,2,1)}</select></label>
+      <label class="trip-field">${icon('takeoff')}<span>Origem</span><select name="from">${airports(codes(),'CNF')}</select></label>
+      <label class="trip-field">${icon('pin')}<span>Destino</span><select name="to">${airports(stays('CNF'),'REC')}</select></label>
+      <label class="trip-field">${icon('calendar')}<span>Ida</span><input name="start" type="date" required min="${today()}" value="${start}"></label>
+      <label class="trip-field">${icon('calendar')}<span>Volta</span><input name="end" type="date" required min="${rede.adicionar(start,1)}" value="${rede.adicionar(start,3)}"></label></div>
+      <div class="pkg-bottom"><label class="trip-field">${icon('people')}<span>Viajantes</span><select name="people">${range(1,8,2)}</select></label><label class="trip-field">${icon('hotel')}<span>Quartos</span><select name="rooms">${range(1,2,1)}</select></label>
       ${contas.mileBalance(contas.current())>0?'<label class="pkg-miles"><input type="checkbox" name="miles"> Usar milhas + dinheiro</label>':''}
       <button class="primary">${icon('search')} Buscar pacotes</button></div></form>
       <small class="pkg-note">Parceria simulada com a CVC para o projeto integrador.</small><div id="pkg-results" aria-live="polite"></div></section>`;

@@ -27,10 +27,10 @@ const hoteis = (() => {
     return `<div class="hotel-search"><div class="hotel-cover">
       <img src="assets/rio.jpg" alt=""><div><h2>Encontre sua hospedagem</h2><span id="hotel-place">Rio de Janeiro</span></div>
       </div><form id="hotel-form">
-      <label>Destino<select name="place">${destinations.map(([name],i)=>`<option value="${i}">${name}</option>`).join('')}</select></label>
-      <label>Check-in<input type="date" required name="arrival" min="${day(0)}" value="${day(1)}"></label>
-      <label>Check-out<input type="date" required name="departure" min="${day(2)}" value="${day(3)}"></label>
-      <label>Hóspedes<select name="guests">${Array.from({length:8},(_,i)=>`<option value="${i+1}" ${i===1?'selected':''}>${i+1}</option>`).join('')}</select></label>
+      <label class="trip-field">${icon('pin')}<span>Destino</span><select name="place">${destinations.map(([name],i)=>`<option value="${i}">${name}</option>`).join('')}</select></label>
+      <label class="trip-field">${icon('calendar')}<span>Check-in</span><input type="date" required name="arrival" min="${day(0)}" value="${day(1)}"></label>
+      <label class="trip-field">${icon('calendar')}<span>Check-out</span><input type="date" required name="departure" min="${day(2)}" value="${day(3)}"></label>
+      <label class="trip-field">${icon('people')}<span>Hóspedes</span><select name="guests">${Array.from({length:8},(_,i)=>`<option value="${i+1}" ${i===1?'selected':''}>${i+1}</option>`).join('')}</select></label>
       <button class="primary">${icon('search')} Buscar hotéis</button>
       </form><div id="hotel-results" aria-live="polite"></div></div>`;
   }

@@ -480,7 +480,7 @@ a.flight-miles {color:var(--purple);text-decoration:underline;text-underline-off
 .pkg-partner {font-weight:800;letter-spacing:.04em;font-size:.84rem}
 .pkg-partner b {color:#76668b;margin:0 5px}
 .pkg-head h2 {font-size:clamp(1.45rem,3vw,2.3rem);line-height:1.12;margin:8px 0}
-.pkg-head p {margin:0}.pkg-head img {width:32%;object-fit:cover;max-height:165px}
+.pkg-head p {margin:0}.pkg-head>img {width:32%;object-fit:cover;max-height:165px}
 .pkg-route,.pkg-bottom {display:grid;gap:12px;margin-top:18px;align-items:end}
 .pkg-route {grid-template-columns:1.3fr 1.3fr 1fr 1fr}
 .pkg-bottom {grid-template-columns:minmax(90px,140px) minmax(85px,130px) 1fr auto}
@@ -494,5 +494,35 @@ a.flight-miles {color:var(--purple);text-decoration:underline;text-underline-off
 #pkg-results .hotel-price {margin-top:12px}
 #pkg-results dl {display:grid;grid-template-columns:auto 1fr;gap:5px 8px}
 #pkg-results dd {margin:0;text-align:right}
-@media(max-width:760px){.pkg-route,.pkg-bottom{grid-template-columns:repeat(2,minmax(0,1fr))}.pkg-bottom button,.pkg form .pkg-miles{grid-column:1/-1}.pkg-head img{width:24%}}
-@media(max-width:500px){.pkg-route label:nth-child(-n+2){grid-column:1/-1}.pkg-head img{display:none}}
+@media(max-width:760px){.pkg-route,.pkg-bottom{grid-template-columns:repeat(2,minmax(0,1fr))}.pkg-bottom button,.pkg form .pkg-miles{grid-column:1/-1}.pkg-head>img{width:24%}}
+@media(max-width:500px){.pkg-route label:nth-child(-n+2){grid-column:1/-1}.pkg-head>img{display:none}}
+
+.pkg-partner { display:inline-flex; align-items:center; gap:5px; }
+.pkg-partner img { display:block; object-fit:contain; }
+.pkg-symbol { width:25px; height:20px; }
+.pkg-wordmark { width:82px; height:auto; }
+.pkg-cvc { width:38px; height:34px; }
+.pkg-partner b { margin:0 8px; color:#666078; }
+:is(#hotel-form,#pkg-form) label.trip-field {
+  position:relative; display:grid; align-content:center; gap:1px; min-height:64px;
+  padding:8px 10px 8px 40px; border:1px solid #d8d7e3; border-radius:12px;
+  background:#faf9fc; transition:border-color .16s,background .16s,box-shadow .16s;
+}
+.trip-field>.ico { position:absolute; left:12px; top:50%; width:19px; height:19px; transform:translateY(-50%); color:var(--purple); pointer-events:none; }
+.trip-field>span { color:#60566c; font-size:.74rem; font-weight:600; }
+:is(#hotel-form,#pkg-form) .trip-field :is(select,input) {
+  height:26px; border:0; background:transparent; padding:0; box-shadow:none;
+  font-size:.94rem; font-weight:700; color:#17294a; outline:none; cursor:pointer;
+}
+.trip-field:has(select)::after { content:""; position:absolute; right:13px; top:48%; width:6px; height:6px; border:solid #67547b; border-width:0 1.6px 1.6px 0; transform:rotate(45deg); pointer-events:none; }
+:is(#hotel-form,#pkg-form) .trip-field select { appearance:none; padding-right:15px; }
+:is(#hotel-form,#pkg-form) .trip-field:focus-within { border-color:#6533a1; background:white; box-shadow:0 0 0 3px #6533a121; }
+@media(hover:hover){:is(#hotel-form,#pkg-form) .trip-field:hover { border-color:#a18bb9; }}
+#hotel-form button,.pkg-bottom button { align-self:stretch; }
+@media(max-width:650px){
+  :is(#hotel-form,#pkg-form) label.trip-field {padding-left:29px;padding-right:6px}
+  .trip-field>.ico {left:8px;width:15px}
+  :is(#hotel-form,#pkg-form) .trip-field :is(select,input) {font-size:16px}
+  :is(#hotel-form,#pkg-form) .trip-field:has(input[type=date]) {padding-left:10px}
+  .trip-field:has(input[type=date])>.ico {display:none}
+}
