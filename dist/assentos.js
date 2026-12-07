@@ -96,12 +96,30 @@ const cabine=(()=>{
       <div class="seat-bill">${amount()}</div><button type="button" class="primary seat-next" data-seat-next>${nextLabel()} <i aria-hidden="true">→</i></button>
       ${legIndex+1<bookingLegs(flight).length?'<button type="button" class="seat-later" data-seat-finish>Escolher os demais assentos depois</button>':''}<p class="seat-note">Você pode deixar lugares em aberto para depois, sem custo nesta etapa.</p>`;
   }
+  let sideObserver=null;
+  function syncStickySummary(){
+    const el=root();if(!el)return;
+    const total=el.querySelector('.seat-bill .seat-grand strong:last-child')?.textContent;
+    const mini=el.querySelector('.seat-compact-price strong');
+    if(mini&&total)mini.textContent=total;
+  }
+  function watchStickySummary(){
+    sideObserver?.disconnect();
+    const el=root(),side=el?.querySelector('.seat-side');if(!side)return;
+    const measure=()=>{
+      if(root()!==el){sideObserver?.disconnect();return}
+      side.style.setProperty('--seat-summary-height',Math.ceil(side.getBoundingClientRect().height)+'px');
+    };
+    measure();syncStickySummary();
+    if(typeof ResizeObserver!=='undefined'){sideObserver=new ResizeObserver(measure);sideObserver.observe(side)}
+  }
   function page(){
     leaving=false;openCategory='extra';activate(0);
+    queueMicrotask(watchStickySummary);
     return `<div class="wrap sub seat-page"><header class="seat-heading"><div><a class="crumb" href="#voos">← Voltar aos voos</a><h1>Escolha seus assentos</h1><p class="seat-subtitle">Selecione um lugar para cada passageiro e trecho da sua viagem.</p></div></header>
       <nav class="seat-legs" aria-label="Trechos da viagem">${legTabs()}</nav>
       <div class="seat-layout"><aside class="seat-catalog" aria-label="Categorias e disponibilidade">${categories()}</aside>
-      <section class="seat-map-area" aria-label="Cabine da aeronave"><div class="map-header">${mapHeader()}<div class="seat-map-status"><div class="seat-inspector" role="status">Escolhendo para <strong>${person(passenger)}</strong></div><button type="button" class="seat-map-next" data-seat-next>${nextLabel()} <i aria-hidden="true">→</i></button></div></div>
+      <section class="seat-map-area" aria-label="Cabine da aeronave"><div class="map-header">${mapHeader()}<div class="seat-map-status"><div class="seat-inspector" role="status">Escolhendo para <strong>${person(passenger)}</strong></div></div><div class="seat-compact-summary"><span class="seat-compact-price"><small>Total da viagem</small><strong></strong></span><button type="button" class="seat-map-next" data-seat-next>${nextLabel()} <i aria-hidden="true">→</i></button></div></div>
       <div class="seat-scroll" aria-label="Mapa da cabine. Use a rolagem da página para percorrer as fileiras. Nas poltronas, use as setas para navegar e Enter para escolher.">${diagram()}</div><div class="seat-tooltip" aria-hidden="true" hidden></div></section>
       <aside class="seat-side" aria-label="Resumo da seleção">${side()}</aside></div>
       <dialog class="exit-check" aria-labelledby="exit-title"><form method="dialog"><h2 id="exit-title">Fileira de emergência</h2><p class="exit-context"></p><p>Para ocupar este assento, o passageiro precisa ter pelo menos 15 anos, compreender as instruções da tripulação e poder ajudar sem assistência ou responsabilidades que impeçam essa atuação.</p><div><button type="button" class="primary" data-seat-accept>Confirmar elegibilidade e escolher</button><button type="button" class="seat-later" data-seat-cancel>Escolher outro lugar</button></div></form></dialog></div>`;
@@ -113,6 +131,7 @@ const cabine=(()=>{
     list.innerHTML=roster();
     const bill=el.querySelector('.seat-bill'),value=amount();
     if(bill.innerHTML!==value){bill.innerHTML=value;bill.querySelector('.seat-grand').animate?.([{opacity:.55},{opacity:1}],180)}
+    syncStickySummary();
     el.querySelectorAll('[data-seat-next]').forEach(b=>{b.innerHTML=nextLabel()+' <i aria-hidden="true">→</i>'});
     for(const g of el.querySelectorAll('[data-chair]')){
       const s=find(g.dataset.chair),owner=(leg().seats||[]).indexOf(s.id),state=owner>=0?'selected':s.state;
@@ -129,6 +148,7 @@ const cabine=(()=>{
     hideTooltip();activate(i);const el=root();
     el.querySelector('.seat-legs').innerHTML=legTabs();el.querySelector('.seat-catalog').innerHTML=categories();
     el.querySelector('.map-ident').outerHTML=mapHeader();el.querySelector('.seat-side').innerHTML=side();
+    syncStickySummary();
     const sc=el.querySelector('.seat-scroll');sc.innerHTML=diagram();
     el.querySelectorAll('[data-seat-next]').forEach(b=>{b.innerHTML=nextLabel()+' <i aria-hidden="true">→</i>'});
     el.querySelector('.seat-legs').scrollIntoView({block:'start',behavior:'auto'});
