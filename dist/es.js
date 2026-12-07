@@ -2,6 +2,14 @@
 // Keys are the original interface copy. Proper names, account identifiers and
 // airport codes keep their original spelling.
 const esMessages = {
+  "Fidelidade": "Fidelidad",
+  "Viaje mais. Ganhe mais.": "Viaja más. Gana más.",
+  "Acumule pontos, aproveite descontos e descubra vantagens exclusivas a cada viagem.": "Acumula puntos, aprovecha descuentos y descubre ventajas exclusivas en cada viaje.",
+  "Acumule pontos e aproveite descontos e recompensas exclusivas.": "Acumula puntos y aprovecha descuentos y recompensas exclusivas.",
+  "Além do destino.": "Más allá del destino.",
+  "FIDELIDADE VARION": "FIDELIDAD VARION",
+  "Até 2 pontos por real": "Hasta 2 puntos por real",
+  "Varion Club · Fidelidade": "Varion Club · Fidelidad",
   "Buscar cidade":"Buscar ciudad",
   "Nenhuma opção encontrada.":"No se encontraron opciones.",
   "Escolha o check-in":"Elige la fecha de entrada",
