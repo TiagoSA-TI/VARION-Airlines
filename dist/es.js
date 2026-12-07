@@ -2,6 +2,21 @@
 // Keys are the original interface copy. Proper names, account identifiers and
 // airport codes keep their original spelling.
 const esMessages = {
+  "Cartão de débito": "Tarjeta de débito",
+  "À vista": "Al contado",
+  "Boleto bancário": "Boleto bancario",
+  "Pagamento à vista": "Pago al contado",
+  "Carteiras digitais": "Billeteras digitales",
+  "PayPal, Apple Pay e Google Pay": "PayPal, Apple Pay y Google Pay",
+  "Pagar com débito": "Pagar con débito",
+  "Utilize o cartão de exemplo •••• 1234, com pagamento em uma única vez.": "Utiliza la tarjeta de ejemplo •••• 1234, con un solo pago.",
+  "Valor no débito": "Importe con débito",
+  "Pagar com boleto": "Pagar con boleto",
+  "Confira o valor e confirme para concluir a etapa de pagamento. Não será emitido boleto bancário real.": "Comprueba el importe y confirma para finalizar el pago. No se emitirá un boleto bancario real.",
+  "Valor do boleto": "Importe del boleto",
+  "Selecione sua carteira preferida para pagar à vista.": "Selecciona tu billetera preferida para pagar al contado.",
+  "Valor a pagar": "Importe a pagar",
+  "Após revisar a viagem, escolha Pix, cartão de crédito ou débito, boleto bancário ou carteira digital. Use os meios de pagamento de exemplo.": "Tras revisar el viaje, elige Pix, tarjeta de crédito o débito, boleto bancario o billetera digital. Usa los medios de pago de ejemplo.",
   "Continuar para pagamento": "Continuar al pago",
   "Pagamento": "Pago",
   "VARION · PAGAMENTO": "VARION · PAGO",
