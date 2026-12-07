@@ -554,3 +554,29 @@ a.flight-miles {color:var(--purple);text-decoration:underline;text-underline-off
 .pkg-route [data-control=from]{border-radius:10px 10px 0 0!important}
 .pkg-route [data-control=to]{border:1px solid #e0dce7!important;border-top:0!important;border-radius:0 0 10px 10px!important;margin-top:-10px!important}
 :is(#hotel-form,#pkg-form) .stay-field{gap:6px;padding:8px;min-height:55px}}
+
+
+/* Standalone Club campaign — no cabin photograph. */
+.campaign-sheet[data-theme=club]{--campaign-base:#171b3e;--campaign-accent:#fff;--campaign-hover:#e9dbff;background:radial-gradient(ellipse at 85% 18%,#7444b4 0%,transparent 54%),linear-gradient(115deg,#171b3e 8%,#292052 62%,#42246f)}
+.campaign-sheet[data-theme=club] .campaign-story{width:55%;position:relative;z-index:1;animation:club-campaign-copy .48s cubic-bezier(.2,.7,.2,1) both}
+.campaign-sheet[data-theme=club] .campaign-story small{color:#d8b9ff}
+.campaign-sheet[data-theme=club] .campaign-story h2{max-width:13ch}
+.campaign-sheet[data-theme=club] .campaign-story p{max-width:39ch}
+.club-campaign-art{position:absolute;inset:0 0 0 48%;display:grid;place-items:center;pointer-events:none;isolation:isolate}
+.club-campaign-art::before,.club-campaign-art::after{content:"";position:absolute;inset:14% 6%;border:1px solid #e6d6ff30;border-radius:50%;transform:rotate(-24deg);z-index:-1}
+.club-campaign-art::after{inset:2% 14%;transform:rotate(28deg);border-color:#e6d6ff15}
+.club-campaign-deck{position:relative;width:min(68%,360px);aspect-ratio:1.67;animation:club-campaign-deck .65s cubic-bezier(.2,.7,.2,1) both}
+.club-campaign-card{position:absolute;inset:0;border-radius:18px;border:1px solid #e1cfff80;box-shadow:0 18px 42px #0a0b284d}
+.club-campaign-card.back{transform:translate(12%,-11%) rotate(12deg);background:linear-gradient(145deg,#bc9be9,#7251a8 65%,#47316c);opacity:.83}
+.club-campaign-card.front{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(14px,2vw,24px);transform:rotate(-9deg);overflow:hidden;background:radial-gradient(ellipse at 100% 0,#b183ed 0%,transparent 65%),linear-gradient(130deg,#302058,#6835a5);color:white}
+.club-campaign-card.front::after{content:"";position:absolute;inset:-40% -5% -45% 60%;border:1px solid #ffffff30;border-radius:50%;transform:rotate(32deg);pointer-events:none}
+.club-campaign-brand{display:flex;align-items:center;gap:9px;font-size:clamp(.74rem,1.3vw,1.04rem);letter-spacing:.09em;font-weight:750}
+.club-campaign-brand img{width:34px;height:auto;object-fit:contain}
+.club-campaign-card strong{font-size:clamp(1.1rem,2.3vw,1.8rem);letter-spacing:-.04em;line-height:1.15}
+.club-campaign-card>small{font-size:.62rem;letter-spacing:.15em;font-weight:600;color:#eee2ff}
+.club-campaign-reward{position:absolute;bottom:9%;right:7%;display:flex;align-items:center;gap:10px;padding:12px 16px;border:1px solid #fff8;border-radius:12px;background:#fff;color:#3f2566;box-shadow:0 10px 24px #090c2833;animation:club-campaign-copy .5s .13s both}
+.club-campaign-reward>.ico{color:#7139b5;width:24px;height:24px}
+.club-campaign-reward b,.club-campaign-reward small{display:block;line-height:1.35}.club-campaign-reward b{font-size:.86rem}.club-campaign-reward small{font-size:.67rem;color:#685f72}
+@keyframes club-campaign-copy{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@keyframes club-campaign-deck{from{opacity:0;transform:translate(16px,10px) scale(.96)}to{opacity:1;transform:translate(0,0) scale(1)}}
+@media(max-width:680px){.campaign-sheet[data-theme=club]{align-items:end;min-height:clamp(300px,78vw,360px)}.campaign-sheet[data-theme=club] .campaign-story{width:100%;padding:132px 20px 20px}.campaign-sheet[data-theme=club] .campaign-story h2{max-width:18ch}.club-campaign-art{inset:0 0 auto 0;height:143px}.club-campaign-deck{width:155px;margin-left:15%;margin-top:-6px}.club-campaign-card{border-radius:10px}.club-campaign-card.front{padding:10px}.club-campaign-brand{font-size:.58rem;gap:5px}.club-campaign-brand img{width:20px}.club-campaign-card strong{font-size:.82rem}.club-campaign-card>small{font-size:.4rem}.club-campaign-reward{right:10%;bottom:5%;padding:7px 9px;gap:5px;border-radius:8px}.club-campaign-reward>.ico{width:17px;height:17px}.club-campaign-reward b{font-size:.64rem}.club-campaign-reward small{font-size:.55rem}}
+@media(prefers-reduced-motion:reduce){.campaign-sheet[data-theme=club] *{animation:none!important;transition:none!important}}
