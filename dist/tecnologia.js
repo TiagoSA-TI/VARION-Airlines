@@ -11,28 +11,13 @@ const tecnologia = (() => {
   const actions = host.querySelector('.canva-actions');
   const demo = actions.querySelector('[data-demo]');
   const content = document.getElementById('route-content');
-  const mousePresentation = window.matchMedia('(hover: hover) and (pointer: fine)');
   let frame;
   let presenting = false;
   let demonstrating = false;
-  let cursorTimer;
-  const idleShield = host.querySelector('.canva-idle-shield');
+  let ownsFullscreen = false;
+  let fullscreenPending = false;
   const returnButton = document.querySelector('[data-return-slides]');
   const recover = host.querySelector('[data-recover-focus]');
-
-  function showSlideCursor() {
-    clearTimeout(cursorTimer);
-    screen.classList.remove('canva-cursor-idle');
-    if (presenting && mousePresentation.matches && !actions.open) {
-      // A cross-origin iframe cannot report its pointer activity to this page.
-      // Use a separate shield instead of disabling the iframe itself.
-      cursorTimer = setTimeout(() => {
-        if (presenting && !actions.open && !actions.matches(':hover')) {
-          screen.classList.add('canva-cursor-idle');
-        }
-      }, 2500);
-    }
-  }
 
   function focusStage() {
     if (presenting) stage.focus({ preventScroll: true });
@@ -40,19 +25,20 @@ const tecnologia = (() => {
 
   function enterPresentation() {
     location.hash = fullPage;
-    host.hidden = false;
-    if (stage.requestFullscreen && !document.fullscreenElement) {
-      stage.requestFullscreen().catch(() => {
-        // The presentation route also works when the browser denies fullscreen.
-      });
-    }
+    // Keep one fullscreen session across both the site and the original Canva.
+    // Request it directly from the user gesture; never fullscreen the iframe.
+    if (document.fullscreenElement || fullscreenPending || !document.documentElement.requestFullscreen) return;
+    fullscreenPending = true;
+    ownsFullscreen = true;
+    document.documentElement.requestFullscreen().catch(() => {
+      ownsFullscreen = false;
+    }).finally(() => { fullscreenPending = false; });
   }
 
   function leaveFullscreen() {
-    if (document.fullscreenElement && stage.contains(document.fullscreenElement)) {
-      document.exitFullscreen().catch(() => {
-        // A browser exit may already be in progress.
-      });
+    if (ownsFullscreen && document.fullscreenElement === document.documentElement) {
+      ownsFullscreen = false;
+      document.exitFullscreen().catch(() => {});
     }
   }
 
@@ -63,16 +49,17 @@ const tecnologia = (() => {
     presenting = show && subpage === 'em-tela';
     if (show) demonstrating = false;
     document.body.classList.toggle('canva-presenting', presenting);
-    host.hidden = !show;
+    // Preserve the same iframe instance and its layout during the demonstration.
+    host.hidden = !show && !demonstrating;
+    host.classList.toggle('canva-parked', !show && demonstrating);
+    host.inert = !show;
     content.hidden = show;
     actions.hidden = !presenting;
     recover.hidden = !presenting;
     returnButton.hidden = show || !demonstrating || !frame;
     if (!presenting) {
-      actions.open = false;
-      leaveFullscreen();
+      if (!demonstrating) leaveFullscreen();
     }
-    if (presenting !== wasPresenting) showSlideCursor();
     if (show) {
       document.title = 'Apresentação final | VARION Airlines';
       window.scrollTo(0, 0);
@@ -116,7 +103,7 @@ const tecnologia = (() => {
     frame = undefined;
     demonstrating = false;
     returnButton.hidden = true;
-    clearTimeout(cursorTimer);
+    leaveFullscreen();
     go('conta/acessar');
   }
 
@@ -127,53 +114,29 @@ const tecnologia = (() => {
     enterPresentation();
   });
 
-  // Only actual movement may wake the cursor. A change in hit testing
-  // when the idle shield appears must not restart the timer.
-  stage.addEventListener('pointermove', event => {
-    if (event.movementX || event.movementY) showSlideCursor();
-  });
-  idleShield.addEventListener('pointerdown', event => {
-    event.preventDefault();
-    focusStage();
-  });
-  // Reclaim keyboard shortcuts from the embedded document when the
-  // presenter moves into the VARION control area, without focusing its menu.
-  actions.addEventListener('pointerenter', () => {
-    clearTimeout(cursorTimer);
-    screen.classList.remove('canva-cursor-idle');
-    focusStage();
-  });
-  actions.addEventListener('pointerleave', event => {
-    if (event.pointerType === 'mouse') {
-      actions.open = false;
-      if (actions.contains(document.activeElement)) focusStage();
-    }
-    showSlideCursor();
-  });
-  actions.addEventListener('toggle', () => {
-    if (!actions.open && actions.contains(document.activeElement)) focusStage();
-    showSlideCursor();
-  });
+  // Controls belong to the parent page. Do not intercept clicks in the Canva
+  // or repeatedly change focus while the presenter is navigating the slides.
   returnButton.addEventListener('click', enterPresentation);
-  recover.addEventListener('pointerenter', focusStage);
   recover.addEventListener('click', () => {
-    actions.open = false;
     focusStage();
-    showSlideCursor();
   });
+  for (const control of [actions, recover]) {
+    control.addEventListener('pointerenter', () => {
+      if (document.activeElement === frame) focusStage();
+    });
+  }
 
-  stage.addEventListener('fullscreenchange', () => {
-    if (location.hash !== fullPage) {
-      leaveFullscreen();
-    } else if (!document.fullscreenElement) {
-      location.replace(overview);
-    } else if (document.fullscreenElement === stage) {
-      focusStage();
+  document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement === document.documentElement && ownsFullscreen) {
+      if (!presenting && !demonstrating && location.hash !== fullPage) leaveFullscreen();
+      return;
     }
+    if (document.fullscreenElement || !ownsFullscreen) return;
+    ownsFullscreen = false;
+    if (presenting && location.hash === fullPage) location.replace(overview);
   });
 
   function demonstrate() {
-    actions.open = false;
     demonstrating = true;
     location.hash = 'inicio';
   }
