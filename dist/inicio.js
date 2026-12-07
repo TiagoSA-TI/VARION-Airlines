@@ -165,6 +165,7 @@ function mountCampaigns(){
 function tripShortcuts(){
   const links=[
     ['ticket','Minhas viagens','Consulte suas reservas','#reservas'],
+    ['ticket','Check-in','Cartão de embarque','#check-in'],
     ['takeoff','Painel de voos','Partidas e chegadas','#painel'],
     ['bus','Transporte','Ônibus para o aeroporto','#servicos/transporte'],
     ['people','Atendimento','Encontre ajuda','#atendimento']
