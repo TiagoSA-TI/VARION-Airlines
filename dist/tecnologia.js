@@ -18,6 +18,7 @@ const tecnologia = (() => {
   let cursorTimer;
   const idleShield = host.querySelector('.canva-idle-shield');
   const returnButton = document.querySelector('[data-return-slides]');
+  const recover = host.querySelector('[data-recover-focus]');
 
   function showSlideCursor() {
     clearTimeout(cursorTimer);
@@ -65,6 +66,7 @@ const tecnologia = (() => {
     host.hidden = !show;
     content.hidden = show;
     actions.hidden = !presenting;
+    recover.hidden = !presenting;
     returnButton.hidden = show || !demonstrating || !frame;
     if (!presenting) {
       actions.open = false;
@@ -153,6 +155,12 @@ const tecnologia = (() => {
     showSlideCursor();
   });
   returnButton.addEventListener('click', enterPresentation);
+  recover.addEventListener('pointerenter', focusStage);
+  recover.addEventListener('click', () => {
+    actions.open = false;
+    focusStage();
+    showSlideCursor();
+  });
 
   stage.addEventListener('fullscreenchange', () => {
     if (location.hash !== fullPage) {
@@ -176,6 +184,11 @@ const tecnologia = (() => {
     if (presenting && event.key === 'Escape' && !document.fullscreenElement) {
       event.preventDefault();
       location.replace(overview);
+      return;
+    }
+    if (presenting && event.ctrlKey && event.shiftKey && !event.altKey && !event.metaKey && event.code === 'Digit8') {
+      event.preventDefault();
+      focusStage();
       return;
     }
     if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey || !frame) return;

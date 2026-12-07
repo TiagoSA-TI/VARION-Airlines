@@ -34,3 +34,8 @@ html:has(> body.canva-presenting) { overflow: hidden; scrollbar-gutter: auto; }
 .canva-menu { position: absolute; top: 100%; left: 0; display: grid; width: max-content; padding: 4px; border-radius: 8px; background: #142d59; }
 .canva-menu > * { min-height: 44px; padding: 10px 14px; border: 0; border-radius: 6px; background: transparent; color: white; text-align: left; }
 .canva-menu > *:hover, .canva-menu > *:focus-visible { background: #54269b; }
+
+.canva-recover[hidden] { display: none !important; }
+.canva-recover { position: absolute; top: max(6px, env(safe-area-inset-top)); right: max(6px, env(safe-area-inset-right)); z-index: 4; min-height: 44px; padding: 8px 13px; color: white; background: #142d59; border: 1px solid #ffffff40; border-radius: 8px; font-size: .85rem; font-weight: 650; opacity: 0; }
+.canva-recover:hover, .canva-recover:focus-visible { opacity: 1; }
+@media (hover: none) { .canva-recover { opacity: .9; } }
