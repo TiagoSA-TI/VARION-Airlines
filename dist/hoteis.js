@@ -51,12 +51,12 @@ const hoteis = (() => {
       const rooms=Math.ceil(Number(guests.value)/2);
       const amenities=['Wi-Fi incluído','Café da manhã e Wi-Fi','Café da manhã e piscina'];
       results.innerHTML=`<section><h3 tabindex="-1">Hospedagens em <span>${city}</span></h3>
-        <p><span>Simulação</span> · ${nights} <span>${nights===1?'noite':'noites'}</span> · ${rooms} <span>${rooms===1?'quarto':'quartos'}</span></p>
+        <p><span>Hospedagens e fotos ilustrativas</span> · ${nights} <span>${nights===1?'noite':'noites'}</span> · ${rooms} <span>${rooms===1?'quarto':'quartos'}</span></p>
         <div class="hotel-list">${names.map((name,i)=>{
           const rate=base+[0,85,210][i];
-          return `<article><small>${['Essencial','Conforto','Superior'][i]}</small><h4>${name}</h4><p>${amenities[i]}</p>
-            <div class="hotel-price"><strong>${money(rate*nights*rooms)}</strong><span>Total da estadia</span></div>
-            <details><summary>Detalhes do preço</summary><p>${money(rate)} <span>por quarto e por noite</span> × ${rooms} × ${nights}</p></details></article>`;
+          return `<article><div class="hotel-photo"><img src="assets/hoteis/${place.value}-${i}.webp" alt="" width="336" height="185"><small>${['Essencial','Conforto','Superior'][i]}</small></div><div class="hotel-info"><h4>${name}</h4><p>${amenities[i]}</p>
+            <div class="hotel-price"><span>Total da estadia</span><strong>${money(rate*nights*rooms)}</strong></div>
+            <details><summary>Detalhes do preço</summary><p>${money(rate)} <span>por quarto e por noite</span> · ${rooms} <span>${rooms===1?'quarto':'quartos'}</span> × ${nights} <span>${nights===1?'noite':'noites'}</span></p></details></div></article>`;
         }).join('')}</div></section>`;
       results.querySelector('h3').focus();
     };

@@ -81,7 +81,7 @@ button.cal-day.departure,button.cal-day.returning,button.cal-day[aria-pressed=tr
  .cal-footer {padding-bottom:max(10px,env(safe-area-inset-bottom))}
  .cal-footer>div {gap:7px}
 }
-@media(prefers-reduced-motion:reduce){.trip-calendar,.cal-day,.route-fields * {transition:none!important;animation:none!important}.trip-calendar,.trip-calendar.closing{transform:none!important}}
+
 
 /* Airport and passenger pickers float independently of the booking grid. */
 #searchform .selector-panel {
@@ -129,6 +129,3 @@ button.cal-day.departure,button.cal-day.returning,button.cal-day[aria-pressed=tr
 .party-total {padding-top:14px}
 .party-total strong {font-size:1rem}
 .party-panel .party-total .primary {min-height:40px;padding:8px 15px;align-self:center}
-@media(prefers-reduced-motion:reduce) {
- #searchform .selector-panel,.airport-list .airport-option,.party-stepper button {transition:none}
-}

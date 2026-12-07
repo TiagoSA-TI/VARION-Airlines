@@ -136,7 +136,7 @@ function bindSearch(root) {
     for(const {key} of passengerTypes) {
       const amount=openPanel.querySelector('[data-amount="'+key+'"]');
       amount.textContent=edit[key];
-      if(key===changed && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      if(key===changed)
         amount.animate?.([{opacity:.5,transform:'translateY(2px)'},{opacity:1,transform:'none'}],{duration:145});
     }
     for(const btn of openPanel.querySelectorAll('[data-step]')){
@@ -175,7 +175,7 @@ function bindSearch(root) {
     const swap=e.target.closest('.route-swap');
     if(swap){
       [plan.from,plan.to]=[plan.to,plan.from];syncRoute();
-      if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      {
         swap.firstElementChild.animate([{transform:'rotate(0)'},{transform:'rotate(180deg)'}],{duration:240,easing:'ease-out'});
         for(const label of root.querySelectorAll('[data-route-end] b'))
           label.animate([{opacity:.25},{opacity:1}],{duration:220});

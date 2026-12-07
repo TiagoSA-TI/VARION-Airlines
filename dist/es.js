@@ -2,6 +2,7 @@
 // Keys are the original interface copy. Proper names, account identifiers and
 // airport codes keep their original spelling.
 const esMessages = {
+  "Hospedagens e fotos ilustrativas":"Alojamientos y fotos ilustrativos",
   "Encontre sua hospedagem":"Encuentra tu alojamiento",
   "Buscar hotéis":"Buscar hoteles",
   "Hóspedes":"Huéspedes",

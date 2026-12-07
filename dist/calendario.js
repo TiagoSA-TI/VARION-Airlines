@@ -24,7 +24,6 @@ const calendario = (() => {
   const duration = dialog.querySelector('.cal-duration');
   const action = name => dialog.querySelector('[data-cal="'+name+'"]');
   const compact = matchMedia('(max-width:650px)');
-  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
   const monthFormat = new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric',timeZone:'UTC'});
   const longDate = new Intl.DateTimeFormat('pt-BR',{dateStyle:'full',timeZone:'UTC'});
   const week = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
@@ -78,7 +77,7 @@ const calendario = (() => {
     }
     dialog.querySelector('.cal-instruction').textContent=step==='date'?'Escolha a ida':'Escolha a volta';
     months.innerHTML=monthMarkup(first)+(compact.matches?'':monthMarkup(shiftMonth(first,1)));
-    if(animate && !reduced.matches)months.animate([{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:150,easing:'ease-out'});
+    if(animate)months.animate([{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:150,easing:'ease-out'});
     position();
   }
   function position(){
@@ -98,7 +97,6 @@ const calendario = (() => {
   }
   function close(){
     if(!dialog.open || dialog.classList.contains('closing'))return;
-    if(reduced.matches){fecharImediato();return}
     dialog.classList.add('closing');closeTimer=setTimeout(fecharImediato,130);
   }
   function abrir(trigger) {

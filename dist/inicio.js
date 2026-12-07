@@ -67,7 +67,6 @@ function mountCampaigns(){
   const indicators=Array.from(carousel.querySelectorAll('[data-campaign-index]'));
   const playback=carousel.querySelector('[data-campaign-playback]');
   const status=carousel.querySelector('[data-campaign-status]');
-  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   let visible=false, hovering=matchMedia('(any-hover: hover)').matches && carousel.matches(':hover');
   let timer, swipe;
 
@@ -157,17 +156,12 @@ function mountCampaigns(){
     visible=entry.intersectionRatio>=.5;
     schedule();
   },{threshold:.5});
-  const updateMotion=()=>{
-    if(reducedMotion.matches)setPlaying(false);
-  };
   observer.observe(carousel);
-  reducedMotion.addEventListener('change',updateMotion);
   document.addEventListener('visibilitychange',schedule);
-  setPlaying(campaignPlayback ?? !reducedMotion.matches);
+  setPlaying(campaignPlayback ?? true);
   unmountCampaigns=()=>{
     clearTimeout(timer);
     observer.disconnect();
-    reducedMotion.removeEventListener('change',updateMotion);
     document.removeEventListener('visibilitychange',schedule);
   };
 }

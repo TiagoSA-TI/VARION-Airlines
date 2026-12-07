@@ -132,7 +132,7 @@ const cabine=(()=>{
     const el=root(),list=el.querySelector('.seat-roster'),offset=list.scrollTop;
     list.innerHTML=roster();list.scrollTop=offset;
     const bill=el.querySelector('.seat-bill'),value=amount();
-    if(bill.innerHTML!==value){bill.innerHTML=value;bill.querySelector('.seat-grand').animate?.(matchMedia('(prefers-reduced-motion: reduce)').matches?[]:[{opacity:.55},{opacity:1}],180)}
+    if(bill.innerHTML!==value){bill.innerHTML=value;bill.querySelector('.seat-grand').animate?.([{opacity:.55},{opacity:1}],180)}
     el.querySelector('[data-seat-next]').innerHTML=nextLabel()+' <i aria-hidden="true">→</i>';
     for(const g of el.querySelectorAll('[data-chair]')){
       const s=find(g.dataset.chair),owner=(leg().seats||[]).indexOf(s.id),state=owner>=0?'selected':s.state;
@@ -175,7 +175,7 @@ const cabine=(()=>{
   }
   function finish(){
     if(leaving)return;leaving=true;const el=root();el.classList.add('seat-leaving');
-    setTimeout(()=>{if(root()===el)go('passageiros')},matchMedia('(prefers-reduced-motion: reduce)').matches?0:110);
+    setTimeout(()=>{if(root()===el)go('passageiros')},110);
   }
   function click(e){
     const btn=e.target.closest('button,[data-chair]');if(!btn||!btn.closest('.seat-page'))return;

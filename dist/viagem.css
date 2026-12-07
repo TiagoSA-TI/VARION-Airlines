@@ -135,7 +135,3 @@ button:active:not(:disabled), .primary:active, .secondary:active, .reserve-link:
   .flight .timelines { min-width: 0; }
   .company-story { padding-top: 0; }
 }
-@media(prefers-reduced-motion: reduce) {
-  .flight-results { animation: none; }
-  .place:hover img, .place:focus-within img { transform: none; }
-}

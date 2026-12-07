@@ -235,11 +235,7 @@ button:disabled {cursor:not-allowed;opacity:.53}
 .board-table small {display:block;margin:0}.board-table td:first-child {font-size:.9rem}
 .board-status {font-size:.73rem}.board-table td:nth-child(2) {white-space:nowrap}
 }
-@media(prefers-reduced-motion:reduce){
-  .air-path,.airport-list,.flight-results {animation:none!important}
-  .destination-offer,.offer-photo img,.atlas-destination {transition:none}
-  .destination-offer:hover img {transform:none}
-}
+
 .trip-mode>small {margin-left:auto;color:var(--muted);font-size:.74rem}
 .date-display {position:relative;display:block;min-height:23px}
 .date-display b {font-size:.9rem;font-weight:600;line-height:23px}
