@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "VARION — Retomar teclado",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Recupera o foco do teclado na apresentação da VARION, sem encerrar a tela cheia.",
   "background": {
     "service_worker": "background.js"
@@ -9,7 +9,7 @@
   "commands": {
     "recover-focus": {
       "suggested_key": {
-        "default": "Ctrl+Shift+8"
+        "default": "Alt+R"
       },
       "description": "Retomar teclado da VARION"
     }

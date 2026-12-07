@@ -186,12 +186,14 @@ const tecnologia = (() => {
       location.replace(overview);
       return;
     }
-    if (presenting && event.ctrlKey && event.shiftKey && !event.altKey && !event.metaKey && event.code === 'Digit8') {
+    if (presenting && event.altKey && !event.ctrlKey && !event.shiftKey && !event.metaKey && event.code === 'KeyR') {
       event.preventDefault();
       focusStage();
       return;
     }
-    if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey || !frame) return;
+    if (event.altKey || event.shiftKey || event.ctrlKey || event.metaKey || !frame) return;
+    // Single-letter shortcuts must never interrupt a form or editable field.
+    if (event.target instanceof Element && (event.target.closest('input, textarea, select, [role="textbox"]') || event.target.isContentEditable)) return;
     if (event.code === 'KeyD' && presenting) {
       event.preventDefault();
       demonstrate();
