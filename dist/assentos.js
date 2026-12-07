@@ -177,7 +177,7 @@ const cabine=(()=>{
   }
   function finish(){
     if(leaving)return;leaving=true;const el=root();el.classList.add('seat-leaving');
-    setTimeout(()=>{if(root()===el)go('passageiros')},110);
+    setTimeout(()=>{if(root()===el)go('adicionais')},110);
   }
   function click(e){
     const btn=e.target.closest('button,[data-chair]');if(!btn||!btn.closest('.seat-page'))return;

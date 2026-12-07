@@ -91,25 +91,40 @@ function passengerForm(){
    return `<div class="passenger-person"><div class="passenger-person-heading"><span class="passenger-person-icon">${icon('people')}</span><div><strong>${esc(travelerTitle(search,i))}</strong><small>Passageiro ${i+1} de ${search.count}</small></div></div><label class="formfield">Nome do passageiro<select name="name${i}" required>${choices.map(n=>'<option '+(n===selected?'selected':'')+'>'+esc(n)+'</option>').join('')}</select></label><div class="passenger-seat-line"><small>Assentos</small><div>${seatsInfo}</div></div></div>`;
  }).join('');
  const email=draft?.email || (contas.current()?contas.contact(contas.current()):'visitante@example.com');
- return `<div class="wrap sub passenger-page"><a class="crumb passenger-back" href="#assentos">${icon('chevronLeft')} Voltar aos assentos</a>
- <div class="passenger-heading"><div><h1>Dados dos passageiros</h1><p>Confira quem vai viajar e informe o contato da reserva.</p></div><nav class="passenger-steps" aria-label="Etapas da compra"><a href="#assentos"><i>✓</i> Assentos</a><span aria-current="step"><i>2</i> Passageiros</span><span><i>3</i> Revisão</span><span><i>4</i> Pagamento</span></nav></div>
+ return `<div class="wrap sub passenger-page"><a class="crumb passenger-back" href="#adicionais">${icon('chevronLeft')} Voltar aos serviços</a>
+ <div class="passenger-heading"><div><h1>Dados dos passageiros</h1><p>Confira quem vai viajar e informe o contato da reserva.</p></div>${bookingSteps('passageiros')}</div>
  ${cliente.checkout('passageiros')}
  <div class="passenger-layout"><form id="passengerform" class="passenger-form">
  <section class="passenger-card"><div class="passenger-card-title"><h2>Quem vai viajar?</h2><p>Selecione um nome de exemplo para cada passageiro.</p></div><div class="passenger-person-list">${names}</div><a class="passenger-edit" href="#assentos">Alterar assentos ${icon('arrowRight')}</a></section>
  <section class="passenger-card passenger-contact"><div class="passenger-card-title"><h2>Dados de contato</h2><p>O contato será associado à sua reserva.</p></div>${field('E-mail de contato','email','email',email,'pattern="[^@ ]+@example[.]com" title="Use um endereço de exemplo terminado em @example.com" maxlength="120" autocomplete="off"')}<small class="passenger-hint">Utilize um endereço terminado em @example.com.</small></section>
  <section class="passenger-card passenger-benefit"><h2>Benefícios da viagem</h2>${beneficios.declaracao(search)}</section>
- <div class="passenger-form-actions"><a class="passenger-edit" href="#assentos">${icon('chevronLeft')} Voltar</a><button class="primary" type="submit">Revisar viagem ${icon('arrowRight')}</button></div></form>
+ <div class="passenger-form-actions"><a class="passenger-edit" href="#adicionais">${icon('chevronLeft')} Voltar</a><button class="primary" type="submit">Revisar viagem ${icon('arrowRight')}</button></div></form>
  <aside class="passenger-card passenger-summary"><div class="passenger-card-title"><h2>Resumo da viagem</h2><p>Confira seus voos e valores.</p></div><div data-benefit-summary aria-live="polite">${passengerSummary(selectedNames)}</div><button class="primary passenger-review-button" type="submit" form="passengerform">Revisar viagem ${icon('arrowRight')}</button></aside></div></div>`;
+}
+function bookingSteps(current){
+ const steps=[['assentos','Assentos'],['adicionais','Serviços'],['passageiros','Passageiros'],['revisao','Revisão'],['pagamento','Pagamento']],index=steps.findIndex(([id])=>id===current);
+ return '<nav class="passenger-steps" aria-label="Etapas da compra">'+steps.map(([id,label],i)=>i<index?`<a href="#${id}"><i>✓</i> ${label}</a>`:`<span${i===index?' aria-current="step"':''}><i>${i+1}</i> ${label}</span>`).join('')+'</nav>';
+}
+function extrasPage(){
+ const names=draft?.names||[];
+ const transport=transporte.integrated(search,flight,names);
+ return `<div class="wrap sub passenger-page extras-page"><a class="crumb passenger-back" href="#assentos">${icon('chevronLeft')} Voltar aos assentos</a>
+ <div class="passenger-heading"><div><h1>Personalize sua viagem</h1><p>Adicione bagagens e transporte de acordo com suas necessidades.</p></div>${bookingSteps('adicionais')}</div>
+ <div class="passenger-layout"><div class="passenger-form"><section class="passenger-card extras-intro"><span class="passenger-person-icon">${icon('bag')}</span><div><h2>Serviços adicionais</h2><p>Todos os serviços desta etapa são opcionais.</p></div></section>
+ ${bagagem.integrated(search,flight,names)}${transport||'<section class="passenger-card"><h2>Transporte ao aeroporto</h2><p class="passenger-hint">Não há traslados disponíveis para os trechos selecionados.</p></section>'}
+ <div class="passenger-form-actions"><a class="passenger-edit" href="#assentos">${icon('chevronLeft')} Voltar</a><a class="primary" href="#passageiros">Continuar ${icon('arrowRight')}</a></div></div>
+ <aside class="passenger-card passenger-summary"><div class="passenger-card-title"><h2>Resumo da viagem</h2><p>Os valores são atualizados a cada escolha.</p></div><div data-extra-summary aria-live="polite">${passengerSummary(names)}</div><a class="primary passenger-review-button" href="#passageiros">Continuar ${icon('arrowRight')}</a><p class="passenger-hint">Você pode continuar sem adicionar serviços.</p></aside></div></div>`;
 }
 function review(){
  const {names,email}=draft;
- return section('Confira sua viagem','Confira o trecho, os horários e os dados dos passageiros.',
-  cliente.checkout('revisao')+bagagem.integrated(search,flight,names)+transporte.integrated(search,flight,names)+
-  `<div class="panel"><div data-review-summary aria-live="polite">${summary(search,flight,names)}</div>
-    ${rows([['Passageiros',names.map(esc).join('<br>')],['Contato',esc(email)]])}
-    <div class="actions"><a class="primary" href="#pagamento">Continuar para pagamento ${icon('arrowRight')}</a><a class="link" href="#passageiros">Corrigir dados</a><a class="link" href="#assentos">Alterar assentos</a></div>
-    <p id="save-status" class="error" role="status"></p>
-  </div>`,true);
+ return `<div class="wrap sub passenger-page final-review-page"><a class="crumb passenger-back" href="#passageiros">${icon('chevronLeft')} Voltar aos passageiros</a>
+ <div class="passenger-heading"><div><h1>Confira sua viagem</h1><p>Revise as informações antes de continuar para o pagamento.</p></div>${bookingSteps('revisao')}</div>
+ <div class="passenger-layout"><div class="passenger-form">
+ <section class="passenger-card"><div class="review-card-heading"><h2>Passageiros e contato</h2><a class="passenger-edit" href="#passageiros">Editar</a></div><div class="passenger-person-list">${names.map((name,i)=>`<div class="passenger-person"><div class="passenger-person-heading"><span class="passenger-person-icon">${icon('people')}</span><div><strong>${esc(name)}</strong><small>${esc(travelerTitle(search,i))}</small></div></div></div>`).join('')}</div><div class="review-contact"><small>E-mail de contato</small><strong>${esc(email)}</strong></div></section>
+ <section class="passenger-card"><div class="review-card-heading"><h2>Voos e assentos</h2><a class="passenger-edit" href="#assentos">Alterar assentos</a></div>${bookingLegs(flight).map((l,i)=>`<div class="passenger-trip"><span>${legDirection(flight,i)} · ${esc(dateText(l.date||search.date))}</span><strong>${esc(l.from)} ${icon('arrowRight')} ${esc(l.to)}</strong><small>${esc(l.number)} · ${esc(l.departure)} – ${esc(arrivalLabel(l))} · ${esc(l.fare)}</small><div class="passenger-seat-line"><div>${Array.from({length:seatCount(search)},(_,j)=>`<span class="passenger-seat-chip">${esc(names[j]||travelerTitle(search,j))} <b>${esc(l.seats?.[j])||'A definir'}</b></span>`).join('')}</div></div></div>`).join('')}</section>
+ <section class="passenger-card"><div class="review-card-heading"><h2>Serviços adicionais</h2><a class="passenger-edit" href="#adicionais">Editar</a></div>${bagagem.details(bagagem.selected(search,flight),names,search)||'<p class="passenger-hint">Sem bagagem extra adicionada.</p>'}${transporte.details(transporte.selected(search,flight),names)||'<p class="passenger-hint">Sem transporte adicional contratado.</p>'}</section>
+ <div class="passenger-form-actions"><a class="passenger-edit" href="#passageiros">${icon('chevronLeft')} Voltar</a><a class="primary" href="#pagamento">Continuar para pagamento ${icon('arrowRight')}</a></div></div>
+ <aside class="passenger-card passenger-summary"><div class="passenger-card-title"><h2>Resumo da viagem</h2><p>Confira os valores da sua reserva.</p></div><div data-review-summary aria-live="polite">${passengerSummary(names)}</div><a class="primary passenger-review-button" href="#pagamento">Continuar para pagamento ${icon('arrowRight')}</a></aside></div></div>`;
 }
 function ticket(r){const {query:q,flight:f}=r;return '<article class="ticket"><div class="tickethead">'+brand+'<span>Reserva confirmada</span></div><div class="ticketbody"><div class="airline"><b>'+q.from+'</b><span></span>'+icon('fly')+'<span></span><b>'+q.to+'</b></div>'+summary(q,f,r.names,r.seatTotal??bookingLegs(f).reduce((v,l)=>v+seatFees(l,true),0),r.beneficio??null,r.transport??[],r.welcomeCents||0,r.baggage??[])+rows([['Passageiro'+(r.names.length>1?'s':''),r.names.map(esc).join('<br>')]])+'</div><div class="codearea"><small>Código da reserva</small><strong>'+esc(r.code)+'</strong></div></article>'}
 function getRecord(code){const raw=localStorage.getItem(storagePrefix+code);return raw?JSON.parse(raw):null}
@@ -167,7 +182,7 @@ function render(){
  calendario.fecharImediato();
  setMenu(false);
  document.querySelectorAll('header a').forEach(a=>{if(a.getAttribute('href')==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- if(['voos','assentos','passageiros','revisao'].includes(page) && !validQuery(search)){location.replace('#buscar');return}
+ if(['voos','assentos','adicionais','passageiros','revisao'].includes(page) && !validQuery(search)){location.replace('#buscar');return}
  switch(page){
  case 'conta':main.innerHTML=cliente.page(code,groundRoute);break;
  case 'check-in':main.innerHTML=checkin.page(code);break;
@@ -184,8 +199,9 @@ function render(){
  case 'reservas':main.innerHTML=reservationPage();break;
  case 'voos':main.innerHTML='<div class="flight-results">'+results(code==='volta' && search.round && !!outbound)+'</div>';break;
  case 'assentos':if(!flight){location.replace('#voos');return}main.innerHTML=cabine.page();break;
- case 'passageiros':main.innerHTML=flight?passengerForm():results();break;
- case 'revisao':main.innerHTML=flight?(draft?review():passengerForm()):results();break;
+ case 'adicionais':if(!flight){location.replace('#voos');return}main.innerHTML=extrasPage();break;
+ case 'passageiros':if(!flight){location.replace('#voos');return}main.innerHTML=passengerForm();break;
+ case 'revisao':if(!flight){location.replace('#voos');return}if(!draft){location.replace('#passageiros');return}main.innerHTML=review();break;
  case 'pagamento':main.innerHTML=pagamento.page(code);break;
  case 'emitida':case 'reserva':activeCode=code||'';main.innerHTML=recordPage(page==='emitida',activeCode);break;
  default:main.innerHTML=home(page==='buscar'?code:'voos');break
@@ -225,8 +241,8 @@ main.addEventListener('change',e=>{
  const baggageChanged=bagagem.change(e,search,flight);
  if(baggageChanged || transporte.changeIntegrated(e)){
   if(baggageChanged)saveSelection();
-  const reviewSummary=main.querySelector('[data-review-summary]');
-  if(reviewSummary)reviewSummary.innerHTML=summary(search,flight,draft.names);
+  const reviewSummary=main.querySelector('[data-extra-summary],[data-review-summary]');
+  if(reviewSummary){const open=reviewSummary.querySelector('details.passenger-summary-details')?.open;reviewSummary.innerHTML=passengerSummary(draft?.names||[]);if(open)reviewSummary.querySelector('details.passenger-summary-details').open=true;}
   return;
  }
  if(e.target.closest('#groundform')){transporte.updateForm(e.target.closest('#groundform'));return}

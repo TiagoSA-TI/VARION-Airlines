@@ -184,3 +184,22 @@ body:has(> main > #route-content:not([hidden]) > .auth-page) > :is(header, foote
 @keyframes passenger-enter{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media(max-width:800px){.passenger-layout{grid-template-columns:minmax(0,1fr)}.passenger-summary{position:static}.passenger-steps{gap:8px}.passenger-heading{gap:11px}.passenger-form-actions{order:1}.passenger-page .passenger-review-button{display:none}.passenger-page .formfield :is(input,select){font-size:16px}}
 @media(max-width:520px){.passenger-page .passenger-identity{padding:12px}.passenger-identity-actions{width:100%;justify-content:space-between;gap:6px}.passenger-steps{font-size:.64rem;gap:6px}.passenger-steps i{width:20px;height:20px}.passenger-person{padding:10px}.passenger-layout{gap:12px}.passenger-page .passenger-form-actions .primary{flex:1}.passenger-page .passenger-heading h1{font-size:1.8rem}}
+
+/* Optional services and final review share the passenger checkout layout. */
+.extras-page .extras-intro{display:flex;align-items:center;gap:11px}
+.extras-intro p{font-size:.8rem;color:var(--pc-muted);margin:0}
+.extras-page .passenger-form>.panel{margin:0;border-color:var(--pc-line);border-radius:14px;padding:clamp(14px,2vw,22px)}
+.extras-page .ground-heading h2{font-size:1.13rem;margin:2px 0 5px}
+.extras-page .ground-heading p{font-size:.8rem;line-height:1.5}
+.extras-page .ground-leg summary{gap:10px}
+.extras-page .passenger-summary>.passenger-hint{text-align:center;margin:8px 0 0}
+.final-review-page .review-card-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.final-review-page .review-card-heading h2{margin:0}
+.final-review-page .passenger-trip+.passenger-trip{margin-top:8px}
+.final-review-page .passenger-trip .passenger-seat-line{margin-top:4px}
+.final-review-page .review-contact{border-top:1px solid var(--pc-line);margin-top:12px;padding-top:11px;overflow-wrap:anywhere}
+.final-review-page .review-contact small,.final-review-page .review-contact strong{display:block;font-size:.78rem}
+.final-review-page .review-contact small{color:var(--pc-muted);font-size:.68rem}
+.final-review-page .baggage-details h3,.final-review-page .ground-details h3{font-size:.85rem}
+.final-review-page .facts div{font-size:.77rem}
+@media(max-width:800px){.extras-page .passenger-review-button,.final-review-page .passenger-review-button{display:flex}.extras-page .passenger-form-actions,.final-review-page .passenger-form-actions{margin-top:3px}}
