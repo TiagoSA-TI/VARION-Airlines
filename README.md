@@ -26,7 +26,6 @@ O código em `dist/` é o próprio fonte editável. As alterações entram em vi
 | Busca, seletores de aeroportos e passageiros, calendário e trechos | passagens.js, seletores.js, calendario.js |
 | Preços dinâmicos, planos gratuitos e famílias tarifárias | precos.js, beneficios.js, tarifas.js |
 | Aeronaves, disponibilidade, mapas de cabine e seleção de poltronas | frota.js, assentos.js |
-| Apresentação final em Companhia e login do apresentador | dist/tecnologia.js, dist/tecnologia.css, dist/index.html e api/apresentacao.js |
 | Identidade visual, layouts e animações | Arquivos .css, imagens e fonte Montserrat em assets/ |
 
 Os créditos de fotografias e a licença da fonte acompanham os arquivos em `dist/assets/`.
@@ -60,7 +59,6 @@ Em **Settings → Pages → Build and deployment**, selecione **Deploy from a br
 ## Dependências externas e dados locais
 
 - **ChatGPT Sites:** o manifesto original `.openai/hosting.json` foi omitido desta distribuição pública. O site executa inteiramente no navegador, independentemente do ChatGPT.
-- **Canva:** a função Vercel em `/api/apresentacao` valida o usuário `apresentação` e devolve o endereço do player. Configure `VARION_PRESENTATION_PASSWORD_SHA256` com o hash SHA-256 hexadecimal da senha e `VARION_PRESENTATION_EMBED_URL` com o endereço de incorporação. A hospedagem estática local atende às páginas de viagem. O login da apresentação depende da função. Os slides são carregados pelo Canva e obedecem às permissões de visualização de lá. Se sua hospedagem definir uma política CSP, permita https://www.canva.com em frame-src.
 - **Dados da viagem:** a malha, os preços, os planos, os assentos e os voos simulados estão no JavaScript. Buscas e trechos em andamento usam sessionStorage. As reservas confirmadas usam localStorage. Cada navegador e origem mantêm seus próprios registros. Ao mudar de domínio, as reservas feitas no domínio antigo continuam vinculadas a ele.
 
 ## Transporte terrestre

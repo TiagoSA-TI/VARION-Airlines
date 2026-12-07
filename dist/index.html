@@ -11,7 +11,6 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="tecnologia.css">
   <link rel="stylesheet" href="viagem.css">
-  <script src="tecnologia.js" defer></script>
   <script src="tarifas.js" defer></script>
   <script src="frota.js" defer></script>
   <link rel="stylesheet" href="beneficios.css">
@@ -68,7 +67,6 @@
       <a href="#ofertas">Ofertas</a><a href="#club">Varion Club</a>
       <details class="nav-group"><summary>Companhia</summary><div class="nav-panel">
         <a href="#companhia">A VARION</a>
-        <a href="#companhia/apresentacao-final" data-presentation-link hidden>Apresentação final</a>
         <a href="#destinos">Destinos</a><a href="#malha">Mapa de rotas</a><a href="#atendimento">Atendimento</a>
       </div></details>
       <div class="account-links"><a class="join" href="#conta/acessar" aria-controls="welcome-note" aria-expanded="false">Fazer login</a><aside class="login-card" id="welcome-note" aria-labelledby="login-card-title" hidden><button class="login-close" type="button" aria-label="Fechar convite de login">×</button><h2 id="login-card-title">Viaje mais com a VARION</h2><p>Entre na sua conta e aproveite seus benefícios.</p><div class="login-benefit"><strong>5% OFF na primeira compra</strong><p>Crie sua conta ou faça login para aproveitar o desconto nas passagens elegíveis.</p></div><p class="login-extra">Acompanhe suas reservas e acesse os benefícios da sua conta.</p><div class="login-actions"><a class="login-create" href="#conta/criar">Criar conta</a><a class="join login-enter" href="#conta/acessar">Fazer login</a></div></aside></div>
@@ -102,29 +100,6 @@
   </dialog>
   <main id="main" tabindex="-1">
     <div id="route-content" tabindex="-1"></div>
-    <section id="canva-show" aria-labelledby="canva-title" hidden>
-      <div class="canva-intro wrap">
-        <a href="#companhia">Companhia</a>
-        <h1 id="canva-title" tabindex="-1">Apresentação final</h1>
-      </div>
-      <div id="canva-player">
-        <div class="canva-toolbar wrap">
-          <p><kbd>D</kbd> para demonstrar o site<br><kbd>A</kbd> para voltar aos slides<br><small>Se o Canva estiver com o foco, clique em “Retomar teclado” no canto superior direito ou clique em “Demonstrar site” no canto superior esquerdo. A tela cheia permanece ativa durante a demonstração.</small></p>
-          <div class="canva-buttons">
-            <button class="textbtn" type="button" data-presenter-exit>Encerrar acesso</button>
-            <a class="primary" href="#companhia/apresentacao-final/em-tela">Apresentar</a>
-          </div>
-        </div>
-        <div class="canva-stage" tabindex="-1">
-          <div class="canva-actions" hidden>
-            <button type="button" data-demo aria-keyshortcuts="D">Demonstrar site</button>
-            <a href="#companhia/apresentacao-final" aria-label="Fechar modo apresentação" title="Fechar apresentação">×</a>
-          </div>
-          <div class="canva-screen"></div>
-          <button class="canva-recover" type="button" data-recover-focus hidden title="Retomar teclado da VARION (Alt+R com extensão)" aria-label="Retomar teclado da VARION sem sair da tela cheia">Retomar teclado</button>
-        </div>
-      </div>
-    </section>
   </main>
   <footer class="site-footer"><div class="wrap footer-grid">
     <a class="brand" href="#inicio" aria-label="VARION, início"><img src="assets/marca.png" alt=""><img src="assets/nome.png" alt="VARION"></a>
@@ -132,7 +107,6 @@
     <div><strong>Sua reserva</strong><a href="#reservas">Minhas viagens</a><a href="#check-in">Check-in</a><a href="#painel">Painel de voos</a><a href="#atendimento">Atendimento</a></div>
     <div><strong>Institucional</strong><a href="#companhia">A companhia</a><a href="#malha">Mapa de rotas</a></div>
   </div><p class="wrap demo-foot">VARION Airlines · Voos e reservas simulados para demonstração.</p></footer>
-  <button class="canva-return" type="button" data-return-slides aria-keyshortcuts="A" hidden>← Voltar à apresentação</button>
   <noscript>Ative o JavaScript para pesquisar voos e consultar reservas.</noscript>
 </body>
 </html>

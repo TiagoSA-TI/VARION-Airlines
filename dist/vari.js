@@ -77,7 +77,7 @@
   chips.addEventListener('click',e=>{const b=e.target.closest('[data-vari-topic]');if(b)submit(t(b.dataset.variTopic),b.dataset.variTopic)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden&&!document.querySelector('dialog[open]')){e.preventDefault();close()}});
   function mount(){
-    const blocked=/^#conta(?:\/|$)|^#companhia\/apresentacao-final(?:\/|$)/.test(location.hash)||document.body.classList.contains('canva-presenting');
+    const blocked=/^#conta(?:\/|$)/.test(location.hash);
     if(blocked)close(false);widget.hidden=blocked;
     const home=root.querySelector('.homepage');if(!home||home.querySelector('.vari-promo'))return;
     const section=document.createElement('section');section.className='wrap vari-promo';section.setAttribute('translate','no');

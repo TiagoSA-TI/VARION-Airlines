@@ -6,36 +6,3 @@
   font-display: swap;
 }
 #route-content:focus { outline: none; }
-.canva-intro { padding-block: 24px 12px; }
-.canva-intro h1 { font-size: clamp(1.6rem, 3vw, 2.35rem); margin: 5px 0 0; }
-.canva-toolbar, .canva-buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
-.canva-toolbar { justify-content: space-between; padding-block: 8px 16px; }
-.canva-toolbar kbd { font: inherit; font-weight: 700; }
-.canva-stage { display: grid; place-items: center; position: relative; background: #10182b; }
-.canva-stage:focus { outline: none; }
-.canva-screen { width: min(100%, 177.7778vh); width: min(100%, 177.7778dvh); aspect-ratio: 16 / 9; position: relative; isolation: isolate; }
-.canva-screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.canva-return[hidden] { display: none !important; }
-.canva-return { position: fixed; z-index: 8; left: max(12px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 8px; padding: 10px 15px; border: 1px solid #ffffff50; border-radius: 10px; background: #142d59; color: white; font-weight: 650; font-size: .85rem; box-shadow: 0 4px 16px #10182b33; }
-.canva-return:hover { background: #54269b; }
-.canva-presenting .canva-return { display: none; }
-html:has(> body.canva-presenting) { overflow: hidden; scrollbar-gutter: auto; }
-.canva-presenting > header, .canva-presenting > footer, .canva-presenting > .skip,
-.canva-presenting .canva-intro, .canva-presenting .canva-toolbar { display: none; }
-.canva-presenting .canva-stage { position: fixed; inset: 0; z-index: 10; }
-
-
-/* Keep the slide viewport unchanged while the site is being demonstrated. */
-#canva-show.canva-parked { position: fixed; inset: 0; visibility: hidden; pointer-events: none; }
-.canva-parked .canva-intro, .canva-parked .canva-toolbar { display: none; }
-.canva-parked .canva-stage { position: fixed; inset: 0; }
-.canva-parked .canva-stage, .canva-parked iframe { pointer-events: none; }
-html:fullscreen { background: white; }
-
-.canva-actions[hidden], .canva-recover[hidden] { display: none !important; }
-.canva-actions, .canva-recover { position: absolute; top: max(6px, env(safe-area-inset-top)); z-index: 4; opacity: 0; }
-.canva-actions { left: max(6px, env(safe-area-inset-left)); display: flex; gap: 4px; }
-.canva-recover { right: max(6px, env(safe-area-inset-right)); }
-.canva-actions > *, .canva-recover { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 13px; color: white; background: #142d59; border: 1px solid #ffffff40; border-radius: 8px; font-size: .85rem; font-weight: 650; }
-.canva-actions:hover, .canva-actions:focus-within, .canva-recover:hover, .canva-recover:focus-visible { opacity: 1; }
-@media (hover: none) { .canva-actions, .canva-recover { opacity: .9; } }

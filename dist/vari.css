@@ -44,7 +44,7 @@
 .vari-preview>div{display:grid;gap:7px}.vari-preview button{display:flex;align-items:center;gap:8px;text-align:left;background:#f8f4ff;border:1px solid #ede4fa;border-radius:9px;padding:7px 9px;color:#54269b;font-size:11px;font-weight:650}.vari-preview button:hover{background:#e9ddfa}.vari-preview svg{width:16px;height:16px}
 .vari-reveal .vari-copy,.vari-reveal .vari-art{animation:vari-in .65s both}.vari-reveal .vari-art{animation-delay:.12s}
 @keyframes vari-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-body.canva-presenting #vari-assistant,body.navigation-open #vari-assistant{display:none!important}
+body.navigation-open #vari-assistant{display:none!important}
 @media(max-width:720px){.vari-promo{grid-template-columns:1fr;gap:8px;margin-block:24px}.vari-art{min-height:200px;max-width:360px;width:100%;margin:auto}.vari-orbit{width:180px;height:180px}.vari-portrait{width:145px}.vari-preview{width:195px}.vari-promo h2{font-size:27px}#vari-assistant{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}#vari-assistant .vari-launch{padding:5px}.vari-launch-label,.vari-live{display:none}.vari-launch .vari-avatar{width:48px;height:48px}#vari-panel{position:fixed;right:12px;left:12px;bottom:79px;width:auto;max-height:calc(100dvh - 96px)}.vari-log{max-height:36dvh}.vari-quick{max-height:92px}}
 @media(max-height:500px){.vari-log{min-height:55px;max-height:25dvh}.vari-quick{max-height:55px}.vari-head{padding:8px 13px}.vari-head .vari-avatar{width:32px;height:32px}.vari-disclaimer{padding:4px}}
 @media(prefers-reduced-motion:reduce){#vari-assistant *, .vari-promo *{animation:none!important;transition:none!important}}

@@ -134,15 +134,16 @@ function render(){
  if(page==='buscar' && code==='transfer'){
   location.replace('#servicos/transporte');return;
  }
- if(page==='companhia' && code==='apresentacao-final' && !tecnologia.active()){
-  location.replace('#conta/acessar/apresentacao');return;
+ if(page==='companhia' && code==='apresentacao-final'){
+  location.replace('#companhia');return;
+ }
+ if(page==='conta' && code==='acessar' && groundRoute==='apresentacao'){
+  location.replace('#conta/acessar');return;
  }
  cliente.header(page);
  calendario.fecharImediato();
- const showingCanva=tecnologia.route(page,code,groundRoute);
  setMenu(false);
  document.querySelectorAll('header a').forEach(a=>{if(a.getAttribute('href')==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- if(showingCanva){mountCampaigns();observePlanner();return}
  if(['voos','assentos','passageiros','revisao'].includes(page) && !validQuery(search)){location.replace('#buscar');return}
  switch(page){
  case 'conta':main.innerHTML=cliente.page(code,groundRoute);break;

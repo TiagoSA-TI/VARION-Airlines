@@ -8,9 +8,8 @@ const cliente = (() => {
   function next(ret) { go(ret==='club' || ret==='buscar' || (routes.includes(ret) && flight)?ret:'conta'); }
   function header(page) {
     const tail=suffix(page);
-    const links=document.querySelector('.account-links'), signedIn=Boolean(contas.current()) || tecnologia.active();
+    const links=document.querySelector('.account-links'), signedIn=Boolean(contas.current());
     const trigger=links.querySelector(':scope > a'), card=links.querySelector('#welcome-note');
-    document.querySelector('[data-presentation-link]').hidden=!tecnologia.active();
     trigger.textContent=signedIn?'Minha conta':'Fazer login';
     trigger.href='#'+(signedIn?'conta':'conta/acessar'+tail);
     card.querySelector('.login-enter').href='#conta/acessar'+tail;
@@ -74,8 +73,6 @@ const cliente = (() => {
       '<div class="actions"><button class="secondary" data-logout>Sair da conta</button>'+(p.demo?'<button class="link" data-reset>Restaurar este perfil demonstrativo</button>':'')+'</div>'+message);
   }
   function page(mode,ret) {
-    if(tecnologia.active())return section('Minha conta','','<div class="panel"><h2>Apresentação</h2><div class="actions">'+button('Abrir apresentação final','companhia/apresentacao-final','primary')+'<button class="secondary" data-presenter-logout>Sair da conta</button></div></div>',true);
-    if(mode==='acessar' && ret==='apresentacao')return auth(mode,ret);
     const p=contas.current();
     return p?dashboard(p):auth(mode,ret);
   }
@@ -109,7 +106,6 @@ const cliente = (() => {
         const pin=await contas.issue(p);contas.enter(p);syncDraft(p);receipt(p,pin,ret);break;
       }
       case 'login':
-        if(id==='apresentação'){await tecnologia.access(id,data.pin,form);break;}
         if(!await contas.login(id,data.pin.trim().toUpperCase()))throw Error('Confira o usuário e a senha.');
         syncDraft(contas.current());next(ret);break;
       case 'profile': {
@@ -134,7 +130,6 @@ const cliente = (() => {
       el.textContent=visible?'Ocultar':'Mostrar';
       el.setAttribute('aria-pressed',String(visible));
     }
-    if(el.hasAttribute('data-presenter-logout'))tecnologia.exit();
     if(el.dataset.persona) {
       try {const p=contas.demo(el.dataset.persona);syncDraft(p);next(location.hash.split('/')[2]);}
       catch {main.querySelector('[data-account-status]').textContent='Não foi possível abrir a demonstração neste navegador.';}

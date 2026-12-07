@@ -1,6 +1,3 @@
 {
-  "outputDirectory": "dist",
-  "functions": {
-    "api/apresentacao.js": { "maxDuration": 10 }
-  }
+  "outputDirectory": "dist"
 }
