@@ -166,6 +166,7 @@ function render(){
  case 'emitida':case 'reserva':activeCode=code||'';main.innerHTML=recordPage(page==='emitida',activeCode);break;
  default:main.innerHTML=home(page==='buscar'?code:'voos');break
  }
+ hoteis.mount();
  mountCampaigns();
  observePlanner();
  const groundForm=main.querySelector('#groundform');if(groundForm){

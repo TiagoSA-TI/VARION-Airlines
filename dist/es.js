@@ -2,6 +2,24 @@
 // Keys are the original interface copy. Proper names, account identifiers and
 // airport codes keep their original spelling.
 const esMessages = {
+  "Encontre sua hospedagem":"Encuentra tu alojamiento",
+  "Buscar hotéis":"Buscar hoteles",
+  "Hóspedes":"Huéspedes",
+  "Hospedagens em":"Alojamientos en",
+  "Simulação":"Simulación",
+  "noite":"noche",
+  "noites":"noches",
+  "quarto":"habitación",
+  "quartos":"habitaciones",
+  "Wi-Fi incluído":"Wi-Fi incluido",
+  "Café da manhã e Wi-Fi":"Desayuno y Wi-Fi",
+  "Café da manhã e piscina":"Desayuno y piscina",
+  "Essencial":"Esencial",
+  "Conforto":"Confort",
+  "Total da estadia":"Total de la estancia",
+  "Detalhes do preço":"Detalle del precio",
+  "por quarto e por noite":"por habitación y por noche",
+
   "Fazer login":"Iniciar sesión",
   "Entre na sua conta":"Inicia sesión",
   "Entre para gerenciar suas viagens.":"Accede para gestionar tus viajes.",

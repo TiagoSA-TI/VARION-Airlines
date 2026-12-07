@@ -21,13 +21,11 @@ function booking(mode){
     `<a href="#buscar/${key}" ${key===selected?'aria-current="page"':''}>${icon(item.icon)}${item.name}</a>`).join('');
   let content;
   if(selected==='voos') content=searchForm();
-  else {
-    const hotel=selected==='hoteis';
-    content=`<div class="planned-search"><div><small>Disponível em breve</small>
-      <h3>${hotel?'Hospedagens no seu destino':'Passagem e hotel na mesma viagem'}</h3>
-      <p>${hotel?'A prévia de hotéis terá busca por destino e período, com integração simulada ao Booking.com.':'Escolha entre montar seu próprio pacote e explorar pacotes prontos, com integração simulada à CVC.'}</p></div>
-      <a class="secondary" href="#destinos">Explorar destinos →</a></div>`;
-  }
+  else if(selected==='hoteis') content=hoteis.form();
+  else content=`<div class="planned-search"><div><small>Disponível em breve</small>
+    <h3>Passagem e hotel na mesma viagem</h3>
+    <p>Escolha entre montar seu próprio pacote e explorar pacotes prontos, com integração simulada à CVC.</p></div>
+    <a class="secondary" href="#destinos">Explorar destinos →</a></div>`;
   return `<div class="mode-links" aria-label="Modalidades de viagem" role="group">${links}</div>${content}`;
 }
 function campaignPanel(){
