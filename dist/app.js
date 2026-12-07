@@ -96,7 +96,7 @@ function getRecord(code){const raw=localStorage.getItem(storagePrefix+code);retu
 function recordPage(confirmed,code){
  let r;try{r=getRecord(code)}catch{}if(!r || !contas.canView(r))return reservationPage();
  if(r.groundOnly)return transporte.receipt(r,confirmed);
- let body=ticket(r);
+ let body=ticket(r)+checkin.link(r);
  if(!r.owner)body+='<p class="note">Guarde o código e o último sobrenome fictício ('+esc(r.names[0].trim().split(/\s+/).at(-1))+'). Para vincular esta viagem, abra sua conta e escolha Vincular uma reserva de visitante.</p><a class="secondary" href="#conta">Acessar minha conta</a>';
  if(confirmed)body+='<div class="actions"><a class="primary" href="#reservas">Ir para Minhas reservas</a><a class="secondary" href="#inicio">Voltar ao início</a></div>';
  else body+='<form id="contactform" class="panel"><h2>Contato da reserva</h2>'+field('E-mail de contato','email','email',r.email,'maxlength="120" pattern="[^@ ]+@example[.]com" title="Use um contato fictício @example.com"')+'<button class="primary">Salvar alteração</button><p id="contact-status" role="status"></p></form><div class="actions"><a class="link" href="#reservas">Consultar outra reserva</a></div>';
@@ -115,6 +115,7 @@ function company() {
 function services() {
  const rows=[
   ['search','Buscar voos','Compare horários e tarifas para o seu destino.','#buscar'],
+  ['ticket','Check-in digital','Confirme sua presença e consulte seu cartão de embarque.','#check-in'],
   ['fly','Classe executiva','Conheça a cabine e os serviços do Boeing 737 MAX 8.','#servicos/executiva'],
   ['people','Planos de benefícios','Descontos nas passagens para duplas, grupos e estudantes.','#beneficios'],
   ['bus','Transporte ao aeroporto','Reserve seu traslado entre rodoviária e aeroporto.','#servicos/transporte'],
@@ -148,7 +149,7 @@ function render(){
  if(['voos','assentos','passageiros','revisao'].includes(page) && !validQuery(search)){location.replace('#buscar');return}
  switch(page){
  case 'conta':main.innerHTML=cliente.page(code,groundRoute);break;
- case 'check-in':main.innerHTML=futureService(page,code);break;
+ case 'check-in':main.innerHTML=checkin.page(code);break;
  case 'club':main.innerHTML=club.page();break;
  case 'beneficios':main.innerHTML=beneficios.pagina();break;
  case 'destinos':main.innerHTML=destinosPage();break;
@@ -268,6 +269,7 @@ main.addEventListener('click',async e=>{
 });
 main.addEventListener('submit',e=>{
  e.preventDefault();const f=e.target,fd=new FormData(f);
+ if(f.id==='ci-lookup'||f.id==='ci-confirm'){checkin.submit(f);return}
  if(f.dataset.account){cliente.submit(f);return}
  if(f.id==='groundform'){transporte.confirm(f);return}
  if(f.id==='searchform'){submitSearch(f);return}
