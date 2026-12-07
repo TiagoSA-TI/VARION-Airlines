@@ -25,7 +25,7 @@
     packageReply:['Explore as opções de pacotes de viagem da VARION na área de pacotes.','Explora las opciones de paquetes de viaje de VARION en la sección de paquetes.'],
     transferReply:['A seção de transporte permite consultar e reservar traslados entre rodoviária e aeroporto.','La sección de transporte permite consultar y reservar traslados entre la terminal de autobuses y el aeropuerto.'],
     accountReply:['Acesse sua conta para acompanhar as reservas vinculadas e os benefícios disponíveis.','Accede a tu cuenta para consultar reservas vinculadas y beneficios disponibles.'],
-    paymentReply:['Não há cobrança real: os voos e as reservas deste site são simulados para demonstração.','No hay cobros reales: los vuelos y reservas de este sitio son simulados para demostración.'],
+    paymentReply:['Na revisão da viagem, avance para pagamento e escolha Pix ou cartão de crédito em até 6 vezes sem juros. Use os cartões de exemplo; não há cobrança real.','En la revisión del viaje, continúa al pago y elige Pix o tarjeta de crédito hasta en 6 cuotas sin intereses. Usa las tarjetas de ejemplo; no hay cobros reales.'],
     fallback:['Ainda não encontrei uma resposta para essa pergunta. Tente perguntar sobre voos, bagagem, reservas, ofertas ou Varion Club.','Aún no encontré una respuesta a esa pregunta. Prueba preguntar sobre vuelos, equipaje, reservas, ofertas o Varion Club.'],
     thanks:['Por nada! Se precisar de mais alguma coisa, estou por aqui.','¡De nada! Si necesitas algo más, estoy aquí.'],
     preview:['Encontre o que precisa','Encuentra lo que necesitas'], tagline:['Da busca ao embarque, um caminho mais fácil.','De la búsqueda al embarque, un camino más fácil.']
