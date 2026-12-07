@@ -533,3 +533,19 @@ a.flight-miles {color:var(--purple);text-decoration:underline;text-underline-off
   .bar .brand img:nth-child(2) {width:62px}
   .bar .region-trigger {padding-inline:6px;gap:4px}
 }
+
+:is(#hotel-form,#pkg-form) [hidden]{display:none}
+:is(#hotel-form,#pkg-form) .travel-picker {position:relative;display:grid;grid-column:auto;gap:2px;align-content:center;justify-content:stretch;text-align:left;padding:10px 26px 10px 36px;min-height:64px;min-width:0;border:1px solid #d8d7e3;border-radius:12px;background:#faf9fc;color:#17294a}
+.travel-picker>.ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:17px;color:var(--purple)}
+.travel-picker span{font-size:.74rem;color:#60566c}.travel-picker strong{font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.travel-picker.has-options::after{content:'⌄';position:absolute;right:10px;top:50%;transform:translateY(-60%);color:var(--purple)}
+.travel-options{width:min(380px,94vw);max-height:80dvh;border:0;border-radius:18px;padding:18px;color:#17294a;box-shadow:0 16px 60px #17294a40}
+.travel-options[open]{animation:hotel-arrive .18s ease-out}.travel-options::backdrop{background:#18102d66}
+.options-head{display:flex;align-items:center;justify-content:space-between}.options-head h2{font-size:1.22rem;margin:0}.options-head button{border:0;background:#f2eef6;border-radius:50%;width:40px;height:40px;font-size:1.4rem}
+.travel-options input{width:100%;margin:12px 0 0;padding:11px;border:1px solid #cfcbd6;border-radius:9px;font-size:16px}
+.options-list{display:grid;gap:4px;margin-top:12px;max-height:48dvh;overflow:auto;padding:3px}
+.options-list button{text-align:left;padding:11px 14px;min-height:44px;border:0;border-radius:9px;background:white;color:inherit}
+.options-list button:hover,.options-list button:focus-visible{background:#f5f2f9}.options-list [aria-pressed=true]{background:#eee6f8;color:var(--purple);font-weight:bold}.options-list [aria-pressed=true]::after{content:'✓';float:right}
+@media(max-width:650px){#hotel-form .travel-picker:first-child,.pkg-route .travel-picker:has(+select){grid-column:1/-1}
+:is(#hotel-form,#pkg-form) .travel-picker[data-stay-date]{padding-inline:10px}.travel-picker[data-stay-date]>.ico{display:none}
+.travel-options{width:100%;max-width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom))}}

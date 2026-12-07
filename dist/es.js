@@ -2,6 +2,12 @@
 // Keys are the original interface copy. Proper names, account identifiers and
 // airport codes keep their original spelling.
 const esMessages = {
+  "Buscar cidade":"Buscar ciudad",
+  "Nenhuma opção encontrada.":"No se encontraron opciones.",
+  "Escolha o check-in":"Elige la fecha de entrada",
+  "Escolha o check-out":"Elige la fecha de salida",
+  "Selecione pelo menos uma noite":"Selecciona al menos una noche",
+
 "Monte seu pacote de viagem":"Arma tu paquete de viaje",
 "Combine voos de ida e volta com a hospedagem no destino.":"Combina vuelos de ida y vuelta con alojamiento en tu destino.",
 "Buscar pacotes":"Buscar paquetes",
@@ -598,6 +604,7 @@ function spanishText(raw){
     const key=part.trim();
     if(Object.hasOwn(esMessages,key))return part.replace(key,()=>esMessages[key]);
     if(!key)return part;
+    if(/^\d+ noites?$/.test(key))return part.replace('noite','noche');
     if(/^\d+ dias? de viagem$/.test(key))
       return part.replace(/(dias?) de viagem/,(_,days)=>(days==='dia'?'día':'días')+' de viaje');
     if(/\s[·|↗→]\s|[↗→]$|^←\s/.test(key))

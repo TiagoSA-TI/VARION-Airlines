@@ -27,7 +27,7 @@ const calendario = (() => {
   const monthFormat = new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric',timeZone:'UTC'});
   const longDate = new Intl.DateTimeFormat('pt-BR',{dateStyle:'full',timeZone:'UTC'});
   const week = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-  let anchor, edit, step, first, earliest, closeTimer, frame;
+  let stay, source, anchor, edit, step, first, earliest, closeTimer, frame;
   function monthOf(s) {return s.slice(0,7)+'-01'}
   function shiftMonth(iso,n) {
     const date=new Date(iso+'T12:00:00Z');
@@ -36,8 +36,9 @@ const calendario = (() => {
   }
   function reason(d) {
     if(d<earliest)return 'Data passada';
+    if(stay && step==='back' && d===edit.date)return 'Selecione pelo menos uma noite';
     if(step==='back' && d<edit.date)return 'Anterior à ida';
-    const origin=step==='back'?plan.to:plan.from;
+    const origin=step==='back'?source.to:source.from;
     if(origin){
       const weekday=new Date(d+'T12:00Z').getUTCDay();
       if(!rede.ligacoes.some(r=>(r.base===origin||r.code===origin) && r.dias.includes(weekday)))return 'Sem voo nesta rota';
@@ -63,19 +64,19 @@ const calendario = (() => {
       const btn=action(key);btn.setAttribute('aria-pressed',String(step===key));
       btn.querySelector('strong').textContent=edit[key]?dateText(edit[key]):'Selecionar';
     });
-    action('back').hidden=!plan.round;
-    action('back').disabled=!plan.round||!edit.date;
+    action('back').hidden=!source.round;
+    action('back').disabled=!source.round||!edit.date;
     action('prev').disabled=first<=monthOf(earliest);
     action('remove').hidden=!edit.back;
     action('clear').disabled=!edit.date && !edit.back;
-    action('apply').disabled=(!edit.date && !plan.date) || (plan.round && !!edit.date && !edit.back);
-    if(plan.round && edit.date && edit.back){
+    action('apply').disabled=(!edit.date && (stay || !source.date)) || (source.round && !!edit.date && !edit.back);
+    if(source.round && edit.date && edit.back){
       const days=(Date.parse(edit.back)-Date.parse(edit.date))/86400000;
-      duration.textContent=days+(days===1?' dia de viagem':' dias de viagem');
+      duration.textContent=stay?days+(days===1?' noite':' noites'):days+(days===1?' dia de viagem':' dias de viagem');
     }else{
       duration.textContent='';
     }
-    dialog.querySelector('.cal-instruction').textContent=step==='date'?'Escolha a ida':'Escolha a volta';
+    dialog.querySelector('.cal-instruction').textContent=step==='date'?(stay?.hotel?'Escolha o check-in':'Escolha a ida'):(stay?.hotel?'Escolha o check-out':'Escolha a volta');
     months.innerHTML=monthMarkup(first)+(compact.matches?'':monthMarkup(shiftMonth(first,1)));
     if(animate)months.animate([{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:150,easing:'ease-out'});
     position();
@@ -99,11 +100,15 @@ const calendario = (() => {
     if(!dialog.open || dialog.classList.contains('closing'))return;
     dialog.classList.add('closing');closeTimer=setTimeout(fecharImediato,130);
   }
-  function abrir(trigger) {
+  function abrir(trigger,range) {
     if(dialog.open)fecharImediato();
+    stay=range;
+    source=stay || plan;
+    action('date').querySelector('small').textContent=stay?.hotel?'Check-in':'Ida';
+    action('back').querySelector('small').textContent=stay?.hotel?'Check-out':'Volta';
     anchor=trigger;earliest=today();
-    edit={date:plan.date>=earliest?plan.date:'',back:plan.back>=earliest?plan.back:''};
-    step=trigger.dataset.dateField==='back'&&edit.date?'back':'date';
+    edit={date:source.date>=earliest?source.date:'',back:source.back>=earliest?source.back:''};
+    step=(trigger.dataset.dateField||trigger.dataset.stayDate)==='back'&&edit.date?'back':'date';
     first=monthOf(edit[step]||edit.date||earliest);
     anchor.setAttribute('aria-expanded','true');
     document.body.classList.add('cal-open');dialog.showModal();paint();
@@ -118,6 +123,7 @@ const calendario = (() => {
     step=key;first=monthOf(edit[key]||edit.date||earliest);paint();
   }
   function apply() {
+    if(stay){stay.apply(edit);close();return}
     plan.date=edit.date;plan.back=edit.back;savePlan();
     const form=anchor.closest('form');
     form.querySelectorAll('[data-date-field]').forEach(button=>{
@@ -137,7 +143,7 @@ const calendario = (() => {
     if(!btn||btn.disabled)return;
     if(btn.dataset.iso){
       const d=btn.dataset.iso;if(reason(d))return;
-      if(step==='date'){edit.date=d;if(edit.back<d)edit.back='';if(plan.round)step='back'}else edit.back=d;
+      if(step==='date'){edit.date=d;if(edit.back<d || (stay && edit.back===d))edit.back='';if(source.round)step='back'}else edit.back=d;
       paint();focusDay(d);return;
     }
     switch(btn.dataset.cal){

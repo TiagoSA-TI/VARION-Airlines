@@ -168,6 +168,7 @@ function render(){
  }
  hoteis.mount();
  pacotes.mount();
+ mountTravelPickers(main.querySelector("#hotel-form, #pkg-form"));
  mountCampaigns();
  observePlanner();
  const groundForm=main.querySelector('#groundform');if(groundForm){
