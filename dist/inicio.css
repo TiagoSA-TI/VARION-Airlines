@@ -351,10 +351,10 @@ body:has(#tech-return:not([hidden]))>header { position:relative; }
 @media(max-width:580px){#region-dialog{width:100%;max-width:none;margin:auto 0 0;border-bottom:0;border-radius:1.35rem 1.35rem 0 0}.region-form{padding:1.25rem 1.25rem max(1.25rem,env(safe-area-inset-bottom))}}
 
 
-#airport-dialog{border:0;border-radius:20px;margin:auto;padding:0;width:min(31rem,92vw);max-height:85dvh;color:#182d4e;box-shadow:0 20px 75px #17152e33;opacity:0;transform:translateY(12px);transition:opacity .18s,transform .2s,display .2s allow-discrete,overlay .2s allow-discrete}
-#airport-dialog[open]{opacity:1;transform:none}
-@starting-style{#airport-dialog[open]{opacity:0;transform:translateY(14px)}}
-#airport-dialog::backdrop{background:#17172b66;backdrop-filter:blur(3px)}
+:is(#airport-dialog,.stay-city-dialog){border:0;border-radius:20px;margin:auto;padding:0;width:min(31rem,92vw);max-height:85dvh;color:#182d4e;box-shadow:0 20px 75px #17152e33;opacity:0;transform:translateY(12px);transition:opacity .18s,transform .2s,display .2s allow-discrete,overlay .2s allow-discrete}
+:is(#airport-dialog,.stay-city-dialog)[open]{opacity:1;transform:none}
+@starting-style{:is(#airport-dialog,.stay-city-dialog)[open]{opacity:0;transform:translateY(14px)}}
+:is(#airport-dialog,.stay-city-dialog)::backdrop{background:#17172b66;backdrop-filter:blur(3px)}
 .airport-window{display:flex;flex-direction:column;gap:14px;padding:22px;max-height:inherit}
 .airport-heading,.airport-query,.airport-results button{display:flex;align-items:center;gap:12px}
 .airport-heading{justify-content:space-between}.airport-heading h2{margin:0;font-size:1.45rem;letter-spacing:-.04em}
@@ -365,7 +365,7 @@ body:has(#tech-return:not([hidden]))>header { position:relative; }
 .airport-results button{width:100%;padding:12px 10px;justify-content:space-between;border:0;border-bottom:1px solid #eeeaf2;background:white;color:inherit;text-align:left;cursor:pointer}
 .airport-results button:hover,.airport-results button:focus-visible,.airport-results button[aria-pressed=true]{background:#f4eefb}
 .airport-results small{display:block;color:#5b6472;margin-top:2px}.airport-results b{background:#eee8f6;color:#54269b;padding:3px 8px;border-radius:5px;font-size:.8rem}
-@media(max-width:680px){#airport-dialog{width:100%;max-width:none;height:100dvh;max-height:100dvh;border-radius:0}.airport-window{height:100%;padding:18px 16px max(18px,env(safe-area-inset-bottom))}}
+@media(max-width:680px){:is(#airport-dialog,.stay-city-dialog){width:100%;max-width:none;height:100dvh;max-height:100dvh;border-radius:0}.airport-window{height:100%;padding:18px 16px max(18px,env(safe-area-inset-bottom))}}
 
 
 /* Flight search */
@@ -386,9 +386,9 @@ body:has(#tech-return:not([hidden]))>header { position:relative; }
 .flight-search-toggle[aria-expanded=true] svg {transform:rotate(180deg)}
 
 .route-pair {position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-#searchform .fieldbox {display:flex;gap:10px;width:100%;min-width:0;min-height:60px;margin:0;padding:10px 14px;border:1px solid #e0dce7;border-radius:10px;background:#faf9fc;text-align:left;transition:background .18s,border-color .18s}
-#searchform .fieldbox:hover,#searchform .fieldbox:focus-within {background:#f6f2fa;border-color:#a28db8}
-#searchform .fieldbox:focus-visible,.flight-search-toggle:focus-visible,.route-swap:focus-visible {outline:2px solid var(--purple);outline-offset:2px}
+:is(#searchform,#hotel-form,#pkg-form) .fieldbox {display:flex;gap:10px;width:100%;min-width:0;min-height:60px;margin:0;padding:10px 14px;border:1px solid #e0dce7;border-radius:10px;background:#faf9fc;text-align:left;transition:background .18s,border-color .18s}
+:is(#searchform,#hotel-form,#pkg-form) .fieldbox:hover,:is(#searchform,#hotel-form,#pkg-form) .fieldbox:focus-within {background:#f6f2fa;border-color:#a28db8}
+:is(#searchform,#hotel-form,#pkg-form) .fieldbox:focus-visible,.flight-search-toggle:focus-visible,.route-swap:focus-visible {outline:2px solid var(--purple);outline-offset:2px}
 #searchform .route-airport {padding-inline-end:29px;border-start-end-radius:0;border-end-end-radius:0}
 #searchform .route-airport:last-child {padding-inline:29px 14px;border-inline-start:0;border-start-start-radius:0;border-end-start-radius:0}
 .route-airport span {min-width:0}
@@ -535,17 +535,22 @@ a.flight-miles {color:var(--purple);text-decoration:underline;text-underline-off
 }
 
 :is(#hotel-form,#pkg-form) [hidden]{display:none}
-:is(#hotel-form,#pkg-form) .travel-picker {position:relative;display:grid;grid-column:auto;gap:2px;align-content:center;justify-content:stretch;text-align:left;padding:10px 26px 10px 36px;min-height:64px;min-width:0;border:1px solid #d8d7e3;border-radius:12px;background:#faf9fc;color:#17294a}
-.travel-picker>.ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:17px;color:var(--purple)}
-.travel-picker span{font-size:.74rem;color:#60566c}.travel-picker strong{font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.travel-picker.has-options::after{content:'⌄';position:absolute;right:10px;top:50%;transform:translateY(-60%);color:var(--purple)}
-.travel-options{width:min(380px,94vw);max-height:80dvh;border:0;border-radius:18px;padding:18px;color:#17294a;box-shadow:0 16px 60px #17294a40}
-.travel-options[open]{animation:hotel-arrive .18s ease-out}.travel-options::backdrop{background:#18102d66}
-.options-head{display:flex;align-items:center;justify-content:space-between}.options-head h2{font-size:1.22rem;margin:0}.options-head button{border:0;background:#f2eef6;border-radius:50%;width:40px;height:40px;font-size:1.4rem}
-.travel-options input{width:100%;margin:12px 0 0;padding:11px;border:1px solid #cfcbd6;border-radius:9px;font-size:16px}
-.options-list{display:grid;gap:4px;margin-top:12px;max-height:48dvh;overflow:auto;padding:3px}
-.options-list button{text-align:left;padding:11px 14px;min-height:44px;border:0;border-radius:9px;background:white;color:inherit}
-.options-list button:hover,.options-list button:focus-visible{background:#f5f2f9}.options-list [aria-pressed=true]{background:#eee6f8;color:var(--purple);font-weight:bold}.options-list [aria-pressed=true]::after{content:'✓';float:right}
-@media(max-width:650px){#hotel-form .travel-picker:first-child,.pkg-route .travel-picker:has(+select){grid-column:1/-1}
-:is(#hotel-form,#pkg-form) .travel-picker[data-stay-date]{padding-inline:10px}.travel-picker[data-stay-date]>.ico{display:none}
-.travel-options{width:100%;max-width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom))}}
+
+/* Match the flight search fields and group the two ends of each route. */
+:is(#hotel-form,#pkg-form) .stay-field {align-items:center;justify-content:flex-start;align-self:stretch;grid-column:auto}
+.stay-field span,.stay-field b,.stay-field small {display:block;min-width:0}
+.stay-field b {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--blue)}
+.stay-field>.ico {flex:none;color:var(--purple)}
+.pkg-route {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 0}
+.pkg-route [data-control=from] {border-radius:10px 0 0 10px!important}
+.pkg-route [data-control=to] {border-radius:0 10px 10px 0!important;border-left:0!important}
+.pkg-route [data-control=start] {width:calc(100% - 5px)!important}
+.pkg-route [data-control=end] {margin-left:5px!important;width:calc(100% - 5px)!important}
+.stay-count {position:fixed;inset:auto;margin:0;width:min(320px,calc(100vw - 16px));border:1px solid #dedbe5;border-radius:12px;background:white;box-shadow:0 10px 30px #142d5924;color:var(--blue)}
+.stay-count:popover-open {animation:hotel-arrive .16s ease-out}
+:is(#hotel-form,#pkg-form) .stay-count .party-stepper button {min-height:32px;grid-column:auto;align-self:center}
+.stay-count .party-total {justify-content:flex-end}
+@media(max-width:650px){#hotel-form [data-control=place]{grid-column:1/-1}.pkg-route [data-control=from],.pkg-route [data-control=to]{grid-column:1/-1}
+.pkg-route [data-control=from]{border-radius:10px 10px 0 0!important}
+.pkg-route [data-control=to]{border:1px solid #e0dce7!important;border-top:0!important;border-radius:0 0 10px 10px!important;margin-top:-10px!important}
+:is(#hotel-form,#pkg-form) .stay-field{gap:6px;padding:8px;min-height:55px}}

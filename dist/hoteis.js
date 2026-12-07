@@ -67,5 +67,5 @@ const hoteis = (() => {
       results.querySelector('h3').focus();
     };
   }
-  return {form,mount,options};
+  return {form,mount,options,cityName:index=>destinations[index][0]};
 })();
