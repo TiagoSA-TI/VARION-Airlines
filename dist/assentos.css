@@ -162,3 +162,49 @@
 @media(max-width:1050px) and (min-width:901px){.seat-catalog,.seat-side{padding:12px}.seat-layout{gap:10px;grid-template-columns:minmax(190px,.8fr) minmax(290px,1.25fr) minmax(240px,1fr)}}
 @media(max-width:900px){.seat-layout{grid-template-columns:minmax(0,1.35fr) minmax(230px,1fr)}.seat-catalog{padding:12px;position:static}.seat-categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.seat-category button{padding:8px}.seat-legend{margin-top:10px;padding-top:10px}.seat-side{padding:12px}.seat-scroll{height:54dvh}}
 @media(max-width:620px){.seat-legs{gap:7px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:9px;margin:13px 0}.seat-legs button{flex:1 0 145px;padding:9px;scroll-snap-align:start}.seat-legs strong{font-size:.78rem}.seat-legs .leg-progress{font-size:.63rem}.seat-layout{display:flex;gap:12px}.seat-catalog,.seat-side{padding:12px;position:static}.seat-categories{display:grid;grid-template-columns:1fr;gap:6px}.seat-category button{grid-template-columns:29px 1fr 10px;padding:6px 9px}.seat-category button span{display:block}.seat-category button small{margin-top:3px}.seat-category .seat-sample{width:27px;height:29px}.seat-legend{gap:6px 12px}.seat-scroll{height:57dvh;min-height:330px}.seat-bill{margin-top:12px}.seat-roster{max-height:260px}.map-ident{padding:12px}.seat-side .seat-next{min-height:46px}}
+
+/* Full-page scrolling, schematic cabin: no nested vertical scrolling. */
+.seat-page .seat-scroll{height:auto;min-height:0;max-height:none;overflow:visible;overscroll-behavior:auto;scrollbar-gutter:auto;background:#f7f7fa;padding:12px 8px 20px;border-radius:0 0 16px 16px}
+.seat-page .seat-map-area{overflow:visible;background:white;min-width:0}
+.seat-page .seat-roster{max-height:none;overflow:visible}
+.seat-page .seat-catalog,.seat-page .seat-side{top:12px;align-self:start}
+.seat-page .seat-legs{scroll-margin-top:12px}
+.seat-page .map-header{position:sticky;top:0;z-index:3;background:white;border-radius:15px 15px 0 0;box-shadow:0 2px 9px #142d5909}
+.seat-page .map-ident{border-radius:15px 15px 0 0}
+.seat-map-status{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.seat-page .seat-inspector{flex:1;min-width:0;min-height:0;border:0;padding:0;background:none;font-size:.72rem;line-height:1.4}
+.seat-map-next{display:none;flex:none;align-items:center;gap:5px;border:0;border-radius:7px;background:var(--purple);color:#fff;padding:7px 10px;font-weight:650;font-size:.7rem;white-space:nowrap}
+.seat-map-next i{font-style:normal}
+.seat-page .cabin-drawing{width:100%;max-width:400px;height:auto;margin:0 auto;overflow:visible;animation:cabin-arrive .24s ease-out}
+.seat-page .cabin-drawing.type-e190{max-width:310px}
+.seat-page .cabin-hull-flat{fill:#fff;stroke:#c7cbd5;stroke-width:1.4}
+.seat-page .cabin-wing-flat{fill:#eaeaf0;stroke:#d7d9e2;stroke-width:1}
+.seat-page .cabin-front-label{fill:#7a8595;font-size:8px;font-weight:600;letter-spacing:1px}
+.seat-page .cabin-service-flat text{fill:#728095;font-size:7px;font-weight:600;letter-spacing:.6px}
+.seat-page .cabin-divider path{fill:none;stroke:#d9dce4;stroke-width:1}
+.seat-page .cabin-divider text{fill:#5d6c83;font-size:9px;letter-spacing:1.4px;font-weight:700}
+.seat-page .seat-col{font-size:11px;font-weight:650;fill:#41536e}
+.seat-page .row-num{font-size:10px;fill:#69778b}
+.seat-page .cabin-exit-flat text{font-size:6.6px;letter-spacing:.3px}
+.seat-page .cabin-exit-flat path{stroke:#a1bcae;stroke-width:1;stroke-dasharray:none}
+.seat-page .cabin-exit-flat .exit-door{stroke:#5b927b;stroke-width:3.5;stroke-linecap:round}
+.seat-page :is(.seat-glyph,.seat-sample){--flat-fill:#eef2f9;--flat-edge:#8da1bd;--flat-mark:#415b7d}
+.seat-page :is(.seat-glyph,.seat-sample).business{--flat-fill:#ede6f8;--flat-edge:#9876c3;--flat-mark:#54269b}
+.seat-page :is(.seat-glyph,.seat-sample).preferred{--flat-fill:#f0e3f6;--flat-edge:#a576b4;--flat-mark:#734288}
+.seat-page :is(.seat-glyph,.seat-sample).extra{--flat-fill:#e4f0e8;--flat-edge:#7da68b;--flat-mark:#39694c}
+.seat-page :is(.seat-glyph,.seat-sample).selected{--flat-fill:#54269b;--flat-edge:#54269b;--flat-mark:#fff}
+.seat-page :is(.seat-glyph,.seat-sample).occupied{--flat-fill:#e9eaee;--flat-edge:#c2c6ce;--flat-mark:#7a8392}
+.seat-page :is(.seat-glyph,.seat-sample).blocked{--flat-fill:#fafafa;--flat-edge:#c7cbd4;--flat-mark:#939aa8}
+.seat-page :is(.seat-glyph,.seat-sample).other{--flat-fill:#f4f4f6;--flat-edge:#d5d8df;--flat-mark:#a0a6b1}
+.seat-page .seat-flat-shell{fill:var(--flat-fill);stroke:var(--flat-edge);stroke-width:1.3;transition:fill .15s,stroke .15s}
+.seat-page .seat-flat-base{stroke:var(--flat-edge);stroke-width:1.3;stroke-linecap:round;fill:none;opacity:.65}
+.seat-page .seat-flat-mark{stroke:var(--flat-mark);stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.seat-page .selected .seat-flat-base{stroke:#fff;opacity:.35}
+.seat-page .blocked .seat-flat-shell{stroke-dasharray:2 2}
+.seat-page .seat-glyph{scroll-margin-top:125px;scroll-margin-bottom:20px}
+.seat-page .seat-tooltip{z-index:4}
+@media(max-height:780px){.seat-page .seat-side{position:static}.seat-map-next{display:inline-flex}}
+.seat-page .seat-side:has(.person-row:nth-child(4)){position:static}
+.seat-page:has(.person-row:nth-child(4)) .seat-map-next{display:inline-flex}
+@media(max-width:900px){.seat-page .seat-catalog{position:static}.seat-page .seat-scroll{height:auto;min-height:0}.seat-page .seat-side{top:12px}}
+@media(max-width:620px){.seat-page .seat-layout{display:flex;flex-direction:column}.seat-page .seat-catalog{order:0}.seat-page .seat-side{order:1;position:static}.seat-page .seat-map-area{order:2}.seat-page .seat-scroll{height:auto;min-height:0;padding:9px 4px 15px}.seat-page .map-header{top:0}.seat-map-next{display:inline-flex}.seat-page .map-ident{padding:9px 12px}.seat-page .map-ident h2{font-size:1rem}.seat-page .map-ident>span{font-size:.62rem}.seat-page .seat-map-status{padding:7px 10px}.seat-page .seat-inspector{font-size:.68rem}.seat-page .seat-legs{flex-wrap:wrap;overflow:visible}.seat-page .seat-legs button{flex:1 1 140px}}

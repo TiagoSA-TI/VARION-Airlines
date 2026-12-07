@@ -13,36 +13,11 @@ const cabine=(()=>{
     legIndex=i;seats=cabinSeats(leg());pendingExit=null;openCategory=leg().fare==='Executiva'?'business':'extra';
     passenger=Array.from({length:seatCount(search)},(_,n)=>n).find(n=>!assigned(n))??0;
   }
-  // One upholstery drawing at both scales. Stitching, seams and status marks
-  // remain independent of the commercial category and its colour.
-  function symbols(){
-    return `<svg class="chair-defs" aria-hidden="true"><defs>
-      <g id="chair-frame" stroke-linejoin="round">
-        <path class="chair-shell" d="M-17-11Q-17-17-11-18Q0-20 11-18Q17-17 17-11L16 13Q16 18 11 19Q0 21-11 19Q-16 18-16 13Z"/>
-        <path class="chair-pan" d="M-12-5Q0-8 12-5L12 9Q12 13 8 14Q0 16-8 14Q-12 13-12 9Z"/>
-        <path class="chair-back" d="M-14-12Q-14-16-10-16Q0-18 10-16Q14-16 14-12L13-6Q0-9-13-6Z"/>
-        <path class="chair-arms" d="M-18-6q2-2 4 0v14q-2 3-4 0ZM14-6q2-2 4 0v14q-2 3-4 0Z"/>
-        <path class="chair-stitch" d="M-9 10q9 3 18 0"/>
-      </g>
-      <g id="chair-business" stroke-linejoin="round">
-        <path class="chair-shell" d="M-24-20Q-24-24-17-25H17Q24-25 24-18V18Q24 24 17 25H-16Q-24 25-24 18Z"/>
-        <path class="chair-pan" d="M-16-8Q0-12 16-8V10Q16 16 10 16H-10Q-16 16-16 10Z"/>
-        <path class="chair-back" d="M-17-17Q0-23 17-17L15-9Q0-13-15-9Z"/>
-        <path class="chair-arms" d="M-25-14h5v33h-5Zm45 0h5v33h-5Z"/>
-        <path class="chair-stitch" d="M-10 19h20M-28-21v44"/>
-      </g>
-      <path id="mark-other" d="M-5 2h10"/>
-      <path id="trim-extra" d="M-8-13q8-2 16 0m-16 3q8-2 16 0"/>
-      <path id="trim-preferred" d="M-6-11l6-3 6 3"/>
-      <path id="mark-selected" d="m-6 2 4 4 8-9"/>
-      <path id="mark-occupied" d="m-4-2 8 8m-8 0 8-8"/>
-      <path id="mark-blocked" d="M-5 7 5-4"/>
-    </defs></svg>`;
-  }
   function chair(category,state='available'){
-    const mark=state==='available'?(['standard','business'].includes(category)?'':'trim-'+category):'mark-'+state;
-    return `<g class="upholstery"><use href="#${category==='business'?'chair-business':'chair-frame'}"/>${mark?`<use class="chair-mark" href="#${mark}"/>`:''}</g>`;
-  }
+  const business=category==='business',w=business?46:32,h=business?44:34;
+  const mark={selected:'M-6 0l4 4 8-9',occupied:'M-4-4l8 8m-8 0 8-8',blocked:'M-5 5L5-5',other:'M-5 0h10'}[state];
+  return `<g class="upholstery"><rect class="seat-flat-shell" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${business?9:6}"/><path class="seat-flat-base" d="M${-w/2+5} ${h/2-7}H${w/2-5}"/>${mark?`<path class="seat-flat-mark" d="${mark}"/>`:''}</g>`;
+}
   function sample(category,state='available'){
     return `<svg class="seat-sample ${category} ${state}" viewBox="${category==='business'?'-32 -30 64 60':'-23 -24 46 48'}" aria-hidden="true">${chair(category,state)}</svg>`;
   }
@@ -72,30 +47,31 @@ const cabine=(()=>{
     return `<g transform="translate(${x} ${y})" class="seat-glyph ${s.category} ${state}" data-chair="${s.id}" role="button" tabindex="${s.id===first?0:-1}" aria-disabled="${s.state!=='available'||(owner>=0&&owner!==passenger)||(s.exit&&!exitEligible(search,passenger))}" aria-pressed="${owner>=0}" aria-label="${label}"><rect class="chair-hit" x="${s.category==='business'?-28:-21}" y="${s.category==='business'?-27:-24}" width="${s.category==='business'?56:42}" height="${s.category==='business'?54:48}" rx="7"/>${chair(s.category,state)}</g>`;
   }
   function diagram(){
-    const m=model(),id=leg().aircraft,n=m.letters.length/2,w=n===2?118:id==='max8'?161:165;
-    const nose=m.nose*.64,exitRows=m.extra.filter(r=>r>(m.businessRows||0)+1);
-    const x=i=>i<n?-38-(n-i-1)*47:38+(i-n)*47;
-    const y=r=>nose+70+(r-1)*48+exitRows.filter(e=>e<=r).length*27+
-      (m.businessRows?26+Math.min(r-1,m.businessRows)*17+(r>m.businessRows?38:0):0);
-    const xBusiness=i=>[-102,-42,42,102][i];
-    const columns=(letters,xx,yy)=>[...letters].map((c,i)=>`<text class="seat-col" x="${xx(i)}" y="${yy}">${c}</text>`).join('');
-    const band=(yy,label)=>`<g class="cabin-divider" transform="translate(0 ${yy})"><path d="M-147 0h81m132 0h81"/><text y="3">${label}</text></g>`;
-    const end=y(m.rows)+56,h=end+m.tail,wing=y(m.wing)-38;
-    const tip=id==='a319'?.30:id==='max8'?.56:.72;
-    const hull=`M0 4C${w*tip} 7 ${w} ${nose*.52} ${w} ${nose+26}V${end}Q${w-6} ${end+m.tail*.6} 5 ${h}Q0 ${h+2} -5 ${h}Q-${w-6} ${end+m.tail*.6} -${w} ${end}V${nose+26}C-${w} ${nose*.52} -${w*tip} 7 0 4Z`;
-    const mirrored=fn=>[1,-1].map(sign=>`<g transform="scale(${sign} 1)">${fn()}</g>`).join('');
-    const wings=mirrored(()=>`<path class="wing" d="M${w-8} ${wing}l135 ${m.sweep} 4 -9 3 22 -77 -31 -68 -12Z"/><path class="wing-seam" d="M${w} ${wing+22}l104 ${m.sweep-28}m-104 -1 66 14"/><path class="wing" d="M${w-18} ${end}l75 63 -2 11 -112 -37Z"/>`);
-    const windows=Array.from({length:m.rows},(_,i)=>`<path d="M${w-4} ${y(i+1)-9}v10m0 7v7"/>`).join('');
-    const fittings=mirrored(()=>`<g class="cabin-windows">${windows}</g><path class="cockpit-glass" d="M4 ${nose*.36}Q24 ${nose*.32} 43 ${nose*.49}l-6 8Q19 ${nose*.45} 4 ${nose*.48}ZM47 ${nose*.53}l15 13 -3 7 -18 -11Z"/><path class="door-trim" d="M${w-2} ${nose+18}v16m0 ${end-nose-48}v16"/>`);
-    const service=yy=>`<g class="service-fittings" transform="translate(0 ${yy})"><path d="M-${w-12} -7h40v18h-35ZM${w-12} -7h-46v18h41Z"/><text x="-${w-32}" y="5">WC</text><text x="${w-34}" y="5">SERVIÇO</text></g>`;
-    const first=assigned(passenger)||seats.find(s=>s.state==='available')?.id;
-    const gates=exitRows.map(r=>`<g class="exit-band" transform="translate(0 ${y(r)-36})"><path d="M-${w+3} 0h${w-68}m142 0h${w-68}"/><text y="3">SAÍDA DE EMERGÊNCIA</text><path class="exit-door" d="M-${w-2} -7v14M${w-2} -7v14"/></g>`).join('');
-    return `<svg class="cabin-drawing type-${id}" viewBox="-${w+44} 0 ${(w+44)*2} ${h+7}" role="group" aria-label="Mapa de assentos de ${m.name}"><g aria-hidden="true">${wings}<path class="hull" d="${hull}"/><path class="inner-hull" d="M-${w-9} ${nose+35}V${end-20}M${w-9} ${nose+35}V${end-20}"/>${fittings}${service(nose+23)}${service(end-7)}
-      <path class="aisle" d="M0 ${y(1)-34}V${y(m.rows)+21}"/>${gates}
-      ${m.businessRows?band(y(1)-63,'EXECUTIVA')+columns(m.businessLetters,xBusiness,y(1)-36)+band(y(4)-60,'ECONÔMICA')+columns(m.letters,x,y(4)-30):columns(m.letters,x,y(1)-30)}
-      ${Array.from({length:m.rows},(_,i)=>`<text class="row-num" y="${y(i+1)+4}">${i+1}</text>`).join('')}</g>
-      ${seats.map(s=>seatGlyph(s,s.category==='business'?xBusiness(s.col):x(s.col),y(s.row),first)).join('')}</svg>`;
-  }
+  const m=model(),id=leg().aircraft,n=m.letters.length/2;
+  const w=n===2?112:152,nose=id==='a319'?68:id==='max8'?88:81,tail=id==='max8'?86:64;
+  const exitRows=m.extra.filter(r=>r>(m.businessRows||0)+1);
+  const x=i=>i<n?-34-(n-i-1)*42:34+(i-n)*42;
+  const bx=i=>[-102,-38,38,102][i];
+  const y=r=>nose+55+(r-1)*45+exitRows.filter(e=>e<=r).length*29+(m.businessRows?18+Math.min(r-1,m.businessRows)*11+(r>m.businessRows?34:0):0);
+  const end=y(m.rows)+42,h=end+tail;
+  const tip=id==='a319'?.76:id==='max8'?.50:.64;
+  const hull=`M0 5C${w*tip} 5 ${w} ${nose*.60} ${w} ${nose}V${end}Q${w*.94} ${end+tail*.56} 0 ${h}Q-${w*.94} ${end+tail*.56} -${w} ${end}V${nose}C-${w} ${nose*.60} -${w*tip} 5 0 5Z`;
+  const wingY=y(m.wing)-24,wingDepth=id==='max8'?145:id==='a319'?110:130;
+  const wings=[1,-1].map(sign=>`<g transform="scale(${sign} 1)"><path class="cabin-wing-flat" d="M${w-5} ${wingY}L${w+26} ${wingY+wingDepth*.66}L${w+26} ${wingY+wingDepth}L${w-5} ${wingY+wingDepth*.73}Z"/></g>`).join('');
+  const columns=(letters,xx,yy)=>[...letters].map((c,i)=>`<text class="seat-col" x="${xx(i)}" y="${yy}">${c}</text>`).join('');
+  const band=(yy,label)=>`<g class="cabin-divider" transform="translate(0 ${yy})"><path d="M-${w-12} 0H-65M65 0H${w-12}"/><text y="3">${label}</text></g>`;
+  const service=yy=>`<g class="cabin-service-flat" transform="translate(0 ${yy})"><text x="${-w+38}" y="3">WC</text><text x="${w-38}" y="3">SERVIÇO</text></g>`;
+  const gates=exitRows.map(r=>`<g class="exit-band cabin-exit-flat" transform="translate(0 ${y(r)-30})"><path d="M-${w-4} 0H-60M60 0H${w-4}"/><text y="3">SAÍDA DE EMERGÊNCIA</text><path class="exit-door" d="M-${w} -5v10M${w} -5v10"/></g>`).join('');
+  const first=assigned(passenger)||seats.find(s=>s.state==='available')?.id;
+  const firstEconomy=(m.businessRows||0)+1;
+  return `<svg class="cabin-drawing type-${id}" viewBox="-${w+30} 0 ${(w+30)*2} ${h+9}" role="group" aria-label="Mapa de assentos de ${m.name}">
+    <g aria-hidden="true">${wings}<path class="cabin-hull-flat" d="${hull}"/>
+    <text class="cabin-front-label" y="${nose*.65}">FRENTE DA AERONAVE</text>${service(nose+5)}${service(end+7)}
+    ${m.businessRows?band(y(1)-54,'EXECUTIVA')+columns(m.businessLetters,bx,y(1)-33)+band(y(firstEconomy)-53,'ECONÔMICA')+columns(m.letters,x,y(firstEconomy)-28):band(y(1)-35,'ECONÔMICA')+columns(m.letters,x,y(1)-19)}
+    ${gates}${Array.from({length:m.rows},(_,i)=>`<text class="row-num" y="${y(i+1)+4}">${i+1}</text>`).join('')}
+    <text class="cabin-front-label" y="${end+tail*.45}">FUNDO DA AERONAVE</text></g>
+    ${seats.map(s=>seatGlyph(s,s.category==='business'?bx(s.col):x(s.col),y(s.row),first)).join('')}</svg>`;
+}
   function amount(){
     const {beneficio,passagens,adicionais,total}=precificacao.resumo(search,flight);
     const ground=transporteCore.quote(transporte.selected(search,flight));
@@ -122,23 +98,22 @@ const cabine=(()=>{
   }
   function page(){
     leaving=false;openCategory='extra';activate(0);
-    return `<div class="wrap sub seat-page">${symbols()}<header class="seat-heading"><div><a class="crumb" href="#voos">← Voltar aos voos</a><h1>Escolha seus assentos</h1><p class="seat-subtitle">Selecione um lugar para cada passageiro e trecho da sua viagem.</p></div></header>
+    return `<div class="wrap sub seat-page"><header class="seat-heading"><div><a class="crumb" href="#voos">← Voltar aos voos</a><h1>Escolha seus assentos</h1><p class="seat-subtitle">Selecione um lugar para cada passageiro e trecho da sua viagem.</p></div></header>
       <nav class="seat-legs" aria-label="Trechos da viagem">${legTabs()}</nav>
       <div class="seat-layout"><aside class="seat-catalog" aria-label="Categorias e disponibilidade">${categories()}</aside>
-      <section class="seat-map-area" aria-label="Cabine da aeronave"><div class="map-header">${mapHeader()}</div>
-      <div class="seat-scroll" tabindex="0" aria-label="Role para percorrer a cabine. Nas poltronas, use as setas para navegar e Enter para escolher.">${diagram()}</div><div class="seat-tooltip" aria-hidden="true" hidden></div>
-      <div class="seat-inspector" role="status">Escolhendo para <strong>${person(passenger)}</strong></div></section>
+      <section class="seat-map-area" aria-label="Cabine da aeronave"><div class="map-header">${mapHeader()}<div class="seat-map-status"><div class="seat-inspector" role="status">Escolhendo para <strong>${person(passenger)}</strong></div><button type="button" class="seat-map-next" data-seat-next>${nextLabel()} <i aria-hidden="true">→</i></button></div></div>
+      <div class="seat-scroll" aria-label="Mapa da cabine. Use a rolagem da página para percorrer as fileiras. Nas poltronas, use as setas para navegar e Enter para escolher.">${diagram()}</div><div class="seat-tooltip" aria-hidden="true" hidden></div></section>
       <aside class="seat-side" aria-label="Resumo da seleção">${side()}</aside></div>
       <dialog class="exit-check" aria-labelledby="exit-title"><form method="dialog"><h2 id="exit-title">Fileira de emergência</h2><p class="exit-context"></p><p>Para ocupar este assento, o passageiro precisa ter pelo menos 15 anos, compreender as instruções da tripulação e poder ajudar sem assistência ou responsabilidades que impeçam essa atuação.</p><div><button type="button" class="primary" data-seat-accept>Confirmar elegibilidade e escolher</button><button type="button" class="seat-later" data-seat-cancel>Escolher outro lugar</button></div></form></dialog></div>`;
   }
   function say(html){root().querySelector('.seat-inspector').innerHTML=html}
   function repaint(oldSeat,newSeat,focusSelector){
-    const el=root(),list=el.querySelector('.seat-roster'),offset=list.scrollTop;
+    const el=root(),list=el.querySelector('.seat-roster');
     hideTooltip();el.querySelectorAll('[data-seat-leg]').forEach(b=>{b.querySelector('.leg-progress').textContent=legProgress(bookingLegs(flight)[Number(b.dataset.seatLeg)])});
-    list.innerHTML=roster();list.scrollTop=offset;
+    list.innerHTML=roster();
     const bill=el.querySelector('.seat-bill'),value=amount();
     if(bill.innerHTML!==value){bill.innerHTML=value;bill.querySelector('.seat-grand').animate?.([{opacity:.55},{opacity:1}],180)}
-    el.querySelector('[data-seat-next]').innerHTML=nextLabel()+' <i aria-hidden="true">→</i>';
+    el.querySelectorAll('[data-seat-next]').forEach(b=>{b.innerHTML=nextLabel()+' <i aria-hidden="true">→</i>'});
     for(const g of el.querySelectorAll('[data-chair]')){
       const s=find(g.dataset.chair),owner=(leg().seats||[]).indexOf(s.id),state=owner>=0?'selected':s.state;
       g.setAttribute('aria-disabled',String(s.state!=='available'||(owner>=0&&owner!==passenger)||(s.exit&&!exitEligible(search,passenger))));
@@ -153,8 +128,10 @@ const cabine=(()=>{
     if(legIndex===i)return;
     hideTooltip();activate(i);const el=root();
     el.querySelector('.seat-legs').innerHTML=legTabs();el.querySelector('.seat-catalog').innerHTML=categories();
-    el.querySelector('.map-header').innerHTML=mapHeader();el.querySelector('.seat-side').innerHTML=side();
-    const sc=el.querySelector('.seat-scroll');sc.innerHTML=diagram();sc.scrollTop=0;
+    el.querySelector('.map-ident').outerHTML=mapHeader();el.querySelector('.seat-side').innerHTML=side();
+    const sc=el.querySelector('.seat-scroll');sc.innerHTML=diagram();
+    el.querySelectorAll('[data-seat-next]').forEach(b=>{b.innerHTML=nextLabel()+' <i aria-hidden="true">→</i>'});
+    el.querySelector('.seat-legs').scrollIntoView({block:'start',behavior:'auto'});
     el.querySelector('[data-seat-leg="'+i+'"]').focus({preventScroll:true});say('Escolhendo para <strong>'+person(passenger)+'</strong>');
   }
   function saveSeat(i,s){
@@ -228,25 +205,26 @@ const cabine=(()=>{
     heading.textContent=s.id+' · '+s.position;detail.textContent=seatTypes[s.category].label+' · '+status;
     tip.append(heading,detail);tip.hidden=false;
     const a=area.getBoundingClientRect(),b=g.getBoundingClientRect(),v=sc.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
-    if(b.bottom<v.top||b.top>v.bottom){hideTooltip();return}
+    const visibleTop=Math.max(v.top,el.querySelector('.map-header').getBoundingClientRect().bottom,0),visibleBottom=Math.min(v.bottom,window.innerHeight);
+    if(b.bottom<=visibleTop||b.top>=visibleBottom){hideTooltip();return}
     tip.style.left=Math.max(6,Math.min(a.width-w-8,b.left-a.left+(b.width-w)/2))+'px';
     const above=b.top-a.top-h-7;
-    tip.style.top=(above>=v.top-a.top?above:Math.min(b.bottom-a.top+7,v.bottom-a.top-h))+'px';
+    tip.style.top=Math.max(visibleTop-a.top,Math.min(above>=visibleTop-a.top?above:b.bottom-a.top+7,visibleBottom-a.top-h))+'px';
   }
   document.addEventListener('pointerover',e=>{
     if(e.pointerType==='touch')return;
     const g=e.target.closest?.('.seat-page [data-chair]');
-    if(g&&!g.contains(e.relatedTarget))showTooltip(g);
+    if(g&&(!e.relatedTarget||!(e.relatedTarget instanceof Node)||!g.contains(e.relatedTarget)))showTooltip(g);
   });
   document.addEventListener('pointerout',e=>{
     const g=e.target.closest?.('.seat-page [data-chair]');
-    if(g&&!g.contains(e.relatedTarget))hideTooltip();
+    if(g&&(!e.relatedTarget||!(e.relatedTarget instanceof Node)||!g.contains(e.relatedTarget)))hideTooltip();
   });
   document.addEventListener('focusin',e=>{
     const g=e.target.closest?.('.seat-page [data-chair]');
     if(g?.matches(':focus-visible'))showTooltip(g);
   });
   document.addEventListener('focusout',e=>{if(e.target.closest?.('.seat-page [data-chair]'))hideTooltip()});
-  document.addEventListener('scroll',e=>{if(e.target.closest?.('.seat-page'))hideTooltip()},true);
+  document.addEventListener('scroll',()=>{if(root())hideTooltip()},true);
   return {page,click,key};
 })();
