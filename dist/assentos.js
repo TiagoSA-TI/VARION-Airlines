@@ -52,8 +52,12 @@ const cabine=(()=>{
       return `<div class="seat-category ${k}"><button type="button" aria-controls="benefits-${k}" aria-expanded="${openCategory===k}" data-seat-category="${k}">${sample(k)}<span><strong>${t.label}</strong><small>${fee?'A partir de <b>'+money(fee)+'</b>':'Incluído na tarifa '+leg().fare}</small></span><i class="category-chevron"></i></button><div class="category-fold" id="benefits-${k}" aria-hidden="${openCategory!==k}" ${openCategory!==k?'inert':''}><div><ul>${t.benefits.map(b=>'<li>'+b+'</li>').join('')}</ul></div></div></div>`;
     }).join('')}</div><div class="seat-legend"><h3>Disponibilidade</h3>${[['available','Disponível'],...Object.entries(stateNames).filter(([key])=>key!=='other'||model().businessRows)].map(([s,label])=>`<span>${sample('standard',s)}${label}</span>`).join('')}</div>`;
   }
+  function legProgress(l){
+    const total=seatCount(search),count=(l.seats||[]).filter(Boolean).length;
+    return count===total?'✓ Todos os assentos escolhidos':count+' de '+total+' assentos escolhidos';
+  }
   function legTabs(){
-    return bookingLegs(flight).map((l,i)=>`<button type="button" data-seat-leg="${i}" aria-pressed="${i===legIndex}"><span>${legDirection(flight,i)} · ${dateText(l.date)}</span><strong>${city(l.from)} <i aria-hidden="true">→</i> ${city(l.to)}</strong></button>`).join('');
+    return bookingLegs(flight).map((l,i)=>`<button type="button" data-seat-leg="${i}" aria-pressed="${i===legIndex}"><span>${legDirection(flight,i)} · ${dateText(l.date)}</span><strong>${city(l.from)} <i aria-hidden="true">→</i> ${city(l.to)}</strong><span class="leg-progress">${legProgress(l)}</span></button>`).join('');
   }
   function mapHeader(){
     const m=model(),l=leg();
@@ -65,14 +69,14 @@ const cabine=(()=>{
   }
   function seatGlyph(s,x,y,first){
     const owner=(leg().seats||[]).indexOf(s.id),state=owner>=0?'selected':s.state,label=glyphLabel(s,owner);
-    return `<g transform="translate(${x} ${y})" class="seat-glyph ${s.category} ${state}" data-chair="${s.id}" role="button" tabindex="${s.id===first?0:-1}" aria-disabled="${s.state!=='available'||(owner>=0&&owner!==passenger)||(s.exit&&!exitEligible(search,passenger))}" aria-pressed="${owner>=0}" aria-label="${label}"><title>${label}</title><rect class="chair-hit" x="-21" y="-24" width="42" height="48" rx="7"/>${chair(s.category,state)}</g>`;
+    return `<g transform="translate(${x} ${y})" class="seat-glyph ${s.category} ${state}" data-chair="${s.id}" role="button" tabindex="${s.id===first?0:-1}" aria-disabled="${s.state!=='available'||(owner>=0&&owner!==passenger)||(s.exit&&!exitEligible(search,passenger))}" aria-pressed="${owner>=0}" aria-label="${label}"><rect class="chair-hit" x="${s.category==='business'?-28:-21}" y="${s.category==='business'?-27:-24}" width="${s.category==='business'?56:42}" height="${s.category==='business'?54:48}" rx="7"/>${chair(s.category,state)}</g>`;
   }
   function diagram(){
     const m=model(),id=leg().aircraft,n=m.letters.length/2,w=n===2?118:id==='max8'?161:165;
-    const nose=m.nose*.75,exitRows=m.extra.filter(r=>r>(m.businessRows||0)+1);
+    const nose=m.nose*.64,exitRows=m.extra.filter(r=>r>(m.businessRows||0)+1);
     const x=i=>i<n?-38-(n-i-1)*47:38+(i-n)*47;
-    const y=r=>nose+78+(r-1)*53+exitRows.filter(e=>e<=r).length*27+
-      (m.businessRows?32+Math.min(r-1,m.businessRows)*20+(r>m.businessRows?45:0):0);
+    const y=r=>nose+70+(r-1)*48+exitRows.filter(e=>e<=r).length*27+
+      (m.businessRows?26+Math.min(r-1,m.businessRows)*17+(r>m.businessRows?38:0):0);
     const xBusiness=i=>[-102,-42,42,102][i];
     const columns=(letters,xx,yy)=>[...letters].map((c,i)=>`<text class="seat-col" x="${xx(i)}" y="${yy}">${c}</text>`).join('');
     const band=(yy,label)=>`<g class="cabin-divider" transform="translate(0 ${yy})"><path d="M-147 0h81m132 0h81"/><text y="3">${label}</text></g>`;
@@ -102,27 +106,27 @@ const cabine=(()=>{
     return Array.from({length:seatCount(search)},(_,i)=>{
       const s=find(assigned(i));
       return `<div class="person-row" data-active="${i===passenger}"><button type="button" data-seat-person="${i}" aria-pressed="${i===passenger}">
-        <b class="seat-badge">${s?s.id:'—'}</b><span><strong>${person(i)}</strong><small>${s?seatTypes[s.category].label+' · '+s.position:'Assento a escolher'}${i<p.infants?' · Com bebê de colo':''}</small>${s?'<small class="person-fee">'+cost(s.fee)+'</small>':''}</span></button>
+        <b class="seat-badge">${s?s.id:'—'}</b><span>${i===passenger?'<small class="person-active">Selecionando para</small>':''}<strong>${person(i)}</strong><small>${s?seatTypes[s.category].label+' · '+s.position:'Assento a escolher'}${i<p.infants?' · Com bebê de colo':''}</small>${s?'<small class="person-fee">'+cost(s.fee)+'</small>':''}</span></button>
         ${s?`<button type="button" class="seat-erase" data-seat-remove="${i}" aria-label="Remover ${s.id} de ${person(i)}">×</button>`:''}</div>`;
     }).join('');
   }
   function nextLabel(){
-    if(legIndex+1<bookingLegs(flight).length)return 'Escolher assentos do próximo voo';
-    return bookingLegs(flight).some(l=>l.seats?.some(Boolean))?'Continuar com a seleção':'Continuar sem escolher';
+    if(legIndex+1<bookingLegs(flight).length)return 'Próximo voo';
+    return bookingLegs(flight).some(l=>l.seats?.some(Boolean))?'Continuar':'Continuar sem escolher';
   }
   function side(){
     const p=partyFor(search),l=leg();
     return `<h2>Passageiros</h2><p class="side-leg">${l.from} → ${l.to} · ${l.departure} – ${arrivalLabel(l)}</p><div class="seat-roster">${roster()}</div>${p.infants?'<p class="seat-infants">Bebês de colo viajam sem assento próprio.</p>':''}
       <div class="seat-bill">${amount()}</div><button type="button" class="primary seat-next" data-seat-next>${nextLabel()} <i aria-hidden="true">→</i></button>
-      ${legIndex+1<bookingLegs(flight).length?'<button type="button" class="seat-later" data-seat-finish>Continuar para os dados dos passageiros</button>':''}<p class="seat-note">Você pode deixar lugares em aberto para depois, sem custo nesta etapa.</p>`;
+      ${legIndex+1<bookingLegs(flight).length?'<button type="button" class="seat-later" data-seat-finish>Escolher os demais assentos depois</button>':''}<p class="seat-note">Você pode deixar lugares em aberto para depois, sem custo nesta etapa.</p>`;
   }
   function page(){
     leaving=false;openCategory='extra';activate(0);
-    return `<div class="wrap sub seat-page">${symbols()}<header class="seat-heading"><div><a class="crumb" href="#voos">← Voltar aos voos</a><h1>Escolha seus assentos</h1></div></header>
+    return `<div class="wrap sub seat-page">${symbols()}<header class="seat-heading"><div><a class="crumb" href="#voos">← Voltar aos voos</a><h1>Escolha seus assentos</h1><p class="seat-subtitle">Selecione um lugar para cada passageiro e trecho da sua viagem.</p></div></header>
       <nav class="seat-legs" aria-label="Trechos da viagem">${legTabs()}</nav>
       <div class="seat-layout"><aside class="seat-catalog" aria-label="Categorias e disponibilidade">${categories()}</aside>
       <section class="seat-map-area" aria-label="Cabine da aeronave"><div class="map-header">${mapHeader()}</div>
-      <div class="seat-scroll" tabindex="0" aria-label="Role para percorrer a cabine. Nas poltronas, use as setas para navegar e Enter para escolher.">${diagram()}</div>
+      <div class="seat-scroll" tabindex="0" aria-label="Role para percorrer a cabine. Nas poltronas, use as setas para navegar e Enter para escolher.">${diagram()}</div><div class="seat-tooltip" aria-hidden="true" hidden></div>
       <div class="seat-inspector" role="status">Escolhendo para <strong>${person(passenger)}</strong></div></section>
       <aside class="seat-side" aria-label="Resumo da seleção">${side()}</aside></div>
       <dialog class="exit-check" aria-labelledby="exit-title"><form method="dialog"><h2 id="exit-title">Fileira de emergência</h2><p class="exit-context"></p><p>Para ocupar este assento, o passageiro precisa ter pelo menos 15 anos, compreender as instruções da tripulação e poder ajudar sem assistência ou responsabilidades que impeçam essa atuação.</p><div><button type="button" class="primary" data-seat-accept>Confirmar elegibilidade e escolher</button><button type="button" class="seat-later" data-seat-cancel>Escolher outro lugar</button></div></form></dialog></div>`;
@@ -130,6 +134,7 @@ const cabine=(()=>{
   function say(html){root().querySelector('.seat-inspector').innerHTML=html}
   function repaint(oldSeat,newSeat,focusSelector){
     const el=root(),list=el.querySelector('.seat-roster'),offset=list.scrollTop;
+    hideTooltip();el.querySelectorAll('[data-seat-leg]').forEach(b=>{b.querySelector('.leg-progress').textContent=legProgress(bookingLegs(flight)[Number(b.dataset.seatLeg)])});
     list.innerHTML=roster();list.scrollTop=offset;
     const bill=el.querySelector('.seat-bill'),value=amount();
     if(bill.innerHTML!==value){bill.innerHTML=value;bill.querySelector('.seat-grand').animate?.([{opacity:.55},{opacity:1}],180)}
@@ -140,13 +145,13 @@ const cabine=(()=>{
       if(s.id!==oldSeat && s.id!==newSeat)continue;
       g.setAttribute('class','seat-glyph '+s.category+' '+state+' seat-changed');
       g.setAttribute('aria-pressed',String(owner>=0));g.setAttribute('aria-label',glyphLabel(s,owner));
-      g.querySelector('title').innerHTML=glyphLabel(s,owner);g.querySelector('.upholstery').outerHTML=chair(s.category,state);
+      g.querySelector('.upholstery').outerHTML=chair(s.category,state);
     }
     if(focusSelector)el.querySelector(focusSelector)?.focus({preventScroll:true});
   }
   function switchLeg(i){
     if(legIndex===i)return;
-    activate(i);const el=root();
+    hideTooltip();activate(i);const el=root();
     el.querySelector('.seat-legs').innerHTML=legTabs();el.querySelector('.seat-catalog').innerHTML=categories();
     el.querySelector('.map-header').innerHTML=mapHeader();el.querySelector('.seat-side').innerHTML=side();
     const sc=el.querySelector('.seat-scroll');sc.innerHTML=diagram();sc.scrollTop=0;
@@ -211,5 +216,37 @@ const cabine=(()=>{
     if(!next)return;
     const target=root().querySelector('[data-chair="'+next.id+'"]');focusSeat(target);target.scrollIntoView({block:'nearest'});say(target.getAttribute('aria-label').replace(/&/g,'&amp;').replace(/</g,'&lt;'));
   }
+  function hideTooltip(){
+    const tip=root()?.querySelector('.seat-tooltip');if(tip)tip.hidden=true;
+  }
+  function showTooltip(g){
+    const el=root(),s=find(g.dataset.chair);if(!el||!s)return;
+    const area=el.querySelector('.seat-map-area'),tip=el.querySelector('.seat-tooltip'),sc=el.querySelector('.seat-scroll');
+    const owner=(leg().seats||[]).indexOf(s.id);
+    const status=owner>=0?'Selecionado · '+cost(s.fee):s.state!=='available'?stateNames[s.state]:s.exit&&!exitEligible(search,passenger)?'Indisponível para este passageiro':cost(s.fee);
+    tip.replaceChildren();const heading=document.createElement('strong'),detail=document.createElement('span');
+    heading.textContent=s.id+' · '+s.position;detail.textContent=seatTypes[s.category].label+' · '+status;
+    tip.append(heading,detail);tip.hidden=false;
+    const a=area.getBoundingClientRect(),b=g.getBoundingClientRect(),v=sc.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+    if(b.bottom<v.top||b.top>v.bottom){hideTooltip();return}
+    tip.style.left=Math.max(6,Math.min(a.width-w-8,b.left-a.left+(b.width-w)/2))+'px';
+    const above=b.top-a.top-h-7;
+    tip.style.top=(above>=v.top-a.top?above:Math.min(b.bottom-a.top+7,v.bottom-a.top-h))+'px';
+  }
+  document.addEventListener('pointerover',e=>{
+    if(e.pointerType==='touch')return;
+    const g=e.target.closest?.('.seat-page [data-chair]');
+    if(g&&!g.contains(e.relatedTarget))showTooltip(g);
+  });
+  document.addEventListener('pointerout',e=>{
+    const g=e.target.closest?.('.seat-page [data-chair]');
+    if(g&&!g.contains(e.relatedTarget))hideTooltip();
+  });
+  document.addEventListener('focusin',e=>{
+    const g=e.target.closest?.('.seat-page [data-chair]');
+    if(g?.matches(':focus-visible'))showTooltip(g);
+  });
+  document.addEventListener('focusout',e=>{if(e.target.closest?.('.seat-page [data-chair]'))hideTooltip()});
+  document.addEventListener('scroll',e=>{if(e.target.closest?.('.seat-page'))hideTooltip()},true);
   return {page,click,key};
 })();
