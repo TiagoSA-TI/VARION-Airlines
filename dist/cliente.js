@@ -3,9 +3,9 @@ const cliente = (() => {
   const select = (label,key,options,value) => '<label class="formfield">'+label+'<select name="'+key+'">'+options.map(s=>'<option '+(s===value?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>';
   const button = (text,href,cls='secondary') => '<a class="'+cls+'" href="#'+href+'">'+text+'</a>';
   const message = '<p class="error" data-account-status role="status"></p>';
-  const routes = ['passageiros','revisao','buscar'];
+  const routes = ['passageiros','revisao','buscar','club'];
   function suffix(ret) { return routes.includes(ret)?'/'+ret:''; }
-  function next(ret) { go(ret==='buscar' || (routes.includes(ret) && flight)?ret:'conta'); }
+  function next(ret) { go(ret==='club' || ret==='buscar' || (routes.includes(ret) && flight)?ret:'conta'); }
   function header(page) {
     const tail=suffix(page);
     const links=document.querySelector('.account-links'), signedIn=Boolean(contas.current()) || tecnologia.active();
@@ -56,7 +56,7 @@ const cliente = (() => {
         ${form}
         <p class="auth-register">${login?'Primeira vez na VARION? '+button('Criar conta','conta/criar'+tail,'auth-link'):button('Já tenho acesso','conta/acessar'+tail,'auth-link')}</p>
         ${examples}
-        ${button(tail?(ret==='buscar'?'Voltar à busca':'Voltar à reserva'):'Voltar ao início',tail?ret:'inicio','auth-back')}
+        ${button(tail?(ret==='club'?'Voltar ao Club':ret==='buscar'?'Voltar à busca':'Voltar à reserva'):'Voltar ao início',tail?ret:'inicio','auth-back')}
       </section>
     </div>`;
   }
@@ -70,7 +70,7 @@ const cliente = (() => {
       '<div class="account-layout"><aside class="account-cover"><span>Seu benefício</span><h2>'+ (contas.available(p)?'5% na primeira compra.':'Boas-vindas utilizado.')+'</h2><p>'+ (contas.available(p)?'Válido nas passagens elegíveis. Assentos e traslados são calculados à parte.':'Consulte suas viagens para rever as condições de cada reserva.')+'</p>'+button('Buscar um voo','buscar')+'</aside><div class="account-trips">'+(p.demo==='emvoo'?'<p class="note">Cenário de apresentação fixado durante o voo.</p>':'')+(p.demo?'<p><strong>Saldo de milhas</strong> · '+contas.mileBalance(p)+'</p>':'')+'<h2>Próximas viagens e em andamento</h2>'+tripList(list.filter(r=>!past(r)))+'<h2>Histórico</h2>'+tripList(list.filter(past))+'</div></div>'+
       '<div class="account-tools"><details><summary>Perfil e preferências</summary><form data-account="profile">'+select('Nome fictício','name',contas.names,p.name)+select('Preferência de assento','preference',['Sem preferência','Janela','Corredor'],p.preference)+'<p>Identificador · '+esc(p.id)+'</p><button class="primary">Salvar perfil</button>'+message+'</form></details>'+
       '<details id="claim"><summary>Vincular uma reserva de visitante</summary><form data-account="claim">'+field('Código da reserva','code','text','','maxlength="6"')+field('Último sobrenome fictício do passageiro','last','text')+'<button class="primary">Vincular à minha conta</button>'+message+'</form></details>'+
-      '<details><summary>Serviços em preparação</summary><p>Varion Club · Pontos, Indique e Ganhe e assinaturas Start, Plus e Premium.</p>'+(p.clubPreview?'<p>Perfil demonstrativo preparado para a assinatura Premium.</p>':'')+'<p>Check-in digital, cartão de embarque e rastreamento de bagagens estarão disponíveis em etapas futuras.</p></details></div>'+
+      '<details><summary>Varion Club</summary><p>'+(club.active(p)?'Seu plano: '+club.active(p):'Conheça os planos de assinatura e benefícios.')+'</p><p><a href="#club">Acessar Varion Club →</a></p></details><details><summary>Serviços em preparação</summary><p>Check-in digital, cartão de embarque e rastreamento de bagagens estarão disponíveis em etapas futuras.</p></details></div>'+
       '<div class="actions"><button class="secondary" data-logout>Sair da conta</button>'+(p.demo?'<button class="link" data-reset>Restaurar este perfil demonstrativo</button>':'')+'</div>'+message);
   }
   function page(mode,ret) {
