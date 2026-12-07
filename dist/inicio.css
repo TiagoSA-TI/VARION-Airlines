@@ -526,3 +526,10 @@ a.flight-miles {color:var(--purple);text-decoration:underline;text-underline-off
   :is(#hotel-form,#pkg-form) .trip-field:has(input[type=date]) {padding-left:10px}
   .trip-field:has(input[type=date])>.ico {display:none}
 }
+@media(max-width:360px){
+  .bar {gap:4px}
+  .bar .brand {gap:3px}
+  .bar .brand img:first-child {width:23px}
+  .bar .brand img:nth-child(2) {width:62px}
+  .bar .region-trigger {padding-inline:6px;gap:4px}
+}
