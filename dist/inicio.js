@@ -4,7 +4,7 @@ const campaigns = [
   {theme:'carnaval', label:'Carnaval em Belo Horizonte', title:'A folia começa no embarque.', copy:'Voe para Confins. O bloco te espera.', image:'campanha-carnaval-bh.webp', mobileImage:'campanha-carnaval-bh-mobile.webp', action:'Buscar voos para BH', destination:'CNF'},
   {theme:'festival', label:'Rock in Rio', title:'Cante até o último bis.', copy:'Voe para o Rio e viva o festival de perto.', image:'campanha-rock-in-rio.webp', mobileImage:'campanha-rock-in-rio-mobile.webp', action:'Buscar voos para o Rio', destination:'GIG'},
   {theme:'festas', label:'Festas de fim de ano', title:'Tem abraço te esperando.', copy:'Passe as festas em Buenos Aires com quem faz falta.', image:'buenos-aires.webp', action:'Buscar voos para Buenos Aires', destination:'EZE'},
-  {theme:'club', label:'Varion Club · Em breve', title:'Viajar vai render pontos.', copy:'Conheça o programa de fidelidade da VARION.', image:'cabine-executiva.webp', action:'Conhecer o Club', href:'#club'},
+  {theme:'club', label:'Varion Club · Fidelidade', title:'Viaje mais. Ganhe mais.', copy:'Acumule pontos, aproveite descontos e descubra vantagens exclusivas a cada viagem.', action:'Conhecer o Club', href:'#club'},
   {theme:'pacotes', label:'Voo + hotel', title:'Férias em um só lugar.', copy:'Combine passagem e hospedagem na mesma viagem.', image:'recife.jpg', action:'Explorar pacotes', href:'#buscar/pacotes'}
 ];
 const modes = {
@@ -33,9 +33,9 @@ function campaignPanel(){
     : `<a class="campaign-action" href="${c.href}">${label}</a>`;
   const mobileSource=c.mobileImage?`<source media="(max-width: 680px)" srcset="assets/${c.mobileImage}">`:'';
   return `<article class="campaign-sheet" data-theme="${c.theme}">
-    <picture class="campaign-visual" aria-hidden="true">
+    ${c.theme==='club'?'<div class="club-campaign-art" aria-hidden="true"><div class="club-campaign-deck"><div class="club-campaign-card back"></div><div class="club-campaign-card front"><div class="club-campaign-brand"><img src="assets/marca.png" alt=""><span>VARION CLUB</span></div><strong>Além do destino.</strong><small>FIDELIDADE VARION</small></div></div><div class="club-campaign-reward">'+icon('ticket')+'<span><b>Até 2 pontos por real</b><small>Club + Mastercard</small></span></div></div>':`<picture class="campaign-visual" aria-hidden="true">
       ${mobileSource}<img src="assets/${c.image}" alt="" ${campaignIndex===0?'fetchpriority="high"':''} draggable="false">
-    </picture>
+    </picture>`}
     <div class="campaign-story"><small>${c.label}</small><h2>${c.title}</h2><p>${c.copy}</p>${action}</div>
   </article>`;
 }
@@ -192,8 +192,8 @@ function journeyServices(){
       </a>
       <a class="journey-tile" href="#club">
         <span class="shortcut-icon">${icon('ticket')}</span>
-        <div><h3><span>Varion Club</span> <small class="journey-status">Em breve</small></h3>
-          <p>Conheça o futuro programa de pontos e recompensas.</p>
+        <div><h3>Varion Club</h3>
+          <p>Acumule pontos e aproveite descontos e recompensas exclusivas.</p>
         </div>${icon('chevronRight')}
       </a>
     </div>
@@ -232,8 +232,7 @@ function home(mode){
 }
 function futureService(page,part){
   const content={
-    'check-in':['Check-in digital','O check-in estará disponível em uma próxima etapa.','Já tem uma reserva?','Consulte seus passageiros, trechos e horários usando o código da reserva.','Consultar minha viagem','#reservas'],
-    club:['Varion Club','O futuro programa de fidelidade da VARION.','Pontos e recompensas','As modalidades Start, Plus e Premium estão em preparação. Os planos gratuitos Family, Duo e Student já estão disponíveis.','Ver os planos gratuitos','#beneficios']
+    'check-in':['Check-in digital','O check-in estará disponível em uma próxima etapa.','Já tem uma reserva?','Consulte seus passageiros, trechos e horários usando o código da reserva.','Consultar minha viagem','#reservas']
   }[page];
   const [title,lead,heading,copy,action,href]=content;
   return section(title,lead,`<div class="future-service"><small>Em breve</small><h2>${heading}</h2><p>${copy}</p><a class="primary" href="${href}">${action} →</a></div>`,true);
