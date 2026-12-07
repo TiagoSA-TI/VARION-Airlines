@@ -46,7 +46,7 @@ const section=(title,lead,body,narrow=false)=>'<div class="wrap sub'+(narrow?' n
 const field=(label,name,type,val='',props='')=>'<label class="formfield">'+label+'<input required name="'+name+'" type="'+type+'" value="'+esc(val)+'" '+props+'></label>';
 const lookupForm=()=>'<form id="lookupform" class="lookupform"><label class="formfield">Código da reserva<input name="code" placeholder="Ex.: VR7K3P" maxlength="12" required autocapitalize="characters" spellcheck="false" autocomplete="off"></label><label class="formfield">Último sobrenome fictício<input name="last" placeholder="Dispensado para traslado avulso" maxlength="90" autocomplete="off"></label><button class="primary">'+icon('search')+' Consultar reserva</button></form><p id="lookup-status" class="error" role="status"></p>';
 const rows = items=>'<dl class="facts">'+items.map(([title,value,cls])=>'<div class="'+(cls||'')+'"><dt>'+title+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
-function summary(q,f,names=[],savedExtra,savedBenefit,savedTransport,savedWelcome,savedBaggage) {
+function summary(q,f,names=[],savedExtra,savedBenefit,savedTransport,savedWelcome,savedBaggage,compact=false) {
  const ground=savedTransport===undefined?transporte.selected(q,f):savedTransport;
  const groundPrice=transporteCore.quote(ground);
  const baggage=savedBaggage??bagagem.selected(q,f);
@@ -68,15 +68,38 @@ function summary(q,f,names=[],savedExtra,savedBenefit,savedTransport,savedWelcom
  if(baggage.length)prices.push(['Bagagem despachada extra',money(baggagePrice/100)]);
  if(ground.length)prices.push(...transporte.priceRows(ground));
  prices.push(['Total da viagem',money((Math.round(total*100)-welcome+groundPrice.total+baggagePrice)/100),'total']);
- return details+beneficios.detalhe(beneficio)+bagagem.details(baggage,names,q)+transporte.details(ground,names)+rows(prices);
+ const extras=bagagem.details(baggage,names,q)+transporte.details(ground,names);
+ if(compact){
+   const trips=legs.map((l,i)=>'<div class="passenger-trip"><span>'+legDirection(f,i)+' · '+esc(dateText(l.date||q.date))+'</span><strong>'+esc(l.from)+' '+icon('arrowRight')+' '+esc(l.to)+'</strong><small>'+esc(l.departure)+' – '+esc(arrivalLabel(l))+' · '+esc(l.fare||'Econômica')+'</small></div>').join('');
+   return '<div class="passenger-trips">'+trips+'</div>'+beneficios.detalhe(beneficio)+rows(prices)+'<details class="passenger-summary-details"><summary>Detalhes dos voos e serviços</summary>'+details+extras+'</details>';
+ }
+ return details+beneficios.detalhe(beneficio)+extras+rows(prices);
+}
+function passengerSummary(names){return summary(search,flight,names,undefined,undefined,undefined,undefined,undefined,true)}
+function refreshPassengerSummary(){
+ const el=main.querySelector('.passenger-page [data-benefit-summary]'),form=main.querySelector('#passengerform');
+ if(!el||!form)return;
+ const open=el.querySelector('details.passenger-summary-details')?.open;
+ el.innerHTML=passengerSummary(Array.from({length:search.count},(_,i)=>form.elements['name'+i].value));
+ if(open)el.querySelector('details.passenger-summary-details').open=true;
 }
 function passengerForm(){
- const names=Array.from({length:search.count},(_,i)=>{
-   const selected=draft?.names[i] || (i===0 && contas.current()?.name) || contas.names[i%contas.names.length];
+ const selectedNames=Array.from({length:search.count},(_,i)=>draft?.names[i] || (i===0 && contas.current()?.name) || contas.names[i%contas.names.length]);
+ const names=selectedNames.map((selected,i)=>{
    const choices=[...new Set([selected,...contas.names])];
-   return '<label class="formfield">Nome fictício · '+travelerTitle(search,i)+'<select name="name'+i+'">'+choices.map(n=>'<option '+(n===selected?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>';
+   const seatsInfo=i<seatCount(search)?bookingLegs(flight).map((l,j)=>`<span class="passenger-seat-chip">${esc(l.from)}–${esc(l.to)} <b>${esc(l.seats?.[i])||'A definir'}</b></span>`).join(''):'<span class="passenger-seat-chip">Sem assento próprio</span>';
+   return `<div class="passenger-person"><div class="passenger-person-heading"><span class="passenger-person-icon">${icon('people')}</span><div><strong>${esc(travelerTitle(search,i))}</strong><small>Passageiro ${i+1} de ${search.count}</small></div></div><label class="formfield">Nome do passageiro<select name="name${i}" required>${choices.map(n=>'<option '+(n===selected?'selected':'')+'>'+esc(n)+'</option>').join('')}</select></label><div class="passenger-seat-line"><small>Assentos</small><div>${seatsInfo}</div></div></div>`;
  }).join('');
- return section('Dados dos passageiros','Use os nomes fictícios sugeridos e um endereço de exemplo.',cliente.checkout('passageiros')+'<div class="split"><form class="panel" id="passengerform"><h2>Quem vai viajar?</h2>'+names+beneficios.declaracao(search)+field('E-mail de contato','email','email',draft?.email || (contas.current()?contas.contact(contas.current()):'visitante@example.com'),'pattern="[^@ ]+@example[.]com" title="Use um endereço fictício terminado em @example.com" maxlength="120"')+'<div class="actions"><button class="primary">Revisar viagem</button><a class="link" href="#assentos">Alterar assentos</a></div></form><aside class="panel"><h2>Resumo da viagem</h2><div data-benefit-summary aria-live="polite">'+summary(search,flight)+'</div></aside></div>')
+ const email=draft?.email || (contas.current()?contas.contact(contas.current()):'visitante@example.com');
+ return `<div class="wrap sub passenger-page"><a class="crumb passenger-back" href="#assentos">${icon('chevronLeft')} Voltar aos assentos</a>
+ <div class="passenger-heading"><div><h1>Dados dos passageiros</h1><p>Confira quem vai viajar e informe o contato da reserva.</p></div><nav class="passenger-steps" aria-label="Etapas da compra"><a href="#assentos"><i>✓</i> Assentos</a><span aria-current="step"><i>2</i> Passageiros</span><span><i>3</i> Revisão</span><span><i>4</i> Pagamento</span></nav></div>
+ ${cliente.checkout('passageiros')}
+ <div class="passenger-layout"><form id="passengerform" class="passenger-form">
+ <section class="passenger-card"><div class="passenger-card-title"><h2>Quem vai viajar?</h2><p>Selecione um nome de exemplo para cada passageiro.</p></div><div class="passenger-person-list">${names}</div><a class="passenger-edit" href="#assentos">Alterar assentos ${icon('arrowRight')}</a></section>
+ <section class="passenger-card passenger-contact"><div class="passenger-card-title"><h2>Dados de contato</h2><p>O contato será associado à sua reserva.</p></div>${field('E-mail de contato','email','email',email,'pattern="[^@ ]+@example[.]com" title="Use um endereço de exemplo terminado em @example.com" maxlength="120" autocomplete="off"')}<small class="passenger-hint">Utilize um endereço terminado em @example.com.</small></section>
+ <section class="passenger-card passenger-benefit"><h2>Benefícios da viagem</h2>${beneficios.declaracao(search)}</section>
+ <div class="passenger-form-actions"><a class="passenger-edit" href="#assentos">${icon('chevronLeft')} Voltar</a><button class="primary" type="submit">Revisar viagem ${icon('arrowRight')}</button></div></form>
+ <aside class="passenger-card passenger-summary"><div class="passenger-card-title"><h2>Resumo da viagem</h2><p>Confira seus voos e valores.</p></div><div data-benefit-summary aria-live="polite">${passengerSummary(selectedNames)}</div><button class="primary passenger-review-button" type="submit" form="passengerform">Revisar viagem ${icon('arrowRight')}</button></aside></div></div>`;
 }
 function review(){
  const {names,email}=draft;
@@ -197,6 +220,7 @@ main.addEventListener('change',e=>{
    draft={names:Array.from({length:search.count},(_,i)=>form.elements['name'+i].value),email:form.elements.email.value};
    saveSelection();
   }
+  if(e.target.matches('select[name^="name"]'))refreshPassengerSummary();
  }
  const baggageChanged=bagagem.change(e,search,flight);
  if(baggageChanged || transporte.changeIntegrated(e)){
@@ -210,7 +234,7 @@ main.addEventListener('change',e=>{
   search.students=Array.from(main.querySelectorAll('[data-student]:checked'),input=>input.dataset.student);
   remember();setPlanFromResults();saveSelection();
   const resumo=main.querySelector('[data-benefit-summary]');
-  if(resumo){resumo.innerHTML=summary(search,flight);return}
+  if(resumo){if(resumo.closest('.passenger-page'))refreshPassengerSummary();else resumo.innerHTML=summary(search,flight,draft?.names||[]);return}
   const back=location.hash==='#voos/volta' && search.round && !!outbound;
   const atualizado=document.createElement('div');
   atualizado.innerHTML=results(back);

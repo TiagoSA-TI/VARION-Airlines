@@ -26,6 +26,10 @@ const cliente = (() => {
   }
   function checkout(page) {
     const p=contas.current();
+    if(page==='passageiros'){
+      if(p)return '<div class="identity passenger-identity"><div class="passenger-identity-text"><span class="passenger-person-icon">'+icon('people')+'</span><div><strong>'+esc(p.name)+'</strong><small>Conta conectada · '+esc(contas.contact(p))+'</small></div></div></div>';
+      return '<div class="identity passenger-identity"><div class="passenger-identity-text"><span class="passenger-person-icon">'+icon('people')+'</span><div><strong>Já tem uma conta VARION?</strong><small>Entre para aproveitar os benefícios disponíveis.</small></div></div><div class="passenger-identity-actions">'+button('Fazer login','conta/acessar'+suffix(page),'primary')+'<button type="button" class="passenger-guest" data-guest>Continuar como visitante</button></div></div>';
+    }
     if (p) return '<div class="identity"><strong>'+esc(p.name)+'</strong><span>Conta conectada · '+esc(contas.contact(p))+'</span></div>';
     const tail=suffix(page);
     return '<div class="identity"><h2>Como quer viajar?</h2><p>Entre para usar o benefício de boas-vindas ou siga como visitante.</p><div class="actions">'+button('Acessar conta','conta/acessar'+tail)+button('Criar conta','conta/criar'+tail)+'<button type="button" class="link" data-guest>Continuar como visitante</button></div></div>';
