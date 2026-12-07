@@ -12,6 +12,12 @@ const hoteis = (() => {
     ['Buenos Aires','buenos-aires.webp',270,['Casa San Telmo','Hotel Jardín Palermo','Suites del Puerto']],
     ['Santiago','santiago.webp',310,['Casa del Parque','Hotel Jardín Andino','Suites Cordillera']]
   ];
+  function options(code){
+    const index=destinations.findIndex(([name])=>name===city(code));
+    if(index<0)return [];
+    const [,,base,names]=destinations[index];
+    return names.map((name,i)=>({name,rate:base+[0,85,210][i],image:`assets/hoteis/${index}-${i}.webp`}));
+  }
   function day(offset, base){
     const date=base?new Date(base+'T12:00:00'):new Date();
     date.setDate(date.getDate()+offset);
@@ -61,5 +67,5 @@ const hoteis = (() => {
       results.querySelector('h3').focus();
     };
   }
-  return {form,mount};
+  return {form,mount,options};
 })();

@@ -2,6 +2,17 @@
 // Keys are the original interface copy. Proper names, account identifiers and
 // airport codes keep their original spelling.
 const esMessages = {
+"Monte seu pacote de viagem":"Arma tu paquete de viaje",
+"Combine voos de ida e volta com a hospedagem no destino.":"Combina vuelos de ida y vuelta con alojamiento en tu destino.",
+"Buscar pacotes":"Buscar paquetes",
+"Viajantes":"Viajeros",
+"Quartos":"Habitaciones",
+"Parceria simulada com a CVC para o projeto integrador.":"Alianza simulada con CVC para el proyecto académico.",
+"Pacotes para":"Paquetes para",
+"Total do pacote":"Total del paquete",
+"Detalhes do pacote":"Detalles del paquete",
+"Nenhum pacote disponível para este período. Experimente outras datas ou outro destino.":"No hay paquetes disponibles para este período. Prueba otras fechas u otro destino.",
+
   "Hospedagens e fotos ilustrativas":"Alojamientos y fotos ilustrativos",
   "Encontre sua hospedagem":"Encuentra tu alojamiento",
   "Buscar hotéis":"Buscar hoteles",

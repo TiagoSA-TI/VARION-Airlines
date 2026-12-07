@@ -5,7 +5,7 @@ const campaigns = [
   {theme:'festival', label:'Rock in Rio', title:'Cante até o último bis.', copy:'Voe para o Rio e viva o festival de perto.', image:'campanha-rock-in-rio.webp', mobileImage:'campanha-rock-in-rio-mobile.webp', action:'Buscar voos para o Rio', destination:'GIG'},
   {theme:'festas', label:'Festas de fim de ano', title:'Tem abraço te esperando.', copy:'Passe as festas em Buenos Aires com quem faz falta.', image:'buenos-aires.webp', action:'Buscar voos para Buenos Aires', destination:'EZE'},
   {theme:'club', label:'Varion Club · Em breve', title:'Viajar vai render pontos.', copy:'Conheça o programa de fidelidade da VARION.', image:'cabine-executiva.webp', action:'Conhecer o Club', href:'#club'},
-  {theme:'pacotes', label:'Voo + hotel · Em breve', title:'Férias em um só lugar.', copy:'Combine passagem e hospedagem na mesma viagem.', image:'recife.jpg', action:'Explorar pacotes', href:'#buscar/pacotes'}
+  {theme:'pacotes', label:'Voo + hotel', title:'Férias em um só lugar.', copy:'Combine passagem e hospedagem na mesma viagem.', image:'recife.jpg', action:'Explorar pacotes', href:'#buscar/pacotes'}
 ];
 const modes = {
   voos:{name:'Voos', icon:'fly'}, hoteis:{name:'Hotéis', icon:'hotel'},
@@ -22,10 +22,7 @@ function booking(mode){
   let content;
   if(selected==='voos') content=searchForm();
   else if(selected==='hoteis') content=hoteis.form();
-  else content=`<div class="planned-search"><div><small>Disponível em breve</small>
-    <h3>Passagem e hotel na mesma viagem</h3>
-    <p>Escolha entre montar seu próprio pacote e explorar pacotes prontos, com integração simulada à CVC.</p></div>
-    <a class="secondary" href="#destinos">Explorar destinos →</a></div>`;
+  else content=pacotes.form();
   return `<div class="mode-links" aria-label="Modalidades de viagem" role="group">${links}</div>${content}`;
 }
 function campaignPanel(){

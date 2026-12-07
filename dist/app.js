@@ -167,6 +167,7 @@ function render(){
  default:main.innerHTML=home(page==='buscar'?code:'voos');break
  }
  hoteis.mount();
+ pacotes.mount();
  mountCampaigns();
  observePlanner();
  const groundForm=main.querySelector('#groundform');if(groundForm){

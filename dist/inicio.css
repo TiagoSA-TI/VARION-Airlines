@@ -473,3 +473,26 @@ a.flight-miles {color:var(--purple);text-decoration:underline;text-underline-off
 #hotel-results h3:focus { outline:none; }
 .hotel-cover,.hotel-search form { animation:hotel-arrive .28s ease-out; }
 @keyframes hotel-arrive { from { opacity:.35; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+.pkg {padding:clamp(14px,2.3vw,28px)}
+.pkg-head {display:flex;align-items:stretch;background:#edf3f8;border-radius:14px;overflow:hidden;color:#162b49}
+.pkg-head>div {flex:1;padding:clamp(17px,2.3vw,28px);align-self:center}
+.pkg-partner {font-weight:800;letter-spacing:.04em;font-size:.84rem}
+.pkg-partner b {color:#76668b;margin:0 5px}
+.pkg-head h2 {font-size:clamp(1.45rem,3vw,2.3rem);line-height:1.12;margin:8px 0}
+.pkg-head p {margin:0}.pkg-head img {width:32%;object-fit:cover;max-height:165px}
+.pkg-route,.pkg-bottom {display:grid;gap:12px;margin-top:18px;align-items:end}
+.pkg-route {grid-template-columns:1.3fr 1.3fr 1fr 1fr}
+.pkg-bottom {grid-template-columns:minmax(90px,140px) minmax(85px,130px) 1fr auto}
+.pkg form label {display:grid;gap:5px;font-size:.84rem;font-weight:700;min-width:0}
+.pkg select,.pkg input[type=date] {width:100%;min-width:0;height:46px;padding:0 10px;border:1px solid #cacbd4;border-radius:9px;background:white}
+.pkg form .pkg-miles {display:flex;align-items:center;align-self:center}
+.pkg-bottom button {grid-column:4;min-height:46px;justify-content:center}
+.pkg-note {display:block;margin-top:12px;color:var(--muted)}
+#pkg-results section,.pkg-empty {border-top:1px solid var(--line);margin-top:18px;padding-top:18px}
+#pkg-results h3 {margin:0;outline:none}#pkg-results section>p {margin:4px 0 14px}
+#pkg-results .hotel-price {margin-top:12px}
+#pkg-results dl {display:grid;grid-template-columns:auto 1fr;gap:5px 8px}
+#pkg-results dd {margin:0;text-align:right}
+@media(max-width:760px){.pkg-route,.pkg-bottom{grid-template-columns:repeat(2,minmax(0,1fr))}.pkg-bottom button,.pkg form .pkg-miles{grid-column:1/-1}.pkg-head img{width:24%}}
+@media(max-width:500px){.pkg-route label:nth-child(-n+2){grid-column:1/-1}.pkg-head img{display:none}}
