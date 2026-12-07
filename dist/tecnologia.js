@@ -16,14 +16,26 @@ const tecnologia = (() => {
   let presenting = false;
   let demonstrating = false;
   let cursorTimer;
+  const idleShield = host.querySelector('.canva-idle-shield');
+  const returnButton = document.querySelector('[data-return-slides]');
+  const controls = actions.querySelector('summary');
 
   function showSlideCursor() {
     clearTimeout(cursorTimer);
     screen.classList.remove('canva-cursor-idle');
-    if (presenting && mousePresentation.matches) {
-      // Pointer events inside Canva do not bubble up to the host page.
-      cursorTimer = setTimeout(() => screen.classList.add('canva-cursor-idle'), 2500);
+    if (presenting && mousePresentation.matches && !actions.open) {
+      // A cross-origin iframe cannot report its pointer activity to this page.
+      // Use a separate shield instead of disabling the iframe itself.
+      cursorTimer = setTimeout(() => {
+        if (presenting && !actions.open && !actions.matches(':hover')) {
+          screen.classList.add('canva-cursor-idle');
+        }
+      }, 2500);
     }
+  }
+
+  function focusControls() {
+    if (presenting) controls.focus({ preventScroll: true });
   }
 
   function enterPresentation() {
@@ -37,7 +49,7 @@ const tecnologia = (() => {
   }
 
   function leaveFullscreen() {
-    if (stage.contains(document.fullscreenElement)) {
+    if (document.fullscreenElement && stage.contains(document.fullscreenElement)) {
       document.exitFullscreen().catch(() => {
         // A browser exit may already be in progress.
       });
@@ -54,6 +66,7 @@ const tecnologia = (() => {
     host.hidden = !show;
     content.hidden = show;
     actions.hidden = !presenting;
+    returnButton.hidden = show || !demonstrating || !frame;
     if (!presenting) {
       actions.open = false;
       leaveFullscreen();
@@ -63,7 +76,7 @@ const tecnologia = (() => {
       document.title = 'Apresentação final | VARION Airlines';
       window.scrollTo(0, 0);
       if (!presenting) present.focus({ preventScroll: true });
-      else if (!wasPresenting) frame.focus({ preventScroll: true });
+      else if (!wasPresenting) frame?.focus({ preventScroll: true });
     }
     return show;
   }
@@ -101,6 +114,8 @@ const tecnologia = (() => {
     frame?.remove();
     frame = undefined;
     demonstrating = false;
+    returnButton.hidden = true;
+    clearTimeout(cursorTimer);
     go('conta/acessar');
   }
 
@@ -112,8 +127,41 @@ const tecnologia = (() => {
   });
 
   screen.addEventListener('pointerenter', showSlideCursor);
-  screen.addEventListener('pointermove', showSlideCursor);
+  screen.addEventListener('pointermove', event => {
+    if (event.target !== idleShield || event.movementX || event.movementY) showSlideCursor();
+  });
   screen.addEventListener('pointerdown', showSlideCursor);
+
+  // Motion wakes the transparent shield. A deliberate click also wakes it,
+  // without sending an accidental click to the slide underneath.
+  idleShield.addEventListener('pointermove', event => {
+    if (event.movementX || event.movementY) showSlideCursor();
+  });
+  idleShield.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    showSlideCursor();
+  });
+  actions.addEventListener('pointerenter', () => {
+    clearTimeout(cursorTimer);
+    screen.classList.remove('canva-cursor-idle');
+    focusControls();
+  });
+  actions.addEventListener('pointerleave', () => {
+    if (!actions.open && document.activeElement === controls) {
+      frame?.focus({ preventScroll: true });
+    }
+    showSlideCursor();
+  });
+  actions.addEventListener('toggle', () => {
+    if (presenting && !actions.open && !actions.matches(':hover') && actions.contains(document.activeElement)) {
+      frame?.focus({ preventScroll: true });
+    }
+    showSlideCursor();
+  });
+  screen.addEventListener('pointerenter', () => {
+    if (actions.open) actions.open = false;
+  });
+  returnButton.addEventListener('click', enterPresentation);
 
   stage.addEventListener('fullscreenchange', () => {
     if (location.hash !== fullPage) {
@@ -121,7 +169,7 @@ const tecnologia = (() => {
     } else if (!document.fullscreenElement) {
       location.replace(overview);
     } else if (document.fullscreenElement === stage) {
-      frame.focus({ preventScroll: true });
+      frame?.focus({ preventScroll: true });
     }
   });
 
@@ -147,7 +195,7 @@ const tecnologia = (() => {
       event.preventDefault();
       enterPresentation();
     }
-  });
+  }, true);
 
   return { route, access, exit, active: () => Boolean(frame) };
 })();
