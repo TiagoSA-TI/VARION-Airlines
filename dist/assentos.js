@@ -88,7 +88,7 @@ const cabine=(()=>{
   }
   function nextLabel(){
     if(legIndex+1<bookingLegs(flight).length)return 'Próximo voo';
-    return bookingLegs(flight).some(l=>l.seats?.some(Boolean))?'Continuar':'Continuar sem escolher';
+    return 'Continuar para bagagem e transporte';
   }
   function side(){
     const p=partyFor(search),l=leg();
@@ -176,8 +176,9 @@ const cabine=(()=>{
     saveSeat(passenger,s);
   }
   function finish(){
-    if(leaving)return;leaving=true;const el=root();el.classList.add('seat-leaving');
-    setTimeout(()=>{if(root()===el)go('adicionais')},110);
+    if(leaving)return;
+    leaving=true;
+    go('adicionais');
   }
   function click(e){
     const btn=e.target.closest('button,[data-chair]');if(!btn||!btn.closest('.seat-page'))return;
@@ -195,7 +196,7 @@ const cabine=(()=>{
     if(btn.hasAttribute('data-seat-person')){passenger=Number(btn.dataset.seatPerson);repaint(null,null,'[data-seat-person="'+passenger+'"]');say('Escolhendo para <strong>'+person(passenger)+'</strong>');return}
     if(btn.hasAttribute('data-seat-remove')){saveSeat(Number(btn.dataset.seatRemove),null);return}
     if(btn.hasAttribute('data-seat-next')&&legIndex+1<bookingLegs(flight).length){switchLeg(legIndex+1);return}
-    if(btn.hasAttribute('data-seat-next')||btn.hasAttribute('data-seat-finish'))finish();
+    if(btn.hasAttribute('data-seat-next')||btn.hasAttribute('data-seat-finish')){e.preventDefault();finish();return}
   }
   function focusSeat(g){
     root().querySelector('[data-chair][tabindex="0"]')?.setAttribute('tabindex','-1');g.setAttribute('tabindex','0');g.focus({preventScroll:true});
