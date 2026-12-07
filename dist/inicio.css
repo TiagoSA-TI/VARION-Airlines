@@ -134,7 +134,7 @@ header { position:sticky; top:0; z-index:7; border-color:#e1e4e9; }
 .campaign-navigation button,.campaign-controls [data-campaign-playback] { width:44px; height:44px; border-radius:8px; }
 .campaign-navigation button:hover,.campaign-controls [data-campaign-playback]:hover { color:var(--purple); background:#f5f0fa; }
 .campaign-controls .ico { width:18px; height:18px; pointer-events:none; }
-.trip-shortcuts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.trip-shortcuts { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; }
 .trip-shortcuts a {
   display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px;
   min-height:72px; padding:12px; border:1px solid #e5e1ec; border-radius:12px;
