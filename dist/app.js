@@ -148,7 +148,8 @@ function render(){
  if(['voos','assentos','passageiros','revisao'].includes(page) && !validQuery(search)){location.replace('#buscar');return}
  switch(page){
  case 'conta':main.innerHTML=cliente.page(code,groundRoute);break;
- case 'check-in':case 'club':main.innerHTML=futureService(page,code);break;
+ case 'check-in':main.innerHTML=futureService(page,code);break;
+ case 'club':main.innerHTML=club.page();break;
  case 'beneficios':main.innerHTML=beneficios.pagina();break;
  case 'destinos':main.innerHTML=destinosPage();break;
  case 'malha':main.innerHTML=paginaMapa();break;
@@ -166,6 +167,7 @@ function render(){
  case 'emitida':case 'reserva':activeCode=code||'';main.innerHTML=recordPage(page==='emitida',activeCode);break;
  default:main.innerHTML=home(page==='buscar'?code:'voos');break
  }
+ if(page==='club')club.mount(code,groundRoute);
  hoteis.mount();
  pacotes.mount();
  mountTravelPickers(main.querySelector("#hotel-form, #pkg-form"));
