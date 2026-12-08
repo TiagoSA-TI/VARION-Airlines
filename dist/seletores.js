@@ -37,8 +37,7 @@ function passengersField() {
         <div class="party-stepper"><button type="button" data-step="-1" data-kind="${key}" aria-label="Diminuir quantidade de ${label.toLowerCase()}">−</button>
         <b data-amount="${key}"></b><button type="button" data-step="1" data-kind="${key}" aria-label="Aumentar quantidade de ${label.toLowerCase()}">+</button></div>
       </div>`).join('')}
-      <div class="party-total"><div><small>Total de passageiros</small><strong data-party-total aria-live="polite"></strong></div>
-      <button type="button" class="primary" data-party-apply>Confirmar</button></div>
+      <div class="party-total"><small>Total de passageiros</small><strong data-party-total aria-live="polite" aria-atomic="true"></strong></div>
     </div></div>`;
 }
 
@@ -191,14 +190,14 @@ function bindSearch(root) {
     const step=e.target.closest('[data-step]');
     if(step && edit){
       const key=step.dataset.kind,next={...edit,[key]:edit[key]+Number(step.dataset.step)};
-      if(validParty(next)){edit=next;paintParty(key)}
+      if(validParty(next)){
+        edit=next;
+        plan.party={...edit};plan.count=headcount(edit);plan.students=beneficios.estudantes(plan);savePlan();
+        trigger.querySelector('b').textContent=passengerLabel(edit);
+        paintParty(key);
+      }
       if(step.disabled)step.parentElement.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
       return;
-    }
-    if(e.target.closest('[data-party-apply]') && edit){
-      plan.party={...edit};plan.count=headcount(edit);plan.students=beneficios.estudantes(plan);savePlan();
-      trigger.querySelector('b').textContent=passengerLabel(edit);
-      const control=trigger;close();control.focus({preventScroll:true});
     }
   });
   document.addEventListener('pointerdown',e=>{if(openPanel && !openPanel.parentElement.contains(e.target))close()});
