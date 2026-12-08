@@ -10,6 +10,8 @@
     surveyNps:["De 0 a 10, qual a probabilidade de você recomendar a VARION a um amigo?","Del 0 al 10, ¿qué tan probable es que recomiendes VARION a un amigo?"],
     surveyComment:["Quer deixar uma sugestão ou comentário? É opcional. Não inclua informações pessoais.","¿Quieres dejar una sugerencia o comentario? Es opcional. No incluyas información personal."],
     postPurchaseCheckin:['Sua reserva foi confirmada! ✈️ O check-in digital da sua viagem já está disponível. Você pode confirmar os passageiros e acessar seus cartões de embarque por aqui.','¡Tu reserva ha sido confirmada! ✈️ El check-in digital de tu viaje ya está disponible. Puedes confirmar a los pasajeros y acceder a tus tarjetas de embarque desde aquí.'],
+    postPurchaseChecked:['O check-in da sua viagem já foi realizado! Você pode acessar os cartões de embarque por aqui.','¡Ya has realizado el check-in de tu viaje! Puedes acceder a tus tarjetas de embarque desde aquí.'],
+    boardingCards:['Ver cartões de embarque','Ver tarjetas de embarque'],
     surveyThanks:["Obrigada pela avaliação! Sua opinião é importante para melhorar a experiência de quem viaja com a VARION.","¡Gracias por tu evaluación! Tu opinión es importante para mejorar la experiencia de quienes viajan con VARION."],
     surveyError:["Não foi possível salvar a avaliação neste navegador. Tente novamente.","No se pudo guardar la evaluación en este navegador. Inténtalo de nuevo."],
     surveyLow:["Muito insatisfeito","Muy insatisfecho"],
@@ -66,6 +68,8 @@
   let history=[{key:'greeting'}],busy=false,timer=0,origin=null,survey=null;
   let pendingCheckin=null;
   const promptedCheckins=new Set();
+  const receiptCode=hash=>hash.match(/^#emitida\/([A-Z0-9]{6})$/i)?.[1]?.toUpperCase()||null;
+  const homeRoute=hash=>hash==='#inicio'||hash==='';
   const feedbackKey=code=>'varion.feedback.v1.'+code;
   function labels(){
     widget.querySelectorAll('[data-vari-t]').forEach(el=>el.textContent=t(el.dataset.variT));
@@ -80,7 +84,7 @@
       const row=document.createElement('div');row.className='vari-msg '+(item.user?'vari-user':'vari-bot');
       const copy=document.createElement('p');copy.textContent=item.user?item.text:t(item.key);row.append(copy);
       if(item.checkinCode){
-        const a=document.createElement('a');a.href='#check-in/'+item.checkinCode;a.className='vari-link';a.textContent=t('check')+' →';a.addEventListener('click',()=>close(false));row.append(a);
+        const a=document.createElement('a');a.href='#check-in/'+item.checkinCode;a.className='vari-link';a.textContent=t(item.key==='postPurchaseChecked'?'boardingCards':'check')+' →';a.addEventListener('click',()=>close(false));row.append(a);
       }else if(item.topic && topics[item.topic]){
         const a=document.createElement('a');a.href=topics[item.topic][1];a.className='vari-link';a.textContent=t(item.topic==='bag'?'flight':item.topic)+' →';a.addEventListener('click',()=>close(false));row.append(a);
       }
@@ -166,29 +170,47 @@
     if(e.target.closest('[data-vari-cancel]')){cancelSurvey();return}
     const b=e.target.closest('[data-vari-topic]');if(b&&!survey)submit(t(b.dataset.variTopic),b.dataset.variTopic);
   });
-  function eligibleDemoReservation(code){
-    if(!/^[A-Z0-9]{6}$/.test(code||''))return false;
+  function demoCheckinState(code){
+    if(!/^[A-Z0-9]{6}$/.test(code||''))return null;
     try{
       const p=contas.current(),r=getRecord(code);
-      return p?.demo==='apresentacao'&&r?.owner===p.id&&!!r.payment&&!r.groundOnly&&r.flight&&Array.isArray(r.names)&&r.names.length>0&&!['Em andamento','Concluída'].includes(r.scene)&&bookingLegs(r.flight).some((leg,i)=>checkin.eligible(leg)&&r.names.some((_,j)=>!r.checkin?.legs?.[i]?.[j]?.at));
-    }catch{return false}
+      if(p?.demo!=='apresentacao'||r?.owner!==p.id||!r.payment||r.groundOnly||!r.flight||!Array.isArray(r.names)||!r.names.length)return null;
+      const legs=bookingLegs(r.flight);
+      if(!['Em andamento','Concluída'].includes(r.scene)&&legs.some((leg,i)=>checkin.eligible(leg)&&r.names.some((_,j)=>!r.checkin?.legs?.[i]?.[j]?.at)))return 'pending';
+      if(legs.length&&legs.every((_,i)=>r.names.every((_,j)=>!!r.checkin?.legs?.[i]?.[j]?.at)))return 'done';
+      return null;
+    }catch{return null}
+  }
+  function queueCheckin(code){
+    if(demoCheckinState(code))pendingCheckin=code;
   }
   root.addEventListener('click',e=>{
+    const link=e.target.closest('[data-vari-checkin-return],a[href="#inicio"]');
+    if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+    const code=receiptCode(location.hash);
+    if(code)queueCheckin(code);
+  },true);
+  root.addEventListener('click',e=>{
     const button=e.target.closest('[data-vari-feedback]');if(button)startSurvey(button);
-    const link=e.target.closest('[data-vari-checkin-return]');
-    if(link&&!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
-      const code=link.dataset.variCheckinReturn;
-      if(surveyCode()===code&&!promptedCheckins.has(code)&&eligibleDemoReservation(code))pendingCheckin=code;
-    }
   });
   function showPendingCheckin(){
     if(!pendingCheckin)return;
-    if(location.hash!=='#inicio'){if(!location.hash.startsWith('#emitida/'))pendingCheckin=null;return}
-    if(!root.querySelector('.homepage'))return;
-    const code=pendingCheckin;pendingCheckin=null;
-    if(promptedCheckins.has(code)||!eligibleDemoReservation(code))return;
+    if(!homeRoute(location.hash)){if(!receiptCode(location.hash))pendingCheckin=null;return}
+    const code=pendingCheckin,state=demoCheckinState(code);
+    pendingCheckin=null;
+    if(!state)return;
     promptedCheckins.add(code);clearTimeout(timer);busy=false;survey=null;input.value='';
-    history=[{key:'postPurchaseCheckin',checkinCode:code}];open(launch);
+    history=[{key:state==='pending'?'postPurchaseCheckin':'postPurchaseChecked',checkinCode:code}];
+    open(launch);
+  }
+  function recoverRecentCheckin(){
+    if(!homeRoute(location.hash))return;
+    try{
+      const p=contas.current();
+      if(p?.demo!=='apresentacao')return;
+      const recent=contas.trips(p.id).filter(r=>r?.payment?.at&&demoCheckinState(r.code)==='pending').sort((a,b)=>Date.parse(b.payment.at)-Date.parse(a.payment.at))[0];
+      if(recent&&Date.now()-Date.parse(recent.payment.at)>=0&&Date.now()-Date.parse(recent.payment.at)<60*60*1000&&!promptedCheckins.has(recent.code))queueCheckin(recent.code);
+    }catch{}
   }
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden&&!document.querySelector('dialog[open]')){e.preventDefault();close()}});
   function mount(){
@@ -205,8 +227,14 @@
     const faq=root.querySelector('.home-faq');if(faq)faq.before(section);else home.append(section);
     if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const observer=new IntersectionObserver(entries=>{if(entries[0].isIntersecting){section.classList.add('vari-reveal');observer.disconnect()}},{threshold:.15});observer.observe(section)}
   }
-  labels();draw();mount();
-  window.addEventListener('hashchange',mount);
+  labels();draw();recoverRecentCheckin();mount();
+  window.addEventListener('hashchange',event=>{
+    if(homeRoute(location.hash)){
+      const oldHash=new URL(event.oldURL).hash,code=receiptCode(oldHash);
+      if(code)queueCheckin(code);
+    }
+    mount();
+  });
   new MutationObserver(mount).observe(root,{childList:true});
   new MutationObserver(()=>{labels();draw();root.querySelector('.vari-promo')?.remove();mount()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
