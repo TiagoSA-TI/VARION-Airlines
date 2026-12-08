@@ -28,12 +28,82 @@ const checkin=(function(){
    }).join('');
    return frame(`<div class="ci-layout"><section class="ci-card">${p?`<h2>Suas viagens</h2><p>Selecione uma reserva da sua conta.</p>${own?'<div class="ci-own ci-own-list">'+own+'</div>':'<div class="ci-empty"><p>Nenhuma viagem disponível para check-in.</p><a class="secondary" href="#reservas">Minhas reservas ${arrow()}</a></div>'}<details class="ci-other"><summary>Consultar outra reserva</summary>${lookupForm}</details>`:`<h2>Encontre sua reserva</h2><p>Informe o localizador e o sobrenome do passageiro.</p>${lookupForm}<a class="ci-subtle" href="#reservas">Acessar minhas reservas</a>`}</section><aside class="ci-guide"><div class="ci-guide-icon">${icon('ticket')}</div><h2>Prepare seu embarque</h2><ol><li><b>Escolha sua reserva</b><span>Acesse sua viagem pelo localizador ou pela sua conta.</span></li><li><b>Confirme os passageiros</b><span>Confira os trechos e os assentos.</span></li><li><b>Acesse os cartões</b><span>Visualize, imprima ou salve seus cartões de embarque.</span></li></ol></aside></div>`,1);
  }
- function cards(r,legs){
-   return legs.flatMap((leg,i)=>Object.entries(stored(r,i)).filter(([p,v])=>/^\d+$/.test(p)&&r.names[Number(p)]&&v?.at).map(([p,v])=>{
-     const infant=Number(p)>=seatCount(r.query);
-     return `<article class="ci-pass"><div class="ci-pass-top"><span class="ci-pass-brand"><img src="assets/marca.png" alt=""><img src="assets/nome.png" alt="VARION"></span><span>Cartão de embarque</span></div><div class="ci-pass-body"><div class="ci-pass-route"><div><strong>${e(leg.from)}</strong><small>${e(city(leg.from))}</small></div>${icon('fly')}<div><strong>${e(leg.to)}</strong><small>${e(city(leg.to))}</small></div></div><dl><div class="ci-pass-name"><dt>Passageiro</dt><dd>${e(r.names[p])}</dd></div><div><dt>Voo</dt><dd>${e(leg.number)}</dd></div><div><dt>Data</dt><dd>${e(dateText(leg.date))}</dd></div><div><dt>Partida</dt><dd>${e(leg.departure)}</dd></div><div><dt>Assento</dt><dd>${infant?'Bebê de colo':e(v.seat||'—')}</dd></div><div><dt>Tarifa</dt><dd>${e(leg.fare||'—')}</dd></div><div><dt>Portão</dt><dd>A definir</dd></div></dl></div><div class="ci-pass-stub"><div><small>Localizador</small><strong>${e(r.code)}</strong></div><div><small>Trecho ${i+1}</small><strong>${e(legDirection(r.flight,i))}</strong></div><span>✓ Check-in confirmado</span></div><p class="ci-watermark">PROJETO ACADÊMICO · SEM VALIDADE PARA EMBARQUE REAL</p></article>`;
-   })).join('');
- }
+function boardingQr(text){
+ const bytes=Array.from(text,c=>c.charCodeAt(0)),size=37;if(bytes.length>106||bytes.some(b=>b>127))throw Error('QR payload too long');
+ const bits=[],put=(n,k)=>{for(let i=k-1;i>=0;i--)bits.push(n>>>i&1)};
+ put(4,4);put(bytes.length,8);for(const byte of bytes)put(byte,8);put(0,Math.min(4,864-bits.length));while(bits.length%8)bits.push(0);
+ const data=[];for(let i=0;i<bits.length;i+=8)data.push(bits.slice(i,i+8).reduce((a,b)=>a*2+b,0));for(let pad=0;data.length<108;pad++)data.push(pad%2?17:236);
+ const mul=(a,b)=>{let r=0;while(b){if(b&1)r^=a;b>>>=1;a<<=1;if(a&256)a^=285}return r};
+ let gen=[1],root=1;for(let i=0;i<26;i++){const next=Array(gen.length+1).fill(0);gen.forEach((v,j)=>{next[j]^=v;next[j+1]^=mul(v,root)});gen=next;root=mul(root,2)}
+ const rem=[...data,...Array(26).fill(0)];for(let i=0;i<108;i++){const v=rem[i];for(let j=0;j<gen.length;j++)rem[i+j]^=mul(v,gen[j])}const stream=[...data,...rem.slice(108)];
+ const m=Array.from({length:size},()=>Array(size).fill(null));const set=(x,y,v)=>{if(x>=0&&x<size&&y>=0&&y<size)m[y][x]=v?1:0};
+ for(const [cx,cy] of [[3,3],[size-4,3],[3,size-4]])for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy));set(cx+dx,cy+dy,d!==2&&d!==4)}
+ for(let i=8;i<size-8;i++){set(i,6,i%2===0);set(6,i,i%2===0)}
+ for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(30+dx,30+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);
+ const fmt=0x77c4,fb=i=>fmt>>>i&1;for(let i=0;i<6;i++)set(8,i,fb(i));set(8,7,fb(6));set(8,8,fb(7));set(7,8,fb(8));for(let i=9;i<15;i++)set(14-i,8,fb(i));for(let i=0;i<8;i++)set(size-1-i,8,fb(i));for(let i=8;i<15;i++)set(8,size-15+i,fb(i));set(8,size-8,1);
+ let bit=0,up=true;for(let x=size-1;x>=1;x-=2){if(x===6)x--;for(let y=0;y<size;y++){const row=up?size-1-y:y;for(let j=0;j<2;j++){const col=x-j;if(m[row][col]!==null)continue;const v=bit<stream.length*8?(stream[bit>>>3]>>>(7-(bit&7)))&1:0;m[row][col]=v^((row+col)%2===0?1:0);bit++}}up=!up}return m;
+}
+function cardPath(code,i,p){return '#cartao/'+code+'/'+i+'/'+p}
+function cardUrl(code,i,p){return 'https://varion-airlines.vercel.app/'+cardPath(code,i,p)}
+function qrMarkup(url){
+ const m=boardingQr(url),path=m.flatMap((row,y)=>row.map((v,x)=>v?'M'+(x+4)+' '+(y+4)+'h1v1h-1z':'')).join('');
+ return '<svg class="ci-qr" viewBox="0 0 45 45" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR Code do cartão de embarque" shape-rendering="crispEdges"><rect width="45" height="45" fill="white"/><path fill="#111111" d="'+path+'"/></svg>';
+}
+function cardData(r,leg,i,p,v){
+ const infant=p>=seatCount(r.query),[h,m]=String(leg.departure).split(':').map(Number),mins=h*60+m-35,n=(mins+1440)%1440;
+ const boarding=Number.isFinite(mins)?String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')+(mins<0?' (dia anterior)':''):'A definir';
+ const row=Number(String(v.seat||'').match(/\d+/)?.[0]||0),group=infant||p<partyFor(r.query).infants?'Prioritário':leg.fare==='Executiva'?'1':row>=15?'2':'3';
+ return {boarding,group,seat:infant?'Bebê de colo':v.seat||'A definir',url:cardUrl(r.code,i,p)};
+}
+function passCard(r,leg,i,p,v,single=false){
+ const d=cardData(r,leg,i,p,v),ref=r.code+':'+i+':'+p;
+ return `<article class="ci-pass"><div class="ci-pass-top"><span class="ci-pass-brand"><img src="assets/marca.png" alt=""><img src="assets/nome.png" alt="VARION"></span><span>Cartão de embarque</span></div><div class="ci-pass-body"><div class="ci-pass-route"><div><strong>${e(leg.from)}</strong><small>${e(city(leg.from))}</small></div>${icon('fly')}<div><strong>${e(leg.to)}</strong><small>${e(city(leg.to))}</small></div></div><dl><div class="ci-pass-name"><dt>Passageiro</dt><dd>${e(r.names[p])}</dd></div><div><dt>Voo</dt><dd>${e(leg.number)}</dd></div><div><dt>Data</dt><dd>${e(dateText(leg.date))}</dd></div><div><dt>Embarque previsto</dt><dd>${e(d.boarding)}</dd></div><div class="ci-pass-seat"><dt>Assento</dt><dd>${e(d.seat)}</dd></div><div><dt>Partida</dt><dd>${e(leg.departure)}</dd></div><div><dt>Grupo</dt><dd>${e(d.group)}</dd></div><div><dt>Tarifa</dt><dd>${e(leg.fare||'—')}</dd></div><div><dt>Portão</dt><dd>A definir</dd></div></dl><div class="ci-qr-wrap">${qrMarkup(d.url)}<small>Escaneie para consultar o cartão</small></div></div><div class="ci-pass-stub"><div><small>Localizador</small><strong>${e(r.code)}</strong></div><div><small>Trecho ${i+1}</small><strong>${e(legDirection(r.flight,i))}</strong></div><span>✓ Check-in confirmado</span></div><p class="ci-watermark">PROJETO ACADÊMICO · SEM VALIDADE PARA EMBARQUE REAL</p><div class="ci-pass-actions">${single?'':'<a class="secondary" href="'+cardPath(r.code,i,p)+'">Abrir cartão '+arrow()+'</a>'}<button class="primary" type="button" data-ci-share="${e(ref)}">Compartilhar cartão</button>${single?'<button type="button" class="secondary" data-ci-copy="'+e(ref)+'">Copiar link</button>':''}<small class="ci-share-status" role="status"></small></div></article>`;
+}
+function cards(r,legs){
+ return legs.flatMap((leg,i)=>Object.entries(stored(r,i)).filter(([p,v])=>/^\d+$/.test(p)&&r.names[Number(p)]&&v?.at).map(([p,v])=>passCard(r,leg,i,Number(p),v))).join('');
+}
+function getPass(code,i,p){
+ if(!validCode(code)||!/^\d+$/.test(String(i))||!/^\d+$/.test(String(p)))return null;
+ const r=record(code);if(!r||!contas.canView(r))return null;
+ i=Number(i);p=Number(p);const leg=bookingLegs(r.flight)[i],v=stored(r,i)[p];
+ return leg&&r.names[p]&&v?.at?{r,leg,i,p,v}:null;
+}
+function individual(code,i,p){
+ const item=getPass(String(code||'').toUpperCase(),i,p);
+ if(!item)return frame('<section class="ci-card"><h2>Cartão indisponível neste navegador</h2><p>Acesse a conta e a reserva no navegador em que realizou o check-in para consultar o cartão.</p><a class="secondary" href="#reservas">Minhas reservas '+arrow()+'</a></section>',3);
+ const {r,leg,v}=item;
+ return frame('<section class="ci-cards ci-individual" id="ci-cards"><div class="ci-card-title"><div><h2>Seu cartão de embarque</h2><p>Apresente ou compartilhe seu cartão.</p></div><button type="button" class="secondary" data-ci-print>Imprimir / salvar PDF</button></div><div class="ci-card-grid">'+passCard(r,leg,item.i,item.p,v,true)+'</div><div class="ci-complete-actions"><a class="secondary" href="#check-in/'+e(r.code)+'">Ver todos os cartões</a><a class="primary" href="#reservas">Minhas reservas '+arrow()+'</a></div></section>',3);
+}
+async function cardImage(item){
+ const {r,leg,i,p,v}=item,d=cardData(r,leg,i,p,v),canvas=document.createElement('canvas');canvas.width=720;canvas.height=1120;
+ const c=canvas.getContext('2d');if(!c)throw Error('Não foi possível gerar a imagem.');
+ c.fillStyle='#fff';c.fillRect(0,0,720,1120);c.fillStyle='#54269b';c.fillRect(0,0,720,120);
+ const txt=(s,x,y,size=24,color='#142d59',bold=false,max=630)=>{c.font=(bold?'bold ':'')+size+'px Arial,sans-serif';c.fillStyle=color;c.fillText(String(s),x,y,max)};
+ txt('VARION AIRLINES',40,50,27,'#fff',true);txt('CARTÃO DE EMBARQUE',40,85,20,'#fff');
+ txt(leg.from+'  →  '+leg.to,40,195,57,'#54269b',true);txt(city(leg.from)+'  →  '+city(leg.to),40,232,23);
+ txt('PASSAGEIRO',40,285,16,'#677389');txt(r.names[p],40,321,30,'#142d59',true);
+ const fields=[['VOO',leg.number],['DATA',dateText(leg.date)],['EMBARQUE PREVISTO',d.boarding],['PARTIDA',leg.departure],['ASSENTO',d.seat],['GRUPO',d.group],['PORTÃO','A definir'],['LOCALIZADOR',r.code]];
+ fields.forEach(([label,value],j)=>{const x=40+j%2*340,y=375+Math.floor(j/2)*82;txt(label,x,y,16,'#677389');txt(value,x,y+32,26,'#142d59',true,300)});
+ const matrix=boardingQr(d.url),scale=6,x=225,y=715;c.fillStyle='white';c.fillRect(x,y,270,270);c.fillStyle='#111';matrix.forEach((row,dy)=>row.forEach((v,dx)=>{if(v)c.fillRect(x+(dx+4)*scale,y+(dy+4)*scale,scale,scale)}));
+ txt('Escaneie para consultar o cartão',195,1009,19,'#677389');txt('CHECK-IN CONFIRMADO',40,1050,22,'#22674b',true);txt('PROJETO ACADÊMICO · SEM VALIDADE PARA EMBARQUE REAL',40,1090,17,'#677389',false,640);
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('Não foi possível gerar a imagem.');
+ return new File([blob],'VARION-'+r.code+'-'+(i+1)+'-'+(p+1)+'.png',{type:'image/png'});
+}
+async function sharePass(button,copy=false){
+ const [code,i,p]=(button.dataset.ciShare||button.dataset.ciCopy||'').split(':'),item=getPass(code,i,p),status=button.closest('.ci-pass-actions')?.querySelector('.ci-share-status');
+ if(!item)return;button.disabled=true;
+ try{
+   if(copy){await navigator.clipboard.writeText(cardUrl(code,Number(i),Number(p)));if(status)status.textContent='Link copiado.';return}
+   const file=await cardImage(item);
+   if(navigator.share&&navigator.canShare?.({files:[file]})){
+     await navigator.share({files:[file],title:'Cartão de embarque VARION'});if(status)status.textContent='Cartão compartilhado.';
+   }else{
+     const a=document.createElement('a'),objectUrl=URL.createObjectURL(file);a.href=objectUrl;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),1000);
+     if(status)status.textContent='Imagem salva para compartilhar.';
+   }
+ }catch(err){if(err.name!=='AbortError'&&status)status.textContent='Não foi possível compartilhar. Tente novamente.'}
+ finally{button.disabled=false}
+}
  function page(code){
    code=String(code||'').toUpperCase();const r=record(code);if(!r||!contas.canView(r))return lookup();
    const legs=bookingLegs(r.flight),count=seatCount(r.query);
@@ -97,6 +167,7 @@ const checkin=(function(){
  if(typeof document!=='undefined'){
    document.addEventListener('click',event=>{
      if(event.target.closest('[data-ci-print]')){window.print();return}
+     const share=event.target.closest('[data-ci-share],[data-ci-copy]');if(share){sharePass(share,share.hasAttribute('data-ci-copy'));return}
      const control=event.target.closest('[data-ci-select-all],[data-ci-clear]');
      if(!control)return;
      const segment=control.closest('.ci-segment'),form=control.closest('#ci-confirm');
@@ -108,5 +179,5 @@ const checkin=(function(){
      if(event.target.matches('#ci-confirm input[name="pick"]'))refreshSelection(event.target.form);
    });
  }
- return {page,submit,link,eligible,allocate,validCode};
+ return {page,individual,submit,link,eligible,allocate,validCode};
 })();

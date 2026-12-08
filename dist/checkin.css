@@ -62,3 +62,16 @@
 .ci-page .ci-note{font-size:.7rem;color:#766b82}
 @media(max-width:520px){.ci-page .ci-heading{padding:16px}.ci-page .ci-steps{gap:8px}.ci-page .ci-step{font-size:10px;gap:4px}.ci-confirm-action{align-items:stretch;flex-direction:column}.ci-confirm-action .primary{width:100%}.ci-page .ci-person{flex-wrap:wrap}.ci-page .ci-person .ci-done-text{margin-left:auto}.ci-complete-actions>a{flex:1;justify-content:center}}
 @media print{.ci-complete-actions{display:none!important}.ci-page .ci-cards{padding:0;border:0;box-shadow:none}}
+
+.ci-page .ci-pass dl>div:nth-child(5){background:transparent;padding:0;border-radius:0}
+.ci-page .ci-pass dl .ci-pass-seat{background:#f0eaf8;padding:8px 10px;border-radius:8px;color:#54269b}
+.ci-qr-wrap{display:grid;justify-items:center;margin:16px 0 0;padding-top:12px;border-top:1px dashed #ded4e9;gap:5px}
+.ci-qr{display:block;width:160px;height:160px;max-width:100%;background:white}
+.ci-qr-wrap small{font-size:.69rem;color:#677389;text-align:center}
+.ci-pass-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:12px 14px 15px;border-top:1px solid #eee8f1}
+.ci-pass-actions a,.ci-pass-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:1;min-height:39px;font-size:.74rem;padding:9px 11px;border-radius:7px;white-space:nowrap}
+.ci-share-status{flex-basis:100%;text-align:center;color:#54269b;font-size:.71rem}
+.ci-share-status:empty{display:none}
+.ci-individual{max-width:620px;margin-inline:auto}.ci-individual .ci-card-grid{grid-template-columns:minmax(0,1fr)}
+.ci-individual .ci-qr{width:200px;height:200px}
+@media print{.ci-pass-actions{display:none!important}.ci-qr{width:140px;height:140px}}

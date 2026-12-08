@@ -277,6 +277,7 @@ function render(){
  switch(page){
  case 'conta':main.innerHTML=cliente.page(code,groundRoute);break;
  case 'check-in':main.innerHTML=checkin.page(code);break;
+ case 'cartao':main.innerHTML=checkin.individual(code,groundRoute,groundDirection);break;
  case 'club':main.innerHTML=club.page();break;
  case 'beneficios':main.innerHTML=beneficios.pagina();break;
  case 'destinos':main.innerHTML=destinosPage();break;
