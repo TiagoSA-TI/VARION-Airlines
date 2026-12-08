@@ -131,3 +131,8 @@
 .results-page .fare-unavailable .fare-card-tag{opacity:.65}
 @media(max-width:850px){.results-page .fare-matrix{grid-template-columns:repeat(2,minmax(0,1fr))}.results-page .fare-column{padding:16px}}
 @media(max-width:540px){.results-page .fare-matrix{grid-template-columns:1fr}.fare-card-heading,.fare-card-price{min-height:0}.fare-card-price{padding-top:12px}}
+
+/* Keep the arrival time intact on overnight flights. */
+.results-page .fare-endpoint strong{white-space:nowrap}
+.results-page .fare-arrival-time{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 7px;min-width:0}
+.results-page .fare-next-day{display:inline-flex;align-items:center;white-space:nowrap;font-size:.65rem;font-weight:600;line-height:1.3;color:#54269b;background:#f0ebf8;border-radius:4px;padding:3px 5px;letter-spacing:0}

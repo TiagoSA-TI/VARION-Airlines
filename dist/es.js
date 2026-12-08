@@ -406,6 +406,8 @@ const esMessages = {
   "Total das passagens": "Total de los boletos",
   "Desconto aplicado": "Descuento aplicado",
   "Valores médios por passageiro com assento, por trecho.": "Precios medios por pasajero con asiento, por tramo.",
+  "Chegada no dia seguinte": "Llegada al día siguiente",
+  "+1 dia": "+1 día",
   "Comparar tarifas": "Comparar tarifas",
   "Grupo sem opção": "Sin disponibilidad para el grupo",
   "Disponibilidade": "Disponibilidad",
