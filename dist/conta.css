@@ -203,3 +203,10 @@ body:has(> main > #route-content:not([hidden]) > .auth-page) > :is(header, foote
 .final-review-page .baggage-details h3,.final-review-page .ground-details h3{font-size:.85rem}
 .final-review-page .facts div{font-size:.77rem}
 @media(max-width:800px){.extras-page .passenger-review-button,.final-review-page .passenger-review-button{display:flex}.extras-page .passenger-form-actions,.final-review-page .passenger-form-actions{margin-top:3px}}
+
+/* Services section: a lightweight heading and a single checkout action. */
+.extras-page .passenger-form>.extras-intro{padding:2px 2px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.extras-page .extras-intro h2{font-size:1.12rem;font-weight:700;line-height:1.3;letter-spacing:-.025em;margin:0 0 5px;color:var(--blue)}
+.extras-page .extras-intro p{font-size:.8rem;line-height:1.5;color:var(--pc-muted);margin:0}
+.extras-page .passenger-form>.extras-intro+*{margin-top:0}
+@media(max-width:650px){.extras-page .passenger-form>.extras-intro{padding:0 2px}.extras-page .passenger-summary .passenger-review-button{min-height:46px}}

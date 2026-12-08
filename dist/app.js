@@ -110,9 +110,9 @@ function extrasPage(){
  const transport=transporte.integrated(search,flight,names);
  return `<div class="wrap sub passenger-page extras-page"><a class="crumb passenger-back" href="#assentos">${icon('chevronLeft')} Voltar aos assentos</a>
  <div class="passenger-heading"><div><h1>Personalize sua viagem</h1><p>Adicione bagagens e transporte de acordo com suas necessidades.</p></div>${bookingSteps('adicionais')}</div>
- <div class="passenger-layout"><div class="passenger-form"><section class="passenger-card extras-intro"><span class="passenger-person-icon">${icon('bag')}</span><div><h2>Serviços adicionais</h2><p>Todos os serviços desta etapa são opcionais.</p></div></section>
+ <div class="passenger-layout"><div class="passenger-form"><header class="extras-intro"><div><h2>Serviços adicionais</h2><p>Todos os serviços desta etapa são opcionais.</p></div></header>
  ${bagagem.integrated(search,flight,names)}${transport||'<section class="passenger-card"><h2>Transporte ao aeroporto</h2><p class="passenger-hint">Não há traslados disponíveis para os trechos selecionados.</p></section>'}
- <div class="passenger-form-actions"><a class="passenger-edit" href="#assentos">${icon('chevronLeft')} Voltar</a><a class="primary" href="#passageiros">Continuar ${icon('arrowRight')}</a></div></div>
+ </div>
  <aside class="passenger-card passenger-summary"><div class="passenger-card-title"><h2>Resumo da viagem</h2><p>Os valores são atualizados a cada escolha.</p></div><div data-extra-summary aria-live="polite">${passengerSummary(names)}</div><a class="primary passenger-review-button" href="#passageiros">Continuar ${icon('arrowRight')}</a><p class="passenger-hint">Você pode continuar sem adicionar serviços.</p></aside></div></div>`;
 }
 function review(){
