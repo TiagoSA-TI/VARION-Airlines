@@ -33,12 +33,12 @@ function restorePlan() {
   plan.miles=Number.isSafeInteger(src.miles)?Math.max(0,src.miles):0;
   plan.round=src.round===true || Boolean(plan.back);
   plan.party=partyFor(src);plan.count=headcount(plan.party);
-  plan.students=beneficios.estudantes({...plan,students:src.students});
+  plan.students=[];
   return plan;
 }
 let plan=restorePlan();
 function savePlan(){try{sessionStorage.setItem(formKey,JSON.stringify(plan))}catch{}}
-function setPlanFromResults(){plan={...search,party:partyFor(search),back:search.round?search.back:''};savePlan()}
+function setPlanFromResults(){const {studentDetails,students,...rest}=search;plan={...rest,students:[],party:partyFor(search),back:search.round?search.back:''};savePlan()}
 // Mantém o valor escolhido durante a reserva, inclusive se a data da consulta mudar.
 const selectionKey='varion.trechos.v2';
 function saveSelection() {
@@ -147,7 +147,7 @@ function submitSearch(form) {
   }
   if(!plan.date || plan.date<today()){calendario.abrir(form.querySelector('[data-date-field=date]'));return}
   if(plan.round && (!plan.back || plan.back<plan.date)){calendario.abrir(form.querySelector('[data-date-field=back]'));return}
-  const q={from,to,coupon,miles,milesOwner:plan.milesOwner,date:plan.date,back:plan.round?plan.back:'',round:plan.round,count:headcount(plan.party),party:{...plan.party},students:beneficios.estudantes(plan)};
+  const q={from,to,coupon,miles,milesOwner:plan.milesOwner,date:plan.date,back:plan.round?plan.back:'',round:plan.round,count:headcount(plan.party),party:{...plan.party},students:[]};
   if(!validQuery(q))return;
   search=q;remember();setPlanFromResults();resetSelection();go('voos');
 }

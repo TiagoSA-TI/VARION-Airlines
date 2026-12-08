@@ -254,13 +254,19 @@ bindAtlas(main);
 main.addEventListener('click',cabine.click);
 main.addEventListener('click',cliente.click);
 main.addEventListener('keydown',cabine.key);
+function updateStudentBenefit(){
+ beneficios.updateStudents(main,search);
+ remember();saveSelection();refreshPassengerSummary();
+}
 main.addEventListener('input',e=>{
+ if(e.target.matches('[data-student-field]:not([type="checkbox"])'))updateStudentBenefit();
  if(e.target.matches('#passengerform input[name^="doc"]')){
   const value=passengerCpfMask(e.target.value);
   if(e.target.value!==value)e.target.value=value;
  }
 });
 main.addEventListener('change',e=>{
+ if(e.target.matches('[data-student],[data-student-field]')){updateStudentBenefit();return}
  if(e.target.closest('#pay-form')){pagamento.update(e.target.closest('#pay-form'));return}
  if(e.target.closest('#passengerform') && !e.target.matches('[data-student]')){
   const form=e.target.form;
@@ -276,21 +282,6 @@ main.addEventListener('change',e=>{
   return;
  }
  if(e.target.closest('#groundform')){transporte.updateForm(e.target.closest('#groundform'));return}
- if(e.target.matches('[data-student]')){
-  search.students=Array.from(main.querySelectorAll('[data-student]:checked'),input=>input.dataset.student);
-  remember();setPlanFromResults();saveSelection();
-  const resumo=main.querySelector('[data-benefit-summary]');
-  if(resumo){if(resumo.closest('.passenger-page'))refreshPassengerSummary();else resumo.innerHTML=summary(search,flight,draft?.names||[]);return}
-  const back=location.hash==='#voos/volta' && search.round && !!outbound;
-  const atualizado=document.createElement('div');
-  atualizado.innerHTML=results(back);
-  const replaceAll=selector=>{
-    const novos=atualizado.querySelectorAll(selector);
-    main.querySelectorAll(selector).forEach((antigo,i)=>antigo.replaceWith(novos[i]));
-  };
-  replaceAll('.date-strip');replaceAll('.fare-low');replaceAll('.fare-matrix');
-  return;
- }
  if(e.target.id==='airport-map')updateMap(e.target.value,'#airport-map');
  if(e.target.id==='board-date' && rede.dataValida(e.target.value)){boardDate=e.target.value;main.querySelector('tbody').innerHTML=boardRows()}
 });
