@@ -520,6 +520,8 @@ const esMessages = {
   "E-mail de contato": "Correo de contacto",
   "Revisar viagem": "Revisar viaje",
   "Alterar assentos": "Cambiar asientos",
+  "Resumo de valores": "Resumen de precios",
+  "Valores para todos os passageiros.": "Precios para todos los pasajeros.",
   "Resumo da viagem": "Resumen del viaje",
   "Confira sua viagem": "Revisa tu viaje",
   "Confira o trecho, os horários e os dados dos passageiros.": "Revisa el tramo, los horarios y los datos de los pasajeros.",

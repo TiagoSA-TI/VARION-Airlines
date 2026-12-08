@@ -261,3 +261,21 @@ body:has(> main > #route-content:not([hidden]) > .auth-page) > :is(header, foote
 .passenger-simulate:hover{background:#f0ebf8;border-color:#bca4d4}
 .passenger-simulate:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
 @media(max-width:500px){.passenger-page .checkout-connected{padding:12px}.checkout-connected .checkout-connected-status{margin-left:50px}.passenger-data-heading{align-items:flex-start;flex-wrap:wrap}}
+
+/* Final review: itinerary once, financial breakdown once, single action */
+.final-review-page .passenger-layout{grid-template-columns:minmax(0,1.6fr) minmax(285px,.95fr);align-items:start}
+.final-review-page .review-travelers{gap:0}
+.final-review-page .review-travelers .passenger-person{padding:12px 0;border:0;border-radius:0;background:transparent;gap:5px}
+.final-review-page .review-travelers .passenger-person+.passenger-person{border-top:1px solid var(--pc-line)}
+.final-review-page .review-travelers .passenger-person:first-child{padding-top:0}
+.final-review-page .review-travelers .review-passenger-meta{padding:0 0 0 43px;gap:5px 14px}
+.final-review-page .passenger-trip{background:#fbfafc;padding:12px 14px}
+.final-review-page .review-connection{color:var(--purple);font-weight:600}
+.final-review-page .ground-details{margin:10px 0 0}
+.final-review-page .review-financial-lines .facts{margin:0}
+.final-review-page .review-financial-lines .facts>div{padding:11px 0;font-size:.8rem}
+.final-review-page .review-financial-lines .facts>div.total{margin-top:4px;padding:15px 0 6px;font-size:.97rem}
+.final-review-page .review-financial-lines .facts>div.total dd{font-size:1.35rem}
+.final-review-page .passenger-summary .passenger-review-button{margin-top:18px;min-height:46px}
+@media(max-width:800px){.final-review-page .passenger-layout{grid-template-columns:minmax(0,1fr)}.final-review-page .passenger-summary .passenger-review-button{display:flex}}
+@media(max-width:480px){.final-review-page .review-travelers .review-passenger-meta{padding-left:0}}

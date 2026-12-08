@@ -69,6 +69,19 @@ function summary(q,f,names=[],savedExtra,savedBenefit,savedTransport,savedWelcom
  if(ground.length)prices.push(...transporte.priceRows(ground));
  prices.push(['Total da viagem',money((Math.round(total*100)-welcome+groundPrice.total+baggagePrice)/100),'total']);
  const extras=bagagem.details(baggage,names,q)+transporte.details(ground,names);
+ if(compact==='financial'){
+   const financial=[['Passagens',money(beneficio.original)]];
+   const planCents=Math.round(beneficio.economia*100)-(beneficio.couponCents||0)-(beneficio.miles||0);
+   if(beneficio.plano&&planCents>0)financial.push(['Varion '+beneficio.plano+' · '+beneficio.percentual+'%','− '+money(planCents/100)]);
+   if(beneficio.couponCents)financial.push(['Cupom VARION10','− '+money(beneficio.couponCents/100)]);
+   if(beneficio.miles)financial.push(['Milhas utilizadas','− '+money(beneficio.miles/100)]);
+   if(adicionais)financial.push(['Adicional de assentos',money(adicionais)]);
+   if(welcome)financial.push(['Boas-vindas VARION · 5% nas passagens','− '+money(welcome/100)]);
+   if(baggage.length)financial.push(['Bagagem despachada extra',money(baggagePrice/100)]);
+   if(ground.length){financial.push(['Transporte terrestre',money(groundPrice.subtotal/100)]);if(groundPrice.discount)financial.push(['Desconto ida e volta (transporte)','− '+money(groundPrice.discount/100)])}
+   financial.push(prices[prices.length-1]);
+   return '<div class="review-financial-lines">'+rows(financial)+'</div>';
+ }
  if(compact){
    const trips=legs.map((l,i)=>'<div class="passenger-trip"><span>'+legDirection(f,i)+' · '+esc(dateText(l.date||q.date))+'</span><strong>'+esc(l.from)+' '+icon('arrowRight')+' '+esc(l.to)+'</strong><small>'+esc(l.departure)+' – '+esc(arrivalLabel(l))+' · '+esc(l.fare||'Econômica')+'</small></div>').join('');
    return '<div class="passenger-trips">'+trips+'</div>'+beneficios.detalhe(beneficio)+rows(prices)+'<details class="passenger-summary-details"><summary>Detalhes dos voos e serviços</summary>'+details+extras+'</details>';
@@ -76,6 +89,7 @@ function summary(q,f,names=[],savedExtra,savedBenefit,savedTransport,savedWelcom
  return details+beneficios.detalhe(beneficio)+extras+rows(prices);
 }
 function passengerSummary(names){return summary(search,flight,names,undefined,undefined,undefined,undefined,undefined,true)}
+function reviewFinancial(names){return summary(search,flight,names,undefined,undefined,undefined,undefined,undefined,'financial')}
 function refreshPassengerSummary(){
  const el=main.querySelector('.passenger-page [data-benefit-summary]'),form=main.querySelector('#passengerform');
  if(!el||!form)return;
@@ -165,11 +179,11 @@ function review(){
  return `<div class="wrap sub passenger-page final-review-page"><a class="crumb passenger-back" href="#passageiros">${icon('chevronLeft')} Voltar aos passageiros</a>
  <div class="passenger-heading"><div><h1>Confira sua viagem</h1><p>Revise as informações antes de continuar para o pagamento.</p></div>${bookingSteps('revisao')}</div>
  <div class="passenger-layout"><div class="passenger-form">
- <section class="passenger-card"><div class="review-card-heading"><h2>Passageiros e contato</h2><a class="passenger-edit" href="#passageiros">Editar</a></div><div class="passenger-person-list">${names.map((name,i)=>`<div class="passenger-person"><div class="passenger-person-heading"><span class="passenger-person-icon">${icon('people')}</span><div><strong>${esc(name)}</strong><small>${esc(travelerTitle(search,i))}</small></div></div>${details?.[i]?`<div class="review-passenger-meta"><span>Nascimento: ${esc(dateText(details[i].birth))}</span><span>CPF: ${esc(details[i].document)}</span></div>`:''}</div>`).join('')}</div><div class="review-contact"><small>E-mail de contato</small><strong>${esc(email)}</strong></div></section>
- <section class="passenger-card"><div class="review-card-heading"><h2>Voos e assentos</h2><a class="passenger-edit" href="#assentos">Alterar assentos</a></div>${bookingLegs(flight).map((l,i)=>`<div class="passenger-trip"><span>${legDirection(flight,i)} · ${esc(dateText(l.date||search.date))}</span><strong>${esc(l.from)} ${icon('arrowRight')} ${esc(l.to)}</strong><small>${esc(l.number)} · ${esc(l.departure)} – ${esc(arrivalLabel(l))} · ${esc(l.fare)}</small><div class="passenger-seat-line"><div>${Array.from({length:seatCount(search)},(_,j)=>`<span class="passenger-seat-chip">${esc(names[j]||travelerTitle(search,j))} <b>${esc(l.seats?.[j])||'A definir'}</b></span>`).join('')}</div></div></div>`).join('')}</section>
+ <section class="passenger-card"><div class="review-card-heading"><h2>Passageiros e contato</h2><a class="passenger-edit" href="#passageiros">Editar</a></div><div class="passenger-person-list review-travelers">${names.map((name,i)=>`<div class="passenger-person"><div class="passenger-person-heading"><span class="passenger-person-icon">${icon('people')}</span><div><strong>${esc(name)}</strong><small>${esc(travelerTitle(search,i))}</small></div></div>${details?.[i]?`<div class="review-passenger-meta"><span>Nascimento: ${esc(dateText(details[i].birth))}</span><span>CPF: ${esc(details[i].document)}</span></div>`:''}</div>`).join('')}</div><div class="review-contact"><small>E-mail de contato</small><strong>${esc(email)}</strong></div></section>
+ <section class="passenger-card"><div class="review-card-heading"><h2>Voos e assentos</h2><a class="passenger-edit" href="#assentos">Alterar assentos</a></div>${bookingLegs(flight).map((l,i)=>`<div class="passenger-trip"><span>${legDirection(flight,i)} · ${esc(dateText(l.date||search.date))}</span><strong>${esc(l.from)} ${icon('arrowRight')} ${esc(l.to)}</strong><small>${esc(l.number)} · ${esc(l.departure)} – ${esc(arrivalLabel(l))} · ${esc(l.fare)}</small>${frota[l.aircraft]?`<small>${esc(frota[l.aircraft].name)}</small>`:''}${i&&legDirection(flight,i)===legDirection(flight,i-1)?`<small class="review-connection">Tempo de conexão · ${esc(city(l.from))} · ${duration((l.start-bookingLegs(flight)[i-1].end)/60000)}</small>`:''}<div class="passenger-seat-line"><div>${Array.from({length:seatCount(search)},(_,j)=>`<span class="passenger-seat-chip">${esc(names[j]||travelerTitle(search,j))} <b>${esc(l.seats?.[j])||'A definir'}</b></span>`).join('')}</div></div></div>`).join('')}</section>
  <section class="passenger-card"><div class="review-card-heading"><h2>Serviços adicionais</h2><a class="passenger-edit" href="#adicionais">Editar</a></div>${bagagem.details(bagagem.selected(search,flight),names,search)||'<p class="passenger-hint">Sem bagagem extra adicionada.</p>'}${transporte.details(transporte.selected(search,flight),names)||'<p class="passenger-hint">Sem transporte adicional contratado.</p>'}</section>
- <div class="passenger-form-actions"><a class="passenger-edit" href="#passageiros">${icon('chevronLeft')} Voltar</a><a class="primary" href="#pagamento">Continuar para pagamento ${icon('arrowRight')}</a></div></div>
- <aside class="passenger-card passenger-summary"><div class="passenger-card-title"><h2>Resumo da viagem</h2><p>Confira os valores da sua reserva.</p></div><div data-review-summary aria-live="polite">${passengerSummary(names)}</div><a class="primary passenger-review-button" href="#pagamento">Continuar para pagamento ${icon('arrowRight')}</a></aside></div></div>`;
+ </div>
+ <aside class="passenger-card passenger-summary"><div class="passenger-card-title"><h2>Resumo de valores</h2><p>Valores para todos os passageiros.</p></div><div data-review-summary aria-live="polite">${reviewFinancial(names)}</div><a class="primary passenger-review-button" href="#pagamento">Continuar para pagamento ${icon('arrowRight')}</a></aside></div></div>`;
 }
 function ticket(r){const {query:q,flight:f}=r;return '<article class="ticket"><div class="tickethead">'+brand+'<span>Reserva confirmada</span></div><div class="ticketbody"><div class="airline"><b>'+q.from+'</b><span></span>'+icon('fly')+'<span></span><b>'+q.to+'</b></div>'+summary(q,f,r.names,r.seatTotal??bookingLegs(f).reduce((v,l)=>v+seatFees(l,true),0),r.beneficio??null,r.transport??[],r.welcomeCents||0,r.baggage??[])+rows([['Passageiro'+(r.names.length>1?'s':''),r.names.map(esc).join('<br>')]])+'</div><div class="codearea"><small>Código da reserva</small><strong>'+esc(r.code)+'</strong></div></article>'}
 function getRecord(code){const raw=localStorage.getItem(storagePrefix+code);return raw?JSON.parse(raw):null}
@@ -297,7 +311,7 @@ main.addEventListener('change',e=>{
  if(baggageChanged || transporte.changeIntegrated(e,search,flight)){
   if(baggageChanged)saveSelection();
   const reviewSummary=main.querySelector('[data-extra-summary],[data-review-summary]');
-  if(reviewSummary){const open=reviewSummary.querySelector('details.passenger-summary-details')?.open;reviewSummary.innerHTML=passengerSummary(draft?.names||[]);if(open)reviewSummary.querySelector('details.passenger-summary-details').open=true;}
+  if(reviewSummary){const open=reviewSummary.querySelector('details.passenger-summary-details')?.open;reviewSummary.innerHTML=reviewSummary.hasAttribute('data-review-summary')?reviewFinancial(draft?.names||[]):passengerSummary(draft?.names||[]);if(open&&reviewSummary.querySelector('details.passenger-summary-details'))reviewSummary.querySelector('details.passenger-summary-details').open=true;}
   return;
  }
  if(e.target.closest('#groundform')){transporte.updateForm(e.target.closest('#groundform'));return}
