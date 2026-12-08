@@ -35,19 +35,40 @@ const transporte=(()=>{
  function option(s){return '<option value="'+s.start+'">'+schedule(s)+'</option>'}
  function integrated(q,f,names){
   ensure(q,f);const gs=groups(q,f);if(!gs.length)return '';
-  return '<section class="panel ground-integrated"><div class="ground-heading">'+icon('bus')+'<div><span class="ground-kicker">SERVIÇO OPCIONAL</span><h2>Transporte ao aeroporto</h2><p>Complete sua viagem com um traslado. Economize 10% na ida e volta da mesma rota, por passageiro.</p></div></div>'+gs.map(g=>{
+  const quote=C.quote(selected(q,f));
+  return '<section class="panel ground-integrated"><div class="ground-heading">'+icon('bus')+'<div><h2>Transporte ao aeroporto</h2><p>Escolha um horário compatível com seu voo e quem utilizará o transporte.</p></div></div><div class="ground-savings-note"><strong>10% de desconto</strong><span>Na ida e volta da mesma rota, por passageiro.</span></div>'+gs.map(g=>{
    const v=state.items[g.id]||{},valid=g.slots.some(s=>s.start===v.start);
-   const opts=g.slots.map(s=>'<option value="'+s.start+'" '+(s.start===v.start?'selected':'')+'>'+schedule(s)+'</option>').join('');
-   return '<details class="ground-leg" '+(valid?'open':'')+'><summary><span><small>Voo de '+(g.leg?'volta':'ida')+' · '+(g.d==='to'?'Antes do embarque':'Após a chegada')+'</small><strong>'+esc(direction(g.r,g.d))+'</strong></span><b>'+fmt(g.r.cents)+'/pessoa</b></summary>'+(g.slots.length?'<div class="ground-leg-body"><label class="formfield">Horário do traslado<select data-ground-time="'+g.id+'"><option value="">Não contratar</option>'+opts+'</select></label><fieldset '+(valid?'':'disabled')+'><legend>Quem utilizará o transporte?</legend>'+Array.from({length:q.count},(_,p)=>'<label class="ground-check"><input type="checkbox" data-ground-person="'+p+'" '+(valid&&v.passengers?.includes(p)?'checked':'')+'> '+esc(names[p]||travelerTitle(q,p))+'</label>').join('')+'</fieldset></div>':'<p class="ground-empty">Não há horários compatíveis com este voo.</p>')+'</details>';
-  }).join('')+'<p class="ground-note">Horários locais simulados. Os planos e tarifas aéreas não alteram o preço do traslado.</p></section>';
+   const people=valid&&Array.isArray(v.passengers)?v.passengers.filter(p=>Number.isInteger(p)&&p>=0&&p<q.count):[];
+   const count=new Set(people).size;
+   const opts=g.slots.map(s=>'<label class="ground-slot"><input type="radio" name="ground-slot-'+g.id+'" data-ground-slot value="'+s.start+'" '+(s.start===v.start?'checked':'')+'><span><strong>'+C.label(s.start)+' – '+C.label(s.end)+'</strong><small>'+dateText(C.dateAt(s.start))+(C.dateAt(s.end)!==C.dateAt(s.start)?' · +1 dia':'')+'</small></span></label>').join('');
+   return '<details class="ground-leg" '+(valid?'open':'')+'><summary><span class="ground-leg-title"><small>Voo de '+(g.leg?'volta':'ida')+' · '+(g.d==='to'?'Antes do embarque':'Após a chegada')+'</small><strong>'+esc(direction(g.r,g.d))+'</strong><small class="ground-selection-status '+(count?'is-selected':'')+'" data-ground-status>'+ (count?'Selecionado':valid?'Selecione os passageiros':'Não contratado')+'</small></span><span class="ground-leg-price"><b>'+fmt(g.r.cents)+'</b><small>por pessoa</small></span>'+icon('chevronRight')+'</summary>'+(g.slots.length?'<div class="ground-leg-body"><fieldset class="ground-slot-picker"><legend>Horário do traslado</legend><div class="ground-slot-grid">'+opts+'</div><label class="ground-no-service"><input type="radio" name="ground-slot-'+g.id+'" data-ground-slot value="" '+(!valid?'checked':'')+'> <span>Não contratar</span></label></fieldset><input type="hidden" data-ground-time="'+g.id+'" value="'+(valid?v.start:'')+'"><fieldset class="ground-passengers" '+(valid?'':'disabled hidden')+'><legend>Quem utilizará o transporte?</legend><div class="ground-passenger-grid">'+Array.from({length:q.count},(_,p)=>'<label class="ground-check"><input type="checkbox" data-ground-person="'+p+'" '+(people.includes(p)?'checked':'')+'><span>'+esc(names[p]||travelerTitle(q,p))+'</span></label>').join('')+'</div></fieldset><p class="ground-pick-hint" '+(valid?'hidden':'')+'>Escolha um horário para selecionar os passageiros.</p><div class="ground-leg-total"><span>Subtotal do trecho</span><strong data-ground-leg-total aria-live="polite">'+fmt(g.r.cents*count)+'</strong></div></div>':'<p class="ground-empty">Não há horários compatíveis com este voo.</p>')+'</details>';
+  }).join('')+'<div class="ground-integrated-total" aria-live="polite"><div><span>Subtotal do transporte</span><strong data-ground-subtotal>'+fmt(quote.subtotal)+'</strong></div><div data-ground-discount-row '+(quote.discount?'':'hidden')+'><span>Desconto ida e volta</span><strong data-ground-discount>− '+fmt(quote.discount)+'</strong></div><div class="ground-total-final"><strong>Total do transporte</strong><strong data-ground-total>'+fmt(quote.total)+'</strong></div></div><p class="ground-note">Os planos e tarifas aéreas não alteram o preço do traslado.</p></section>';
  }
- function changeIntegrated(e){
-  const el=e.target,leg=el.closest('.ground-leg');if(!leg||!el.matches('[data-ground-time],[data-ground-person]'))return false;
-  const select=leg.querySelector('[data-ground-time]'),fieldset=leg.querySelector('fieldset');
-  if(el===select){fieldset.disabled=!select.value;if(!select.value)fieldset.querySelectorAll('input').forEach(c=>c.checked=false)}
-  if(select.value)state.items[select.dataset.groundTime]={start:Number(select.value),passengers:Array.from(fieldset.querySelectorAll('input:checked'),c=>Number(c.dataset.groundPerson))};
-  else delete state.items[select.dataset.groundTime];
+ function changeIntegrated(e,q,f){
+  const el=e.target,leg=el.closest('.ground-leg');if(!leg||!el.matches('[data-ground-slot],[data-ground-person]')||!f)return false;
+  const select=leg.querySelector('[data-ground-time]'),fieldset=leg.querySelector('.ground-passengers');
+  if(!select||!fieldset)return false;
+  const group=groups(q,f).find(g=>g.id===select.dataset.groundTime);
+  if(!group)return false;
+  if(el.matches('[data-ground-slot]')){
+   select.value=group.slots.some(s=>String(s.start)===el.value)?el.value:'';
+   fieldset.disabled=fieldset.hidden=!select.value;
+   leg.querySelector('.ground-pick-hint').hidden=!!select.value;
+   if(!select.value)fieldset.querySelectorAll('input').forEach(c=>c.checked=false);
+  }
+  const people=Array.from(fieldset.querySelectorAll('input:checked'),c=>Number(c.dataset.groundPerson)).filter(p=>Number.isInteger(p)&&p>=0&&p<q.count);
+  if(select.value)state.items[group.id]={start:Number(select.value),passengers:people};
+  else delete state.items[group.id];
   persist();
+  const status=leg.querySelector('[data-ground-status]');
+  status.textContent=people.length?'Selecionado':select.value?'Selecione os passageiros':'Não contratado';
+  status.classList.toggle('is-selected',people.length>0);
+  leg.querySelector('[data-ground-leg-total]').textContent=fmt(group.r.cents*people.length);
+  const quote=C.quote(selected(q,f)),root=leg.closest('.ground-integrated');
+  root.querySelector('[data-ground-subtotal]').textContent=fmt(quote.subtotal);
+  root.querySelector('[data-ground-discount-row]').hidden=!quote.discount;
+  root.querySelector('[data-ground-discount]').textContent='− '+fmt(quote.discount);
+  root.querySelector('[data-ground-total]').textContent=fmt(quote.total);
   return true;
  }
  const routeOptions=()=>C.routes.map(r=>'<option value="'+r.code+'">'+esc(r.terminal)+' / '+r.code+'</option>').join('');

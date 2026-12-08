@@ -239,7 +239,7 @@ main.addEventListener('change',e=>{
   if(e.target.matches('select[name^="name"]'))refreshPassengerSummary();
  }
  const baggageChanged=bagagem.change(e,search,flight);
- if(baggageChanged || transporte.changeIntegrated(e)){
+ if(baggageChanged || transporte.changeIntegrated(e,search,flight)){
   if(baggageChanged)saveSelection();
   const reviewSummary=main.querySelector('[data-extra-summary],[data-review-summary]');
   if(reviewSummary){const open=reviewSummary.querySelector('details.passenger-summary-details')?.open;reviewSummary.innerHTML=passengerSummary(draft?.names||[]);if(open)reviewSummary.querySelector('details.passenger-summary-details').open=true;}
