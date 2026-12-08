@@ -48,3 +48,21 @@ body.navigation-open #vari-assistant{display:none!important}
 @media(max-width:720px){.vari-promo{grid-template-columns:1fr;gap:8px;margin-block:24px}.vari-art{min-height:200px;max-width:360px;width:100%;margin:auto}.vari-orbit{width:180px;height:180px}.vari-portrait{width:145px}.vari-preview{width:195px}.vari-promo h2{font-size:27px}#vari-assistant{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}#vari-assistant .vari-launch{padding:5px}.vari-launch-label,.vari-live{display:none}.vari-launch .vari-avatar{width:48px;height:48px}#vari-panel{position:fixed;right:12px;left:12px;bottom:79px;width:auto;max-height:calc(100dvh - 96px)}.vari-log{max-height:36dvh}.vari-quick{max-height:92px}}
 @media(max-height:500px){.vari-log{min-height:55px;max-height:25dvh}.vari-quick{max-height:55px}.vari-head{padding:8px 13px}.vari-head .vari-avatar{width:32px;height:32px}.vari-disclaimer{padding:4px}}
 @media(prefers-reduced-motion:reduce){#vari-assistant *, .vari-promo *{animation:none!important;transition:none!important}}
+
+/* Optional post-purchase experience survey */
+.vari-feedback-invite{display:flex;align-items:center;gap:15px;margin:18px 0;padding:18px 20px;background:#f8f5fc;border:1px solid #e3d9f0;border-radius:13px}
+.vari-feedback-avatar{display:grid;place-items:center;flex:none;width:42px;height:42px;background:#eee5fa;color:#54269b;border-radius:10px}
+.vari-feedback-avatar .ico{width:22px;height:22px}
+.vari-feedback-copy{flex:1;min-width:0}.vari-feedback-copy h2{font-size:1.08rem;color:#142d59;margin:0 0 5px;letter-spacing:-.02em}.vari-feedback-copy p{font-size:.8rem;line-height:1.5;color:#516079;margin:0}
+.vari-feedback-invite button{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;font-size:.8rem;min-height:42px;border-radius:8px}
+.vari-feedback-invite button[hidden],#vari-assistant .vari-form[hidden]{display:none!important}
+.vari-feedback-complete .vari-feedback-avatar{background:#e7f4eb;color:#22674b}
+#vari-assistant .vari-survey-scale{width:100%;display:grid;gap:8px;color:#5c4b70}
+.vari-survey-scale>small{font-size:11px;font-weight:650}
+.vari-survey-numbers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.vari-survey-numbers.vari-survey-nps{grid-template-columns:repeat(6,minmax(0,1fr))}
+#vari-assistant .vari-survey-numbers button{border-radius:8px;display:flex;align-items:center;justify-content:center;min-height:34px;padding:6px 2px;font-size:13px}
+.vari-survey-ends{display:flex;justify-content:space-between;gap:8px;font-size:10px}
+#vari-assistant .vari-quick:has(.vari-survey-scale){max-height:200px}
+#vari-assistant .vari-quick .vari-survey-cancel{background:transparent;border-color:transparent;text-decoration:underline;color:#6b5a7b}
+@media(max-width:620px){.vari-feedback-invite{flex-wrap:wrap;padding:14px;gap:10px}.vari-feedback-invite button{width:100%;justify-content:center}.vari-feedback-copy{flex-basis:calc(100% - 52px)}}
