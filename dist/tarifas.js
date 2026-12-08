@@ -24,15 +24,16 @@ function compararVoos(f,i,back=false){
       <h4>Incluído</h4>${executiva?lista(['Assento executivo reclinável com divisória','Check-in exclusivo e sala VIP','Embarque e bagagem prioritários'])+'<details><summary>Todos os benefícios</summary>'+lista(info.beneficios)+'</details>':lista(info.beneficios)}<h4>Condições</h4>${lista(info.condicoes)}
       <button class="primary" data-fare="${i}-${j}" ${t.lugares<lugares?'disabled':''}>${t.lugares<lugares?'Sem lugares para o grupo':'Selecionar '+t.nome}</button></section>`;
   }).join('');
-  const stops=f.segments?.length-1;
-  const tipo=stops?(stops===1?'1 conexão':'2 conexões'):'Direto';
-  const detail=f.segments?`<details class="connection-detail"><summary>Ver conexão</summary>${f.segments.map((leg,index)=>
-    (index?`<p><strong>Tempo de conexão</strong> · ${city(leg.from)} · ${duration((leg.start-f.segments[index-1].end)/60000)}</p>`:'')+
-    `<p><b>${leg.number}</b> · ${frota[leg.aircraft].name}<br>${airportLabel(leg.from)} · ${dateText(leg.date)} ${leg.departure} → ${airportLabel(leg.to)} · ${dateText(leg.arrivalDate)} ${leg.arrival}</p>`).join('')}</details>`:'';
+  const stops=Math.max(0,(f.segments?.length??1)-1);
+  const tipo=stops?(stops===1?'1 conexão':stops+' conexões'):'Direto';
+  const connections=stops?f.segments.slice(0,-1).map(l=>l.to):[];
+  const detail=stops?`<details class="connection-detail"><summary><span>${icon('fly')} <span>Ver conexão</span> <small>${connections.join(' · ')}</small></span><i aria-hidden="true">⌄</i></summary><div class="connection-timeline">${f.segments.map((leg,index)=>
+    (index?`<div class="connection-wait"><span class="connection-clock">${icon('calendar')}</span><div><strong>Tempo de conexão</strong><small>${city(leg.from)} · ${duration((leg.start-f.segments[index-1].end)/60000)}</small></div></div>`:'')+
+    `<div class="connection-leg"><div class="connection-leg-meta"><b>${leg.number}</b><span>${frota[leg.aircraft].name}</span></div><div class="connection-route"><div><strong>${leg.departure} <span>${leg.from}</span></strong><small>${city(leg.from)} · ${dateText(leg.date)}</small></div><span class="connection-line" aria-hidden="true"></span><div><strong>${leg.arrival} <span>${leg.to}</span></strong><small>${city(leg.to)} · ${dateText(leg.arrivalDate||leg.date)}</small></div></div></div>`).join('')}</div></details>`:'';
   return `<article class="fare-flight"><button class="flight-toggle" type="button" data-compare="${i}" aria-expanded="false" aria-controls="fares-${i}">
-    <span class="flight-meta"><b>${f.number}</b><span>${stops?f.segments.slice(0,-1).map(l=>city(l.to)).join(' → '):frota[f.aircraft].name+' · '+f.capacity+' assentos'}</span></span>
-    <span class="fare-itinerary"><span><strong>${f.departure}</strong><small>${airportLabel(f.from)}</small></span><span class="fare-line">${icon('fly')}<small>${duration(f.minutes)} · ${tipo}</small></span><span><strong>${arrivalLabel(f)}</strong><small>${airportLabel(f.to)}</small></span></span>
-    <span class="fare-low"><small>${menor===null?'Disponibilidade':lugares>1?'A partir de · pelo grupo':'A partir de · por pessoa'}</small><b>${menor===null?'Grupo sem opção':money(menor)}</b>${melhor?.plano?`<small>Varion ${melhor.plano} · ${melhor.percentual}%</small>`:''}<span>Comparar tarifas <i aria-hidden="true">⌄</i></span></span></button>
+    <span class="flight-meta"><span class="flight-kind ${stops?'flight-kind-connection':'flight-kind-direct'}">${tipo}</span><b>${f.number}</b><span class="flight-aircraft">${stops?f.segments.slice(0,-1).map(l=>city(l.to)).join(' → '):frota[f.aircraft].name+' · '+f.capacity+' assentos'}</span></span>
+    <span class="fare-itinerary"><span class="fare-endpoint"><strong>${f.departure}</strong><b>${f.from}</b><small>${city(f.from)}</small></span><span class="fare-line"><small>${duration(f.minutes)}</small><span class="fare-track" aria-hidden="true"><i></i>${connections.map(()=>'<i class="fare-stop"></i>').join('')}${icon('fly')}<i></i></span><small>${stops?connections.join(' · '):'Direto'}</small></span><span class="fare-endpoint fare-arrival"><strong>${arrivalLabel(f)}</strong><b>${f.to}</b><small>${city(f.to)}</small></span></span>
+    <span class="fare-low"><small>${menor===null?'Disponibilidade':lugares>1?'A partir de · pelo grupo':'A partir de · por pessoa'}</small><b>${menor===null?'Grupo sem opção':money(menor)}</b>${melhor?.plano?`<small class="fare-benefit-label">Varion ${melhor.plano} · ${melhor.percentual}%</small>`:''}<span class="fare-compare">Comparar tarifas <i aria-hidden="true">⌄</i></span></span></button>
     ${detail}<div id="fares-${i}" class="fare-fold" inert><div><div class="fare-matrix">${opcoes}</div></div></div></article>`;
 }
 function abrirComparacao(btn){

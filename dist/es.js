@@ -381,6 +381,8 @@ const esMessages = {
   "Algum passageiro estuda em escola bilíngue?": "¿Algún pasajero estudia en una escuela bilingüe?",
   "Declaro que estes passageiros são estudantes de escola bilíngue": "Declaro que estos pasajeros estudian en una escuela bilingüe",
   "Declaração simulada, sem documentos. Aplicamos o plano que gerar a maior economia para a reserva.": "Declaración simulada, sin documentos. Aplicamos el plan que ofrezca el mayor ahorro para la reserva.",
+  "Menor preço": "Menor precio",
+  "Valores por trecho, para todos os passageiros.": "Precios por tramo, para todos los pasajeros.",
   "Compare as datas": "Compara las fechas",
   "Sem opção": "Sin opciones",
   "Menor tarifa disponível por data": "Menor tarifa disponible por fecha",

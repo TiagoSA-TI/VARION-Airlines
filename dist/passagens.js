@@ -166,7 +166,9 @@ function results(back=false) {
   dataCotacao=today();
   const q=legQuery(back),list=optionsFor(back,q.date);
   const dates=Array.from({length:7},(_,i)=>rede.adicionar(q.date,i-3)).filter(d=>d>=today()&&(!back||d>=search.date));
-  const strip=dates.map(d=>{const price=lowest(back,d);return '<button data-day="'+d+'" '+(q.date===d?'aria-current="date"':'')+'><span>'+shortDay(d)+'</span><strong>'+(price===null?'Sem opção':money(price))+'</strong></button>'}).join('');
+  const datePrices=dates.map(d=>({d,price:lowest(back,d)}));
+  const bestDatePrice=Math.min(...datePrices.filter(x=>x.price!==null).map(x=>x.price));
+  const strip=datePrices.map(({d,price})=>'<button type="button" data-day="'+d+'" '+(q.date===d?'aria-current="date"':'')+' class="'+(price!==null&&price===bestDatePrice?'date-best':'')+'"><span>'+shortDay(d)+'</span><strong>'+(price===null?'Sem opção':money(price))+'</strong>'+(price!==null&&price===bestDatePrice?'<small class="date-best-label">Menor preço</small>':'')+'</button>').join('');
   const flights=list.map((f,i)=>compararVoos(f,i,back)).join('');
   let empty='';
   if(lowest(back,q.date)===null){
@@ -187,7 +189,7 @@ function results(back=false) {
     </div>
     ${back?`<div class="results-selected-outbound"><div><strong>Ida selecionada</strong><span>${outbound.number} · ${dateText(outbound.date)} · ${outbound.departure}</span></div><a href="#voos">Alterar ida ${icon('arrowRight')}</a></div>`:''}
   </section>`;
-  return '<div class="wrap sub results-page">'+homeLink+travelSummary+'<h2 class="date-title">Compare as datas</h2><div class="date-strip" aria-label="Menor tarifa disponível por data">'+strip+'</div><p class="result-note">O comparador de datas mostra o total do grupo por trecho. Abra um voo para ver as tarifas e o desconto aplicável.</p>'+empty+flights+'</div>';
+  return '<div class="wrap sub results-page">'+homeLink+travelSummary+'<h2 class="date-title">Compare as datas</h2><div class="date-strip" aria-label="Menor tarifa disponível por data">'+strip+'</div><p class="result-note">Valores por trecho, para todos os passageiros.</p>'+empty+flights+'</div>';
 }
 function selectJourney(f,t,saved){
   const leg={...f,fare:t.nome,price:saved?.[4]??t.valor,emCampanha:saved?.[5]??t.emCampanha};
