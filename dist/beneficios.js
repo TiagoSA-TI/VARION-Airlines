@@ -3,7 +3,7 @@ const beneficios = (() => {
   const planos = {
     Family:{taxa:10, titulo:'Três ou quatro pessoas', descricao:'Viaje em um grupo de três ou quatro passageiros com assento. O desconto vale para as passagens de todos no grupo.'},
     Duo:{taxa:7, titulo:'Viagem a dois', descricao:'Duas pessoas com assento na mesma reserva já formam uma dupla. Vale para amigos, colegas, familiares ou um casal.'},
-    Student:{taxa:12, titulo:'Estudantes de escolas bilíngues', descricao:'Identifique quem estuda em uma escola bilíngue ao escolher o voo ou preencher os dados dos passageiros. O desconto vale para as passagens desses estudantes.'}
+    Student:{taxa:12, titulo:'Estudantes de escolas bilíngues', descricao:'Identifique quem estuda em uma escola bilíngue ao preencher os dados dos passageiros. O desconto vale para as passagens desses estudantes.'}
   };
   const politica={combinarComCampanhas:false};
   function lugares(q) {

@@ -173,7 +173,21 @@ function results(back=false) {
     let sugestao=q.date;do{sugestao=rede.adicionar(sugestao,1)}while(lowest(back,sugestao)===null && sugestao<rede.adicionar(q.date,30));
     empty='<div class="empty-flights"><h2>Nenhuma opção para esta data</h2><p>'+(!list.length?'Não há voos disponíveis para este trecho e horário.':'As tarifas disponíveis não acomodam todos os passageiros.')+'</p>'+(lowest(back,sugestao)!==null?'<button class="secondary" data-day="'+sugestao+'">Ver voos em '+dateText(sugestao)+'</button>':'')+'</div>';
   }
-  return '<div class="wrap sub results-page">'+homeLink+'<div class="results-toolbar"><span class="eyebrow">'+(back?'Volta · 2 de 2':search.round?'Ida · 1 de 2':'Somente ida')+'</span><a href="#buscar">Alterar busca ↗</a></div><h1>'+routeName(q)+'</h1><p class="lead">'+dateText(q.date)+' · '+passengerDescription(partyFor(search))+' · Horários locais</p>'+(back?'<p class="chosen-leg">Ida selecionada · '+outbound.number+' · '+dateText(outbound.date)+' às '+outbound.departure+' <a href="#voos">Alterar ida</a></p>':'')+beneficios.declaracao(search)+'<h2 class="date-title">Compare as datas</h2><div class="date-strip" aria-label="Menor tarifa disponível por data">'+strip+'</div><p class="result-note">O comparador de datas mostra o total do grupo por trecho. Abra um voo para ver as tarifas e o desconto aplicável.</p>'+empty+flights+'</div>';
+  const tripStage=back?'Volta · 2 de 2':search.round?'Ida · 1 de 2':'Somente ida';
+  const travelSummary=`<section class="results-overview" aria-label="Resumo da busca">
+    <div class="results-overview-main">
+      <div class="results-overview-route"><div class="results-stage"><span class="eyebrow">${tripStage}</span><span class="results-progress" aria-hidden="true"><i class="active"></i>${search.round?`<i class="${back?'active':''}"></i>`:''}</span></div>
+      <h1><span>${city(q.from)} <small>${q.from}</small></span><span class="results-route-arrow" aria-hidden="true">${icon('arrowRight')}</span><span>${city(q.to)} <small>${q.to}</small></span></h1></div>
+      <a class="results-edit-search" href="#buscar">${icon('search')} <span>Alterar busca</span></a>
+    </div>
+    <div class="results-overview-meta">
+      <div class="results-meta-item">${icon('calendar')}<span><small>${back?'Volta':'Ida'}</small><strong>${dateText(q.date)}</strong></span></div>
+      <div class="results-meta-item">${icon('people')}<span><small>Passageiros</small><strong>${passengerDescription(partyFor(search))}</strong></span></div>
+      <span class="results-local-time">Horários locais</span>
+    </div>
+    ${back?`<div class="results-selected-outbound"><div><strong>Ida selecionada</strong><span>${outbound.number} · ${dateText(outbound.date)} · ${outbound.departure}</span></div><a href="#voos">Alterar ida ${icon('arrowRight')}</a></div>`:''}
+  </section>`;
+  return '<div class="wrap sub results-page">'+homeLink+travelSummary+'<h2 class="date-title">Compare as datas</h2><div class="date-strip" aria-label="Menor tarifa disponível por data">'+strip+'</div><p class="result-note">O comparador de datas mostra o total do grupo por trecho. Abra um voo para ver as tarifas e o desconto aplicável.</p>'+empty+flights+'</div>';
 }
 function selectJourney(f,t,saved){
   const leg={...f,fare:t.nome,price:saved?.[4]??t.valor,emCampanha:saved?.[5]??t.emCampanha};
