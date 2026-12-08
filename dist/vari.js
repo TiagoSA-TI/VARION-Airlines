@@ -9,6 +9,7 @@
     surveyCes:["De 1 a 5, quão fácil foi encontrar e reservar seu voo?","Del 1 al 5, ¿qué tan fácil fue encontrar y reservar tu vuelo?"],
     surveyNps:["De 0 a 10, qual a probabilidade de você recomendar a VARION a um amigo?","Del 0 al 10, ¿qué tan probable es que recomiendes VARION a un amigo?"],
     surveyComment:["Quer deixar uma sugestão ou comentário? É opcional. Não inclua informações pessoais.","¿Quieres dejar una sugerencia o comentario? Es opcional. No incluyas información personal."],
+    postPurchaseCheckin:['Sua reserva foi confirmada! ✈️ O check-in digital da sua viagem já está disponível. Você pode confirmar os passageiros e acessar seus cartões de embarque por aqui.','¡Tu reserva ha sido confirmada! ✈️ El check-in digital de tu viaje ya está disponible. Puedes confirmar a los pasajeros y acceder a tus tarjetas de embarque desde aquí.'],
     surveyThanks:["Obrigada pela avaliação! Sua opinião é importante para melhorar a experiência de quem viaja com a VARION.","¡Gracias por tu evaluación! Tu opinión es importante para mejorar la experiencia de quienes viajan con VARION."],
     surveyError:["Não foi possível salvar a avaliação neste navegador. Tente novamente.","No se pudo guardar la evaluación en este navegador. Inténtalo de nuevo."],
     surveyLow:["Muito insatisfeito","Muy insatisfecho"],
@@ -63,6 +64,8 @@
   widget.innerHTML='<button type="button" class="vari-launch" aria-controls="vari-panel" aria-expanded="false"><span class="vari-avatar">'+fox+'</span><span class="vari-launch-label">Vari<small data-vari-t="assistant"></small></span><span class="vari-live"></span></button><section id="vari-panel" class="vari-panel" role="region" aria-labelledby="vari-heading" hidden><div class="vari-head"><span class="vari-avatar">'+fox+'</span><div><strong id="vari-heading">Vari</strong><small data-vari-t="assistant"></small></div><button type="button" data-vari-reset title="" aria-label="">↻</button><button type="button" data-vari-close title="" aria-label="">×</button></div><div class="vari-log" role="log" aria-live="polite" aria-relevant="additions text"></div><div class="vari-quick" aria-label="Vari"></div><form class="vari-form"><input maxlength="300" autocomplete="off" type="text" required><button type="submit">'+ico('send')+'</button></form><small class="vari-disclaimer" data-vari-t="privacy"></small></section>';
   const launch=widget.querySelector('.vari-launch'),panel=widget.querySelector('.vari-panel'),log=widget.querySelector('.vari-log'),form=widget.querySelector('.vari-form'),input=form.querySelector('input'),chips=widget.querySelector('.vari-quick');
   let history=[{key:'greeting'}],busy=false,timer=0,origin=null,survey=null;
+  let pendingCheckin=null;
+  const promptedCheckins=new Set();
   const feedbackKey=code=>'varion.feedback.v1.'+code;
   function labels(){
     widget.querySelectorAll('[data-vari-t]').forEach(el=>el.textContent=t(el.dataset.variT));
@@ -76,7 +79,9 @@
     for(const item of history){
       const row=document.createElement('div');row.className='vari-msg '+(item.user?'vari-user':'vari-bot');
       const copy=document.createElement('p');copy.textContent=item.user?item.text:t(item.key);row.append(copy);
-      if(item.topic && topics[item.topic]){
+      if(item.checkinCode){
+        const a=document.createElement('a');a.href='#check-in/'+item.checkinCode;a.className='vari-link';a.textContent=t('check')+' →';a.addEventListener('click',()=>close(false));row.append(a);
+      }else if(item.topic && topics[item.topic]){
         const a=document.createElement('a');a.href=topics[item.topic][1];a.className='vari-link';a.textContent=t(item.topic==='bag'?'flight':item.topic)+' →';a.addEventListener('click',()=>close(false));row.append(a);
       }
       log.append(row);
@@ -161,13 +166,37 @@
     if(e.target.closest('[data-vari-cancel]')){cancelSurvey();return}
     const b=e.target.closest('[data-vari-topic]');if(b&&!survey)submit(t(b.dataset.variTopic),b.dataset.variTopic);
   });
-  root.addEventListener('click',e=>{const button=e.target.closest('[data-vari-feedback]');if(button)startSurvey(button)});
+  function eligibleDemoReservation(code){
+    if(!/^[A-Z0-9]{6}$/.test(code||''))return false;
+    try{
+      const p=contas.current(),r=getRecord(code);
+      return p?.demo==='apresentacao'&&r?.owner===p.id&&!!r.payment&&!r.groundOnly&&r.flight&&Array.isArray(r.names)&&r.names.length>0&&!['Em andamento','Concluída'].includes(r.scene)&&bookingLegs(r.flight).some((leg,i)=>checkin.eligible(leg)&&r.names.some((_,j)=>!r.checkin?.legs?.[i]?.[j]?.at));
+    }catch{return false}
+  }
+  root.addEventListener('click',e=>{
+    const button=e.target.closest('[data-vari-feedback]');if(button)startSurvey(button);
+    const link=e.target.closest('[data-vari-checkin-return]');
+    if(link&&!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+      const code=link.dataset.variCheckinReturn;
+      if(surveyCode()===code&&!promptedCheckins.has(code)&&eligibleDemoReservation(code))pendingCheckin=code;
+    }
+  });
+  function showPendingCheckin(){
+    if(!pendingCheckin)return;
+    if(location.hash!=='#inicio'){if(!location.hash.startsWith('#emitida/'))pendingCheckin=null;return}
+    if(!root.querySelector('.homepage'))return;
+    const code=pendingCheckin;pendingCheckin=null;
+    if(promptedCheckins.has(code)||!eligibleDemoReservation(code))return;
+    promptedCheckins.add(code);clearTimeout(timer);busy=false;survey=null;input.value='';
+    history=[{key:'postPurchaseCheckin',checkinCode:code}];open(launch);
+  }
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden&&!document.querySelector('dialog[open]')){e.preventDefault();close()}});
   function mount(){
     if(survey&&survey.code!==surveyCode()){survey=null;history=[{key:'greeting'}];input.value='';draw();close(false)}
     updateInvite();
     const blocked=/^#conta(?:\/|$)/.test(location.hash);
     if(blocked)close(false);widget.hidden=blocked;
+    if(!blocked)showPendingCheckin();
     const home=root.querySelector('.homepage');if(!home||home.querySelector('.vari-promo'))return;
     const section=document.createElement('section');section.className='wrap vari-promo';section.setAttribute('translate','no');
     section.innerHTML='<div class="vari-copy"><span class="vari-eyebrow">'+ico('chat')+' VARION · '+t('assistant')+'</span><h2>'+t('title')+'</h2><p>'+t('intro')+'</p><button type="button" class="vari-cta">'+t('talk')+ico('arrow')+'</button><small>'+t('demo')+'</small></div><div class="vari-art"><div class="vari-orbit"></div><div class="vari-portrait">'+fox+'</div><div class="vari-preview"><b>Vari <span>✦</span></b><p>'+t('help')+'</p><div>'+['flight','booking','bag'].map(k=>'<button type="button" data-vari-topic="'+k+'">'+ico(topics[k][2])+t(k)+'</button>').join('')+'</div></div></div>';
