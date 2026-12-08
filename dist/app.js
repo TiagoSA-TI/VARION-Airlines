@@ -271,6 +271,7 @@ main.addEventListener('keydown',e=>{
 main.addEventListener('click',async e=>{
  const pin=e.target.closest('[data-pin]');if(pin){updateMap(pin.dataset.pin);return}
  const el=e.target.closest('button');if(!el)return;
+ if(bagagem.step(e))return;
  if(el.dataset.filter){
   mapa.filtro=el.dataset.filter;
   main.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===el)));
