@@ -28,7 +28,7 @@ const cliente = (() => {
     const p=contas.current();
     if(page==='passageiros'){
       if(p)return '<div class="identity passenger-identity"><div class="passenger-identity-text"><span class="passenger-person-icon">'+icon('people')+'</span><div><strong>'+esc(p.name)+'</strong><small>Conta conectada · '+esc(contas.contact(p))+'</small></div></div></div>';
-      return '<div class="identity passenger-identity"><div class="passenger-identity-text"><span class="passenger-person-icon">'+icon('people')+'</span><div><strong>Já tem uma conta VARION?</strong><small>Entre para aproveitar os benefícios disponíveis.</small></div></div><div class="passenger-identity-actions">'+button('Fazer login','conta/acessar'+suffix(page),'primary')+'<button type="button" class="passenger-guest" data-guest>Continuar como visitante</button></div></div>';
+      return `<section class="identity passenger-identity checkout-signin" aria-labelledby="checkout-signin-title"><div class="passenger-identity-text"><span class="passenger-person-icon checkout-signin-icon" aria-hidden="true">${icon('people')}</span><div class="checkout-signin-copy"><span class="checkout-signin-kicker">SUA CONTA VARION</span><strong id="checkout-signin-title">Sua viagem, ainda mais fácil</strong><small>Entre para gerenciar suas reservas e aproveitar os benefícios da sua conta.</small><div class="checkout-signin-offer"><strong>5% de desconto</strong><span>na primeira compra de passagens elegíveis</span></div></div></div><div class="passenger-identity-actions"><a class="primary" href="#conta/acessar${suffix(page)}">Fazer login ${icon('arrowRight')}</a><button type="button" class="passenger-guest" data-guest>Continuar como visitante</button></div></section>`;
     }
     if (p) return '<div class="identity"><strong>'+esc(p.name)+'</strong><span>Conta conectada · '+esc(contas.contact(p))+'</span></div>';
     const tail=suffix(page);
@@ -139,7 +139,12 @@ const cliente = (() => {
       catch {main.querySelector('[data-account-status]').textContent='Não foi possível abrir a demonstração neste navegador.';}
     }
     if(el.hasAttribute('data-guest')){
-      el.closest('.identity').innerHTML='<strong>Você está viajando como visitante.</strong>';
+      const identity=el.closest('.identity');
+      if(identity.classList.contains('checkout-signin')){
+        identity.removeAttribute('aria-labelledby');
+        identity.classList.add('checkout-guest-confirmed');
+        identity.innerHTML='<div class="checkout-guest-copy"><strong>Você está viajando como visitante.</strong><small>Você pode concluir sua reserva normalmente.</small></div>'+button('Fazer login','conta/acessar'+suffix('passageiros'),'passenger-guest');
+      }else identity.innerHTML='<strong>Você está viajando como visitante.</strong>';
       main.querySelector('#passengerform select, .baggage-panel>summary, [data-confirm]')?.focus();
     }
     if(el.hasAttribute('data-logout')){contas.logout();go('conta/acessar');}
