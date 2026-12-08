@@ -27,7 +27,7 @@ function compararVoos(f,i,back=false){
     const info=familiasTarifarias[t.nome],executiva=t.nome==='Executiva',presentation=farePresentation[t.nome];
     const b=cotar(t),unit=farePerSeat(b.final,lugares),available=t.lugares>=lugares;
     return `<section class="fare-column fare-${presentation.style} ${executiva?'business-fare':''} ${available?'':'fare-unavailable'}">
-      <header class="fare-card-heading"><span class="fare-card-tag">${presentation.tag}</span><h3>${t.nome}</h3><p>${presentation.description}</p></header>
+      <div class="fare-card-heading"><span class="fare-card-tag">${presentation.tag}</span><h3>${t.nome}</h3><p>${presentation.description}</p></div>
       <div class="fare-card-price">${b.economia?`<s>${money(t.valor)}</s>`:''}<strong class="fare-unit">${money(unit)}</strong><small>${b.economia?'Preço médio por passageiro com assento':'Por passageiro com assento'}</small></div>
       <div class="fare-card-totals"><span>${lugares>1||search.count>1?'Total do grupo':'Total das passagens'}</span><strong>${money(b.final)}</strong></div>
       ${b.economia?`<details class="fare-discount-details"><summary><span>${b.plano?'Varion '+b.plano+' · '+b.percentual+'%':'Desconto aplicado'}</span><strong>− ${money(b.economia)}</strong></summary>${beneficios.detalhe(b)}</details>`:''}
@@ -41,17 +41,39 @@ function compararVoos(f,i,back=false){
   const detail=stops?`<details class="connection-detail"><summary><span>${icon('fly')} <span>Ver conexão</span> <small>${connections.join(' · ')}</small></span><i aria-hidden="true">⌄</i></summary><div class="connection-timeline">${f.segments.map((leg,index)=>
     (index?`<div class="connection-wait"><span class="connection-clock">${icon('calendar')}</span><div><strong>Tempo de conexão</strong><small>${city(leg.from)} · ${duration((leg.start-f.segments[index-1].end)/60000)}</small></div></div>`:'')+
     `<div class="connection-leg"><div class="connection-leg-meta"><b>${leg.number}</b><span>${frota[leg.aircraft].name}</span></div><div class="connection-route"><div><strong>${leg.departure} <span>${leg.from}</span></strong><small>${city(leg.from)} · ${dateText(leg.date)}</small></div><span class="connection-line" aria-hidden="true"></span><div><strong>${leg.arrival} <span>${leg.to}</span></strong><small>${city(leg.to)} · ${dateText(leg.arrivalDate||leg.date)}</small></div></div></div>`).join('')}</div></details>`:'';
-  return `<article class="fare-flight"><button class="flight-toggle" type="button" data-compare="${i}" aria-expanded="false" aria-controls="fares-${i}">
+  return `<article class="fare-flight"><button class="flight-toggle" type="button" data-compare="${i}" aria-haspopup="dialog" aria-expanded="false" aria-controls="fares-${i}">
     <span class="flight-meta"><span class="flight-kind ${stops?'flight-kind-connection':'flight-kind-direct'}">${tipo}</span><b>${f.number}</b><span class="flight-aircraft">${stops?f.segments.slice(0,-1).map(l=>city(l.to)).join(' → '):frota[f.aircraft].name+' · '+f.capacity+' assentos'}</span></span>
     <span class="fare-itinerary"><span class="fare-endpoint"><strong>${f.departure}</strong><b>${f.from}</b><small>${city(f.from)}</small></span><span class="fare-line"><small>${duration(f.minutes)}</small><span class="fare-track" aria-hidden="true"><i></i>${connections.map(()=>'<i class="fare-stop"></i>').join('')}${icon('fly')}<i></i></span><small>${stops?connections.join(' · '):'Direto'}</small></span><span class="fare-endpoint fare-arrival"><span class="fare-arrival-time"><strong>${f.arrival}</strong>${f.arrivalDate && f.arrivalDate>f.date?'<span class="fare-next-day" aria-label="Chegada no dia seguinte">+1 dia</span>':''}</span><b>${f.to}</b><small>${city(f.to)}</small></span></span>
     <span class="fare-low"><small>${menor===null?'Disponibilidade':'Por pessoa a partir de'}</small><b>${menor===null?'Grupo sem opção':money(menor)}</b>${melhor?.plano?`<small class="fare-benefit-label">Varion ${melhor.plano} · ${melhor.percentual}%</small>`:''}<span class="fare-compare">Comparar tarifas</span></span></button>
-    ${detail}<div id="fares-${i}" class="fare-fold" inert><div><div class="fare-matrix">${opcoes}</div></div></div></article>`;
+    ${detail}<dialog id="fares-${i}" class="fare-dialog" aria-labelledby="fare-title-${i}"><div class="fare-dialog-shell"><div class="fare-dialog-heading"><div><span class="fare-dialog-kicker">${back?'Voo de volta':'Voo de ida'} · ${tipo}</span><h2 id="fare-title-${i}">Escolha sua tarifa</h2><p>${city(f.from)} (${f.from}) → ${city(f.to)} (${f.to}) · ${dateText(f.date)} · ${f.departure} – ${f.arrival}</p></div><button class="fare-dialog-close" type="button" data-fare-close aria-label="Fechar comparação" autofocus>×</button></div><div class="fare-dialog-nav" aria-label="Navegar entre tarifas">${f.tarifas.map((t,j)=>`<button type="button" data-fare-jump="${j}">${t.nome}</button>`).join('')}</div><div class="fare-dialog-scroll"><div class="fare-matrix">${opcoes}</div></div></div></dialog></article>`;
 }
 function abrirComparacao(btn){
-  const aberto=btn.getAttribute('aria-expanded')==='true';
-  btn.setAttribute('aria-expanded',String(!aberto));
-  btn.querySelector('.fare-compare').textContent=aberto?'Comparar tarifas':'Ocultar tarifas';
-  document.getElementById(btn.getAttribute('aria-controls')).inert=aberto;
+  const dialog=document.getElementById(btn.getAttribute('aria-controls'));
+  if(!dialog || dialog.open)return;
+  const scroll=dialog.querySelector('.fare-dialog-scroll');
+  if(!dialog.dataset.bound){
+    dialog.dataset.bound='true';
+    let backdropStart=false;
+    dialog.addEventListener('pointerdown',e=>{backdropStart=e.target===dialog});
+    dialog.addEventListener('click',e=>{
+      const target=e.target.closest('button');
+      if((e.target===dialog && backdropStart)||target?.hasAttribute('data-fare-close')){dialog.close();return}
+      if(target?.hasAttribute('data-fare-jump')){
+        const card=dialog.querySelectorAll('.fare-column')[Number(target.dataset.fareJump)];
+        if(card)scroll.scrollTo({left:scroll.scrollLeft+card.getBoundingClientRect().left-scroll.getBoundingClientRect().left-16,top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+        return;
+      }
+      // Keep the existing delegated data-fare handler in app.js responsible for booking.
+      if(target?.hasAttribute('data-fare')&&!target.disabled)dialog.close();
+    });
+    dialog.addEventListener('close',()=>{
+      if(dialog.open)return;
+      btn.setAttribute('aria-expanded','false');
+    });
+  }
+  dialog.showModal();
+  btn.setAttribute('aria-expanded','true');
+  scroll.scrollTo({left:0,top:0,behavior:'instant'});
 }
 function paginaExecutiva(){
   return `<div class="wrap sub exec-page"><a class="crumb" href="#servicos">← Serviços</a>
