@@ -40,6 +40,24 @@ nav.addEventListener('click',event=>{if(!event.defaultPrevented && event.target.
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape' && nav.classList.contains('open')){setMenu(false);toggle.focus()}
 });
+// Presentation shortcut: reset this origin's browser data, never other websites.
+document.addEventListener('keydown',event=>{
+ if(event.repeat||event.isComposing||!event.ctrlKey||!event.altKey||event.shiftKey||event.metaKey||event.code!=='KeyR')return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ const spanish=document.documentElement.lang.startsWith('es');
+ const message=spanish?'¿Reiniciar VARION? Se eliminarán las cuentas, reservas, tarjetas de embarque, evaluaciones y preferencias guardadas en este navegador. Esta acción no se puede deshacer.':'Reiniciar a VARION? Todas as contas, reservas, cartões de embarque, avaliações e preferências salvas neste navegador serão apagadas. Esta ação não pode ser desfeita.';
+ if(!window.confirm(message))return;
+ try{
+  localStorage.clear();
+  sessionStorage.clear();
+  // Replace the hash without dispatching a route change in the old session.
+  history.replaceState(null,'',location.pathname+'#inicio');
+  location.reload();
+ }catch(err){
+  window.alert(spanish?'No se pudo reiniciar todo el almacenamiento. Revisa los permisos del navegador.':'Não foi possível reiniciar todo o armazenamento. Verifique as permissões do navegador.');
+ }
+},true);
 const brand='<span class="brand"><img src="assets/marca.png" alt=""><img src="assets/nome.png" alt="Varion"></span>';
 const homeLink='<a class="crumb" href="#inicio">Início</a>';
 const section=(title,lead,body,narrow=false)=>'<div class="wrap sub'+(narrow?' narrow':'')+'">'+homeLink+'<h1>'+title+'</h1>'+(lead?'<p class="lead">'+lead+'</p>':'')+body+'</div>';
