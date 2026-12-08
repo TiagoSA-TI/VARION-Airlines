@@ -3,9 +3,9 @@ const cliente = (() => {
   const select = (label,key,options,value) => '<label class="formfield">'+label+'<select name="'+key+'">'+options.map(s=>'<option '+(s===value?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>';
   const button = (text,href,cls='secondary') => '<a class="'+cls+'" href="#'+href+'">'+text+'</a>';
   const message = '<p class="error" data-account-status role="status"></p>';
-  const routes = ['passageiros','revisao','buscar','club'];
+  const routes = ['passageiros','revisao','buscar','club','reservas'];
   function suffix(ret) { return routes.includes(ret)?'/'+ret:''; }
-  function next(ret) { go(ret==='club' || ret==='buscar' || (routes.includes(ret) && flight)?ret:'conta'); }
+  function next(ret) { go(ret==='club' || ret==='buscar' || ret==='reservas' || (routes.includes(ret) && flight)?ret:'conta'); }
   function header(page) {
     const tail=suffix(page);
     const links=document.querySelector('.account-links'), signedIn=Boolean(contas.current());

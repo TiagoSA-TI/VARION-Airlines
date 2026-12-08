@@ -279,3 +279,37 @@ body:has(> main > #route-content:not([hidden]) > .auth-page) > :is(header, foote
 .final-review-page .passenger-summary .passenger-review-button{margin-top:18px;min-height:46px}
 @media(max-width:800px){.final-review-page .passenger-layout{grid-template-columns:minmax(0,1fr)}.final-review-page .passenger-summary .passenger-review-button{display:flex}}
 @media(max-width:480px){.final-review-page .review-travelers .review-passenger-meta{padding-left:0}}
+
+/* My reservations: signed-in trip management and guest lookup */
+.mytrips-page{margin:22px 0 40px;color:#142d59}
+.mytrips-account{display:flex;align-items:center;gap:12px;padding:15px 19px;background:#f7f4fc;border:1px solid #e3dced;border-radius:12px;margin-bottom:20px}
+.mytrips-account-icon{display:flex;align-items:center;justify-content:center;flex:none;width:42px;height:42px;background:#eee7f8;border-radius:10px;color:#54269b}
+.mytrips-account-icon .ico{display:block;width:23px;height:23px;margin:0}
+.mytrips-account>div{flex:1;min-width:0}.mytrips-account strong,.mytrips-account small{display:block}.mytrips-account small{font-size:.76rem;color:#677389;margin-top:3px}
+.mytrips-profile,.mytrips-help a{display:inline-flex;align-items:center;gap:6px;color:#54269b;font-size:.8rem;font-weight:650;text-decoration:none}
+.mytrips-profile .ico,.mytrips-help a .ico{width:16px;height:16px}
+.mytrips-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,320px);gap:20px;align-items:start}
+.mytrips-list{min-width:0}.mytrips-list [hidden]{display:none!important}
+.mytrips-tabs{display:flex;gap:14px;border-bottom:1px solid #e4deeb;margin-bottom:15px}
+.mytrips-tabs button{display:flex;align-items:center;gap:7px;min-height:45px;background:none;border:0;border-bottom:3px solid transparent;padding:8px 4px;font:inherit;font-weight:650;font-size:.84rem;color:#677389;cursor:pointer}
+.mytrips-tabs button[aria-pressed=true]{color:#54269b;border-bottom-color:#54269b}.mytrips-tabs button span{background:#f1edf6;border-radius:20px;padding:2px 7px;font-size:.69rem}
+.mytrip-card{border:1px solid #e3dfea;background:#fff;border-radius:14px;padding:18px 20px;margin-bottom:13px;box-shadow:0 3px 14px #142d5908;animation:cliente-entrada .22s ease-out}
+.mytrip-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
+.mytrip-status{display:inline-flex;align-items:center;gap:6px;background:#edf7f1;color:#22674b;border-radius:5px;padding:5px 9px;font-size:.72rem;font-weight:650}.mytrip-status:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.mytrip-status.is-past{background:#f1eff4;color:#677389}.mytrip-status.is-underway{background:#f0ebf8;color:#54269b}
+.mytrip-code{text-align:right}.mytrip-code small,.mytrip-code strong{display:block}.mytrip-code small{font-size:.67rem;color:#677389}.mytrip-code strong{font-size:.9rem;letter-spacing:.1em}
+.mytrip-route{display:grid;grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:16px}
+.mytrip-route>div:last-child{text-align:right}.mytrip-route strong,.mytrip-route>div span{display:block}.mytrip-route strong{font-size:clamp(1.05rem,2vw,1.4rem);line-height:1.25;letter-spacing:-.025em;overflow-wrap:anywhere}.mytrip-route>div span{font-size:.76rem;font-weight:650;color:#54269b;margin-top:3px}
+.mytrip-route-icon{display:grid;place-items:center;color:#54269b}.mytrip-route-icon .ico{width:25px;height:25px}
+.mytrip-meta{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;padding:12px 0;border-block:1px solid #eeeaf3}
+.mytrip-meta small,.mytrip-meta strong{display:block;line-height:1.45;overflow-wrap:anywhere}.mytrip-meta small{font-size:.69rem;color:#677389}.mytrip-meta strong{font-size:.79rem;margin-top:4px}
+.mytrip-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:15px;flex-wrap:wrap}.mytrip-actions a{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;min-height:42px;font-size:.8rem;border-radius:8px}.mytrip-actions .ico{width:16px;height:16px}
+.mytrips-side{display:grid;gap:13px}.mytrips-side .panel{margin:0;padding:16px;border:1px solid #e3dfea;border-radius:12px}
+.mytrips-lookup summary{font-size:.9rem;font-weight:650;color:#54269b;cursor:pointer}
+.mytrips-lookup-body p,.mytrips-help p,.mytrips-guest-login p{font-size:.8rem;line-height:1.5;color:#516079;margin:8px 0 13px}
+.mytrips-lookup .lookupform{display:grid;gap:10px;align-items:stretch}.mytrips-lookup .lookupform .formfield{width:100%;margin:0;min-width:0}.mytrips-lookup .lookupform input{width:100%;min-width:0}.mytrips-lookup .lookupform .primary{justify-content:center;min-height:42px;font-size:.8rem}
+.mytrips-help h2,.mytrips-lookup h2,.mytrips-guest-login h2{font-size:1.12rem;letter-spacing:-.02em;margin:0 0 7px}
+.mytrips-empty{padding:30px 15px;text-align:center;border:1px dashed #ddd2ed;border-radius:12px;background:#fcfbfe}.mytrips-empty .mytrips-account-icon{margin:0 auto 13px}.mytrips-empty h3{font-size:1.04rem;margin:0 0 7px}.mytrips-empty p{font-size:.82rem;color:#677389;margin:0 0 14px}
+.mytrips-guest-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start;margin:22px 0}.mytrips-guest-layout>.panel{padding:22px;border-radius:14px}.mytrips-guest-login .mytrips-account-icon{margin-bottom:13px}
+@media(max-width:800px){.mytrips-layout,.mytrips-guest-layout{grid-template-columns:1fr}}
+@media(max-width:480px){.mytrips-account,.mytrip-card{padding:12px}.mytrips-account{flex-wrap:wrap}.mytrips-profile{margin-left:54px}.mytrip-meta{grid-template-columns:1fr 1fr}.mytrip-meta>div:first-child{grid-column:1/-1}.mytrip-actions a{flex:1;white-space:nowrap}.mytrip-route{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr)}}

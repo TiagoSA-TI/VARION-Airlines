@@ -44,7 +44,7 @@ const brand='<span class="brand"><img src="assets/marca.png" alt=""><img src="as
 const homeLink='<a class="crumb" href="#inicio">Início</a>';
 const section=(title,lead,body,narrow=false)=>'<div class="wrap sub'+(narrow?' narrow':'')+'">'+homeLink+'<h1>'+title+'</h1>'+(lead?'<p class="lead">'+lead+'</p>':'')+body+'</div>';
 const field=(label,name,type,val='',props='')=>'<label class="formfield">'+label+'<input required name="'+name+'" type="'+type+'" value="'+esc(val)+'" '+props+'></label>';
-const lookupForm=()=>'<form id="lookupform" class="lookupform"><label class="formfield">Código da reserva<input name="code" placeholder="Ex.: VR7K3P" maxlength="12" required autocapitalize="characters" spellcheck="false" autocomplete="off"></label><label class="formfield">Último sobrenome fictício<input name="last" placeholder="Dispensado para traslado avulso" maxlength="90" autocomplete="off"></label><button class="primary">'+icon('search')+' Consultar reserva</button></form><p id="lookup-status" class="error" role="status"></p>';
+const lookupForm=()=>'<form id="lookupform" class="lookupform"><label class="formfield">Código da reserva<input name="code" placeholder="Ex.: VR7K3P" maxlength="12" required autocapitalize="characters" spellcheck="false" autocomplete="off"></label><label class="formfield">Último sobrenome<input name="last" placeholder="Dispensado para traslado avulso" maxlength="90" autocomplete="off"></label><button class="primary">'+icon('search')+' Consultar reserva</button></form><p id="lookup-status" class="error" role="status"></p>';
 const rows = items=>'<dl class="facts">'+items.map(([title,value,cls])=>'<div class="'+(cls||'')+'"><dt>'+title+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
 function summary(q,f,names=[],savedExtra,savedBenefit,savedTransport,savedWelcome,savedBaggage,compact=false) {
  const ground=savedTransport===undefined?transporte.selected(q,f):savedTransport;
@@ -197,7 +197,38 @@ function recordPage(confirmed,code){
  else body+='<form id="contactform" class="panel"><h2>Contato da reserva</h2>'+field('E-mail de contato','email','email',r.email,'maxlength="120" pattern="[^@ ]+@example[.]com" title="Use um contato fictício @example.com"')+'<button class="primary">Salvar alteração</button><p id="contact-status" role="status"></p></form><div class="actions"><a class="link" href="#reservas">Consultar outra reserva</a></div>';
  return section(confirmed?'Reserva confirmada':'Sua reserva',confirmed?'Guarde o código abaixo para consultar sua viagem neste navegador.':'Veja os detalhes da viagem ou atualize seu e-mail de contato.',body,true)
 }
-function reservationPage(){return section('Minhas reservas','Use o código e o último sobrenome fictício de um passageiro no navegador da compra. Para traslados avulsos, basta o código.','<div class="panel">'+lookupForm()+'</div>',true)}
+function reservationCard(r){
+ const q=r.query,legs=bookingLegs(r.flight),last=legs[legs.length-1],now=Date.now();
+ const past=r.scene==='Concluída'||(!r.scene&&last.end<=now);
+ const underway=r.scene==='Em andamento'||(!r.scene&&!past&&legs[0].start<=now);
+ const checked=legs.every((_,i)=>r.names.every((_,p)=>!!r.checkin?.legs?.[i]?.[p]?.at));
+ const hasPass=Object.values(r.checkin?.legs||{}).some(v=>Object.values(v||{}).some(p=>p?.at));
+ const canCheck=!past&&!['Em andamento','Concluída'].includes(r.scene)&&legs.some(l=>checkin.eligible(l));
+ const status=past?'Concluída':underway?'Em andamento':checked?'Check-in concluído':'Confirmada';
+ const code=esc(r.code);
+ return `<article class="mytrip-card" data-trip-group="${past?'past':'upcoming'}">
+   <div class="mytrip-top"><span class="mytrip-status ${past?'is-past':underway?'is-underway':'is-confirmed'}">${status}</span><span class="mytrip-code"><small>Localizador</small><strong>${code}</strong></span></div>
+   <div class="mytrip-route"><div><strong>${esc(city(q.from))}</strong><span>${esc(q.from)}</span></div><span class="mytrip-route-icon">${icon(q.round?'arrowRight':'fly')}</span><div><strong>${esc(city(q.to))}</strong><span>${esc(q.to)}</span></div></div>
+   <div class="mytrip-meta"><div><small>${q.round?'Ida e volta':'Somente ida'}</small><strong>${esc(dateText(q.date))}${q.round&&q.back?' – '+esc(dateText(q.back)):''}</strong></div><div><small>Passageiros</small><strong>${esc(passengerDescription(partyFor(q)))}</strong></div><div><small>Tarifa</small><strong>${esc([...new Set(legs.map(l=>l.fare||'Econômica'))].join(' · '))}</strong></div></div>
+   <div class="mytrip-actions"><a class="secondary" href="#reserva/${code}">Ver reserva ${icon('arrowRight')}</a>${hasPass||canCheck?`<a class="primary" href="#check-in/${code}">${checked?'Ver cartões':canCheck?'Fazer check-in':'Ver cartões'} ${icon('arrowRight')}</a>`:''}</div>
+ </article>`;
+}
+function reservationPage(){
+ const p=contas.current();
+ const lookup='<div class="mytrips-lookup-body"><p>Informe o código da reserva e o último sobrenome do passageiro. Para transporte avulso, basta o código.</p>'+lookupForm()+'</div>';
+ if(!p)return section('Minhas reservas','Encontre sua próxima viagem ou acesse as reservas da sua conta.',
+  '<div class="mytrips-guest-layout"><section class="panel mytrips-guest-login"><span class="mytrips-account-icon">'+icon('people')+'</span><h2>Suas viagens em um só lugar</h2><p>Entre na sua conta para consultar as reservas vinculadas e acessar o check-in.</p><a class="primary" href="#conta/acessar/reservas">Fazer login '+icon('arrowRight')+'</a></section><section class="panel mytrips-lookup"><h2>Consultar pelo localizador</h2>'+lookup+'</section></div>');
+ const now=Date.now();
+ const trips=contas.trips(p.id).filter(r=>r?.query&&r.flight&&Array.isArray(r.names)&&r.names.length&&!r.groundOnly&&/^[A-Z0-9]{6}$/.test(r.code));
+ const past=r=>r.scene==='Concluída'||(!r.scene&&bookingLegs(r.flight).at(-1).end<=now);
+ const upcoming=trips.filter(r=>!past(r)).sort((a,b)=>a.flight.start-b.flight.start),history=trips.filter(past).sort((a,b)=>b.flight.start-a.flight.start);
+ const empty=(text)=>'<div class="mytrips-empty"><span class="mytrips-account-icon">'+icon('ticket')+'</span><h3>'+text+'</h3><p>Encontre seu próximo destino com a VARION.</p><a class="primary" href="#buscar">Buscar voos '+icon('arrowRight')+'</a></div>';
+ return section('Minhas reservas','Acompanhe suas viagens e gerencie suas reservas.',
+ `<div class="mytrips-page"><div class="mytrips-account"><span class="mytrips-account-icon">${icon('people')}</span><div><strong>Olá, ${esc(p.name.split(' ')[0])}</strong><small>Reservas vinculadas à sua conta</small></div><a href="#conta" class="mytrips-profile">Minha conta ${icon('arrowRight')}</a></div>
+ <div class="mytrips-layout"><section class="mytrips-list" aria-label="Suas viagens"><div class="mytrips-tabs" role="group" aria-label="Filtrar reservas"><button type="button" data-trip-filter="upcoming" aria-pressed="true">Próximas viagens <span>${upcoming.length}</span></button><button type="button" data-trip-filter="past" aria-pressed="false">Histórico <span>${history.length}</span></button></div>
+ <div data-trip-list="upcoming">${upcoming.length?upcoming.map(reservationCard).join(''):empty('Nenhuma próxima viagem')}</div><div data-trip-list="past" hidden>${history.length?history.map(reservationCard).join(''):empty('Nenhuma viagem no histórico')}</div></section>
+ <aside class="mytrips-side"><details class="panel mytrips-lookup"><summary>Consultar outra reserva</summary>${lookup}</details><section class="panel mytrips-help"><h2>Precisa de ajuda?</h2><p>Encontre orientações sobre suas reservas e serviços.</p><a href="#atendimento">Central de atendimento ${icon('arrowRight')}</a></section></aside></div></div>`);
+}
 function company() {
  return `<div class="wrap sub company-view">${homeLink}
  <article class="company-story"><div><h1>A companhia</h1>
@@ -326,6 +357,13 @@ main.addEventListener('keydown',e=>{
 main.addEventListener('click',async e=>{
  const pin=e.target.closest('[data-pin]');if(pin){updateMap(pin.dataset.pin);return}
  const el=e.target.closest('button');if(!el)return;
+ if(el.dataset.tripFilter){
+  const list=el.closest('.mytrips-list'),filter=el.dataset.tripFilter;
+  if(!list||!['upcoming','past'].includes(filter))return;
+  list.querySelectorAll('[data-trip-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===el)));
+  list.querySelectorAll('[data-trip-list]').forEach(panel=>panel.hidden=panel.dataset.tripList!==filter);
+  return;
+ }
  if(el.hasAttribute('data-simulate-passengers')){simulatePassengerData(main.querySelector('#passengerform'));return}
  if(bagagem.step(e))return;
  if(el.dataset.filter){
