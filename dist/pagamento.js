@@ -25,7 +25,7 @@ const pagamento=(function(){
    const transport=transporteCore.quote(ground).total,baggage=bagagem.total(bags),air=cents(quote.passagens),seats=cents(quote.adicionais);
    const total=cents(quote.total)-welcome+transport+baggage;
    if(!Number.isSafeInteger(total)||total<0)throw Error('Valor inválido.');
-   const fingerprint=JSON.stringify([profile?.id||'',quote.beneficio.miles,search,bookingLegs(flight).map(l=>[l.number,l.date,l.fare,l.price,l.seats]),draft.names,draft.email,ground,bags,air,seats,welcome,total]);
+   const fingerprint=JSON.stringify([profile?.id||'',quote.beneficio.miles,search,bookingLegs(flight).map(l=>[l.number,l.date,l.fare,l.price,l.seats]),draft.names,draft.details,draft.email,ground,bags,air,seats,welcome,total]);
    return {profile,quote,welcome,ground,bags,transport,baggage,air,seats,total,fingerprint};
  }
  function readGround(){
@@ -113,14 +113,14 @@ const pagamento=(function(){
          const items=readGround();if(!items||JSON.stringify(items)!==fingerprint||transporteCore.quote(items).total!==total)throw Error('Os horários ou valores mudaram. Volte e revise o transporte.');
          r={code:contas.code(),groundOnly:true,transport:items,payment:makePayment(total,method,n)};
        }else{
-         if(!draft||!flight||!validQuery(search))throw Error('Revise sua viagem antes de continuar.');
+         if(!flight||!validQuery(search)||!contas.current()||!validPassengerDraft(search,draft))throw Error('Entre na sua conta e revise os dados dos passageiros antes de continuar.');
          if(bookingLegs(flight).some(l=>l.start<=Date.now()))throw Error('Um dos voos já partiu. Escolha novos horários.');
          const q=flightQuote();
          if(q.quote.beneficio.miles>contas.mileBalance()){
            search.miles=contas.mileBalance();plan.miles=search.miles;remember();savePlan();saveSelection();render();setStatus(main.querySelector('#pay-form')||form,'Saldo de milhas atualizado. Confira o novo total.');return;
          }
          if(q.fingerprint!==fingerprint||q.total!==total){render();setStatus(main.querySelector('#pay-form')||form,'Sua viagem ou os valores mudaram. Confira o total antes de continuar.');return}
-         r={code:contas.code(),owner:q.profile?.id||null,welcomeCents:q.welcome,beneficio:q.quote.beneficio,seatTotal:q.quote.adicionais,transport:q.ground,baggage:q.bags,query:{...search},flight:{...flight},names:[...draft.names],email:draft.email,payment:makePayment(total,method,n)};
+         r={code:contas.code(),owner:q.profile?.id||null,welcomeCents:q.welcome,beneficio:q.quote.beneficio,seatTotal:q.quote.adicionais,transport:q.ground,baggage:q.bags,query:{...search},flight:{...flight},names:[...draft.names],passengerDetails:draft.details.map(d=>({...d})),email:draft.email,payment:makePayment(total,method,n)};
        }
        // Store the approved payment and issued booking as a single record.
        localStorage.setItem(storagePrefix+r.code,JSON.stringify(r));

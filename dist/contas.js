@@ -4,6 +4,7 @@ const contas = (() => {
   const sessionKey = 'varion.sessao.v1';
   const personas = [
     ['novo','Lia Prado','Cliente novo'],
+    ['apresentacao','Alex Monteiro','Apresentação: compra e check-in'],
     ['frequente','Caio Neves','Cliente frequente'],
     ['premium','Iara Luz','Cliente Premium'],
     ['proxima','Davi Reis','Viagem próxima'],
@@ -65,6 +66,11 @@ const contas = (() => {
     return {p, pin:await issue(p)};
   }
   async function login(id, pin) {
+    // Public demonstration credentials, never a real account or password.
+    if(id==='demo-apresentacao'){
+      if(pin!=='VARION123')return false;
+      demo('apresentacao');return true;
+    }
     const p = read(id);
     if (!p || p.demo || p.verifier !== await digest(id,pin)) return false;
     enter(p); return true;
@@ -98,7 +104,7 @@ const contas = (() => {
     const id = 'demo-' + key;
     let p = read(id);
     if (!p) {
-      p = {id,demo:key,name:item[1],preference:'Sem preferência',priorPurchase:key !== 'novo',
+      p = {id,demo:key,name:item[1],preference:'Sem preferência',priorPurchase:!['novo','apresentacao'].includes(key),
         clubPreview:key === 'premium'?'Premium':null};
       // Remove seeds left by an interrupted first use before trying again.
       trips(id).filter(r=>r.fixture).forEach(r=>localStorage.removeItem(storagePrefix+r.code));

@@ -83,23 +83,50 @@ function refreshPassengerSummary(){
  el.innerHTML=passengerSummary(Array.from({length:search.count},(_,i)=>form.elements['name'+i].value));
  if(open)el.querySelector('details.passenger-summary-details').open=true;
 }
+function passengerCategory(q,i){
+ const p=partyFor(q);return i<p.adults?'adult':i<p.adults+p.children?'child':'infant';
+}
+function passengerAge(birth,date){
+ if(!rede.dataValida(birth)||birth>date||birth<'1900-01-01')return -1;
+ return Number(date.slice(0,4))-Number(birth.slice(0,4))-(date.slice(5)<birth.slice(5)?1:0);
+}
+function passengerBirthValid(q,i,birth){
+ const age=passengerAge(birth,q.date),kind=passengerCategory(q,i);
+ return kind==='adult'?age>=12&&age<=120:kind==='child'?age>=2&&age<=11:age>=0&&age<2;
+}
+function passengerSampleBirth(q,i){
+ const d=new Date(q.date+'T12:00:00Z'),kind=passengerCategory(q,i);
+ d.setUTCFullYear(d.getUTCFullYear()-(kind==='adult'?30:kind==='child'?8:1));
+ return d.toISOString().slice(0,10);
+}
+function passengerNameValid(name){
+ return typeof name==='string'&&name.length<=90&&/^\p{L}[\p{L}\p{M}'’ -]*\s+\p{L}[\p{L}\p{M}'’ -]*$/u.test(name.trim());
+}
+function passengerDocumentValid(doc){return typeof doc==='string'&&/^DEMO-[A-Z0-9]{1,12}$/.test(doc)}
+function validPassengerDraft(q,d){
+ return !!d&&Array.isArray(d.names)&&d.names.length===q.count&&Array.isArray(d.details)&&d.details.length===q.count&&typeof d.email==='string'&&/^[^@\s]+@example\.com$/i.test(d.email)&&d.names.every((n,i)=>passengerNameValid(n)&&passengerBirthValid(q,i,d.details[i]?.birth)&&passengerDocumentValid(d.details[i]?.document));
+}
+function readPassengerDraft(form){
+ return {names:Array.from({length:search.count},(_,i)=>form.elements['name'+i].value.trim()),details:Array.from({length:search.count},(_,i)=>({birth:form.elements['birth'+i].value,document:form.elements['doc'+i].value.trim().toUpperCase()})),email:form.elements.email.value.trim()};
+}
 function passengerForm(){
- const selectedNames=Array.from({length:search.count},(_,i)=>draft?.names[i] || (i===0 && contas.current()?.name) || contas.names[i%contas.names.length]);
+ const profile=contas.current(),demo=profile?.demo==='apresentacao';
+ const selectedNames=Array.from({length:search.count},(_,i)=>draft?.names?.[i] ?? ((i===0&&profile?.name)||contas.names[i%contas.names.length]));
  const names=selectedNames.map((selected,i)=>{
-   const choices=[...new Set([selected,...contas.names])];
+   const detail=draft?.details?.[i]||{},birth=detail.birth || (demo?passengerSampleBirth(search,i):''),doc=detail.document || (demo?'DEMO-'+String(i+1).padStart(3,'0'):'');
    const seatsInfo=i<seatCount(search)?bookingLegs(flight).map((l,j)=>`<span class="passenger-seat-chip">${esc(l.from)}–${esc(l.to)} <b>${esc(l.seats?.[i])||'A definir'}</b></span>`).join(''):'<span class="passenger-seat-chip">Sem assento próprio</span>';
-   return `<div class="passenger-person"><div class="passenger-person-heading"><span class="passenger-person-icon">${icon('people')}</span><div><strong>${esc(travelerTitle(search,i))}</strong><small>Passageiro ${i+1} de ${search.count}</small></div></div><label class="formfield">Nome do passageiro<select name="name${i}" required>${choices.map(n=>'<option '+(n===selected?'selected':'')+'>'+esc(n)+'</option>').join('')}</select></label><div class="passenger-seat-line"><small>Assentos</small><div>${seatsInfo}</div></div></div>`;
+   return `<div class="passenger-person passenger-data-person"><div class="passenger-person-heading"><span class="passenger-person-icon">${icon('people')}</span><div><strong>${esc(travelerTitle(search,i))}</strong><small>Passageiro ${i+1} de ${search.count}</small></div></div><div class="passenger-data-fields"><div class="passenger-name-field">${field('Nome completo fictício','name'+i,'text',selected,'maxlength="90" autocomplete="off" placeholder="Ex.: Alex Monteiro"')}</div>${field('Data de nascimento','birth'+i,'date',birth,'min="1900-01-01" max="'+esc(search.date)+'" autocomplete="off"')}${field('Documento fictício','doc'+i,'text',doc,'maxlength="17" pattern="DEMO-[A-Z0-9]{1,12}" placeholder="DEMO-001" autocomplete="off" autocapitalize="characters"')}</div><div class="passenger-seat-line"><small>Assentos</small><div>${seatsInfo}</div></div></div>`;
  }).join('');
  const email=draft?.email || (contas.current()?contas.contact(contas.current()):'visitante@example.com');
  return `<div class="wrap sub passenger-page"><a class="crumb passenger-back" href="#adicionais">${icon('chevronLeft')} Voltar aos serviços</a>
  <div class="passenger-heading"><div><h1>Dados dos passageiros</h1><p>Confira quem vai viajar e informe o contato da reserva.</p></div>${bookingSteps('passageiros')}</div>
  ${cliente.checkout('passageiros')}
  <div class="passenger-layout"><form id="passengerform" class="passenger-form">
- <section class="passenger-card"><div class="passenger-card-title"><h2>Quem vai viajar?</h2><p>Selecione um nome de exemplo para cada passageiro.</p></div><div class="passenger-person-list">${names}</div><a class="passenger-edit" href="#assentos">Alterar assentos ${icon('arrowRight')}</a></section>
+ <section class="passenger-card"><div class="passenger-card-title"><h2>Quem vai viajar?</h2><p>Preencha os dados fictícios de cada passageiro. Não use documentos ou dados pessoais reais.</p></div><div class="passenger-person-list">${names}</div><a class="passenger-edit" href="#assentos">Alterar assentos ${icon('arrowRight')}</a></section>
  <section class="passenger-card passenger-contact"><div class="passenger-card-title"><h2>Dados de contato</h2><p>O contato será associado à sua reserva.</p></div>${field('E-mail de contato','email','email',email,'pattern="[^@ ]+@example[.]com" title="Use um endereço de exemplo terminado em @example.com" maxlength="120" autocomplete="off"')}<small class="passenger-hint">Utilize um endereço terminado em @example.com.</small></section>
  <section class="passenger-card passenger-benefit"><h2>Benefícios da viagem</h2>${beneficios.declaracao(search)}</section>
- <div class="passenger-form-actions"><a class="passenger-edit" href="#adicionais">${icon('chevronLeft')} Voltar</a><button class="primary" type="submit">Revisar viagem ${icon('arrowRight')}</button></div></form>
- <aside class="passenger-card passenger-summary"><div class="passenger-card-title"><h2>Resumo da viagem</h2><p>Confira seus voos e valores.</p></div><div data-benefit-summary aria-live="polite">${passengerSummary(selectedNames)}</div><button class="primary passenger-review-button" type="submit" form="passengerform">Revisar viagem ${icon('arrowRight')}</button></aside></div></div>`;
+ <div class="passenger-form-actions"><a class="passenger-edit" href="#adicionais">${icon('chevronLeft')} Voltar</a></div></form>
+ <aside class="passenger-card passenger-summary"><div class="passenger-card-title"><h2>Resumo da viagem</h2><p>Confira seus voos e valores.</p></div><div data-benefit-summary aria-live="polite">${passengerSummary(selectedNames)}</div>${profile?'<button class="primary passenger-review-button" type="submit" form="passengerform">Revisar viagem '+icon('arrowRight')+'</button>':'<a class="primary passenger-review-button" href="#conta/acessar/passageiros">Fazer login para continuar '+icon('arrowRight')+'</a>'}</aside></div></div>`;
 }
 function bookingSteps(current){
  const steps=[['assentos','Assentos'],['adicionais','Serviços'],['passageiros','Passageiros'],['revisao','Revisão'],['pagamento','Pagamento']],index=steps.findIndex(([id])=>id===current);
@@ -116,11 +143,11 @@ function extrasPage(){
  <aside class="passenger-card passenger-summary"><div class="passenger-card-title"><h2>Resumo da viagem</h2><p>Os valores são atualizados a cada escolha.</p></div><div data-extra-summary aria-live="polite">${passengerSummary(names)}</div><a class="primary passenger-review-button" href="#passageiros">Continuar ${icon('arrowRight')}</a><p class="passenger-hint">Você pode continuar sem adicionar serviços.</p></aside></div></div>`;
 }
 function review(){
- const {names,email}=draft;
+ const {names,email,details}=draft;
  return `<div class="wrap sub passenger-page final-review-page"><a class="crumb passenger-back" href="#passageiros">${icon('chevronLeft')} Voltar aos passageiros</a>
  <div class="passenger-heading"><div><h1>Confira sua viagem</h1><p>Revise as informações antes de continuar para o pagamento.</p></div>${bookingSteps('revisao')}</div>
  <div class="passenger-layout"><div class="passenger-form">
- <section class="passenger-card"><div class="review-card-heading"><h2>Passageiros e contato</h2><a class="passenger-edit" href="#passageiros">Editar</a></div><div class="passenger-person-list">${names.map((name,i)=>`<div class="passenger-person"><div class="passenger-person-heading"><span class="passenger-person-icon">${icon('people')}</span><div><strong>${esc(name)}</strong><small>${esc(travelerTitle(search,i))}</small></div></div></div>`).join('')}</div><div class="review-contact"><small>E-mail de contato</small><strong>${esc(email)}</strong></div></section>
+ <section class="passenger-card"><div class="review-card-heading"><h2>Passageiros e contato</h2><a class="passenger-edit" href="#passageiros">Editar</a></div><div class="passenger-person-list">${names.map((name,i)=>`<div class="passenger-person"><div class="passenger-person-heading"><span class="passenger-person-icon">${icon('people')}</span><div><strong>${esc(name)}</strong><small>${esc(travelerTitle(search,i))}</small></div></div>${details?.[i]?`<div class="review-passenger-meta"><span>Nascimento: ${esc(dateText(details[i].birth))}</span><span>Documento: ${esc(details[i].document)}</span></div>`:''}</div>`).join('')}</div><div class="review-contact"><small>E-mail de contato</small><strong>${esc(email)}</strong></div></section>
  <section class="passenger-card"><div class="review-card-heading"><h2>Voos e assentos</h2><a class="passenger-edit" href="#assentos">Alterar assentos</a></div>${bookingLegs(flight).map((l,i)=>`<div class="passenger-trip"><span>${legDirection(flight,i)} · ${esc(dateText(l.date||search.date))}</span><strong>${esc(l.from)} ${icon('arrowRight')} ${esc(l.to)}</strong><small>${esc(l.number)} · ${esc(l.departure)} – ${esc(arrivalLabel(l))} · ${esc(l.fare)}</small><div class="passenger-seat-line"><div>${Array.from({length:seatCount(search)},(_,j)=>`<span class="passenger-seat-chip">${esc(names[j]||travelerTitle(search,j))} <b>${esc(l.seats?.[j])||'A definir'}</b></span>`).join('')}</div></div></div>`).join('')}</section>
  <section class="passenger-card"><div class="review-card-heading"><h2>Serviços adicionais</h2><a class="passenger-edit" href="#adicionais">Editar</a></div>${bagagem.details(bagagem.selected(search,flight),names,search)||'<p class="passenger-hint">Sem bagagem extra adicionada.</p>'}${transporte.details(transporte.selected(search,flight),names)||'<p class="passenger-hint">Sem transporte adicional contratado.</p>'}</section>
  <div class="passenger-form-actions"><a class="passenger-edit" href="#passageiros">${icon('chevronLeft')} Voltar</a><a class="primary" href="#pagamento">Continuar para pagamento ${icon('arrowRight')}</a></div></div>
@@ -201,8 +228,8 @@ function render(){
  case 'assentos':if(!flight){location.replace('#voos');return}main.innerHTML=cabine.page();break;
  case 'adicionais':if(!flight){location.replace('#voos');return}main.innerHTML=extrasPage();break;
  case 'passageiros':if(!flight){location.replace('#voos');return}main.innerHTML=passengerForm();break;
- case 'revisao':if(!flight){location.replace('#voos');return}if(!draft){location.replace('#passageiros');return}main.innerHTML=review();break;
- case 'pagamento':main.innerHTML=pagamento.page(code);break;
+ case 'revisao':if(!flight){location.replace('#voos');return}if(!contas.current()||!validPassengerDraft(search,draft)){location.replace('#passageiros');return}main.innerHTML=review();break;
+ case 'pagamento':if(code!=='transporte'&&flight&&(!contas.current()||!validPassengerDraft(search,draft))){location.replace('#passageiros');return}main.innerHTML=pagamento.page(code);break;
  case 'emitida':case 'reserva':activeCode=code||'';main.innerHTML=recordPage(page==='emitida',activeCode);break;
  default:main.innerHTML=home(page==='buscar'?code:'voos');break
  }
@@ -232,11 +259,9 @@ main.addEventListener('change',e=>{
  if(e.target.closest('#pay-form')){pagamento.update(e.target.closest('#pay-form'));return}
  if(e.target.closest('#passengerform') && !e.target.matches('[data-student]')){
   const form=e.target.form;
-  if(form.elements.email.validity.valid){
-   draft={names:Array.from({length:search.count},(_,i)=>form.elements['name'+i].value),email:form.elements.email.value};
-   saveSelection();
-  }
-  if(e.target.matches('select[name^="name"]'))refreshPassengerSummary();
+  if(e.target.name?.startsWith('doc'))e.target.value=e.target.value.toUpperCase();
+  draft=readPassengerDraft(form);saveSelection();
+  if(e.target.matches('input[name^="name"]'))refreshPassengerSummary();
  }
  const baggageChanged=bagagem.change(e,search,flight);
  if(baggageChanged || transporte.changeIntegrated(e,search,flight)){
@@ -297,9 +322,14 @@ main.addEventListener('submit',e=>{
  if(f.id==='groundform'){transporte.confirm(f);return}
  if(f.id==='searchform'){submitSearch(f);return}
  if(f.id==='passengerform'){
-  const names=Array.from({length:search.count},(_,i)=>String(fd.get('name'+i)).trim());
-  const invalid=names.findIndex(n=>n.length<2);if(invalid!==-1){const input=f.elements['name'+invalid];input.setCustomValidity('Informe um nome com pelo menos duas letras.');input.reportValidity();input.addEventListener('input',()=>input.setCustomValidity(''),{once:true});return}
-  draft={names,email:fd.get('email').trim()};saveSelection();go('revisao')
+  const candidate=readPassengerDraft(f);
+  for(let i=0;i<search.count;i++){
+   const checks=[['name',passengerNameValid(candidate.names[i]),'Informe nome e sobrenome fictícios.'],['birth',passengerBirthValid(search,i,candidate.details[i].birth),'A idade na data da ida deve corresponder à categoria do passageiro.'],['doc',passengerDocumentValid(candidate.details[i].document),'Use uma identificação fictícia como DEMO-001.']];
+   for(const [prefix,valid,msg] of checks)if(!valid){const input=f.elements[prefix+i];input.setCustomValidity(msg);input.reportValidity();input.addEventListener('input',()=>input.setCustomValidity(''),{once:true});return}
+  }
+  draft=candidate;saveSelection();
+  if(!contas.current()){go('conta/acessar/passageiros');return}
+  if(validPassengerDraft(search,draft))go('revisao');
  }
  if(f.id==='lookupform'){
   const code=fd.get('code').trim().toUpperCase(),status=document.querySelector('#lookup-status');
