@@ -190,7 +190,7 @@ function getRecord(code){const raw=localStorage.getItem(storagePrefix+code);retu
 function recordPage(confirmed,code){
  let r;try{r=getRecord(code)}catch{}if(!r || !contas.canView(r))return reservationPage();
  if(r.groundOnly)return transporte.receipt(r,confirmed);
- const feedback='<section class="vari-feedback-invite" data-vari-feedback-code="'+esc(r.code)+'"><div class="vari-feedback-avatar" aria-hidden="true">'+icon('star')+'</div><div class="vari-feedback-copy"><h2>Como foi sua experiência?</h2><p>Conte à Vari como foi comprar sua passagem. Sua opinião ajuda a melhorar nossas viagens.</p></div><button type="button" class="secondary" data-vari-feedback>Avaliar com a Vari '+icon('arrowRight')+'</button></section>';
+ const feedback='<section class="vari-feedback-invite" data-vari-feedback-code="'+esc(r.code)+'"><div class="vari-feedback-avatar" aria-hidden="true"></div><div class="vari-feedback-copy"><h2>Como foi sua experiência?</h2><p>Conte à Vari como foi comprar sua passagem. Sua opinião ajuda a melhorar nossas viagens.</p></div><button type="button" class="secondary" data-vari-feedback>Avaliar com a Vari '+icon('arrowRight')+'</button></section>';
  let body=pagamento.receipt(r)+(confirmed?feedback:'')+ticket(r)+(confirmed?'':checkin.link(r));
  if(!r.owner)body+='<p class="note">Guarde o código e o último sobrenome fictício ('+esc(r.names[0].trim().split(/\s+/).at(-1))+'). Para vincular esta viagem, abra sua conta e escolha Vincular uma reserva de visitante.</p><a class="secondary" href="#conta">Acessar minha conta</a>';
  if(confirmed)body+='<div class="actions"><a class="primary" href="#reservas">Ir para Minhas reservas</a><a class="secondary" href="#inicio">Voltar ao início</a></div>';

@@ -93,7 +93,10 @@
   }
   function updateInvite(){
     const card=root.querySelector('[data-vari-feedback-code]');
-    if(!card||!surveySaved(card.dataset.variFeedbackCode))return;
+    if(!card)return;
+    const avatar=card.querySelector('.vari-feedback-avatar');
+    if(avatar&&!avatar.querySelector('svg'))avatar.innerHTML=fox;
+    if(!surveySaved(card.dataset.variFeedbackCode))return;
     card.querySelector('h2').textContent=t('surveyRecorded');
     card.querySelector('p').textContent=t('surveyRecordedText');
     const button=card.querySelector('[data-vari-feedback]');

@@ -52,7 +52,8 @@ body.navigation-open #vari-assistant{display:none!important}
 /* Optional post-purchase experience survey */
 .vari-feedback-invite{display:flex;align-items:center;gap:15px;margin:18px 0;padding:18px 20px;background:#f8f5fc;border:1px solid #e3d9f0;border-radius:13px}
 .vari-feedback-avatar{display:grid;place-items:center;flex:none;width:42px;height:42px;background:#eee5fa;color:#54269b;border-radius:10px}
-.vari-feedback-avatar .ico{width:22px;height:22px}
+.vari-feedback-avatar svg{display:block;width:100%;height:100%;flex:none}
+.vari-feedback-avatar{overflow:hidden;background:#eee5ff;border-radius:50%}
 .vari-feedback-copy{flex:1;min-width:0}.vari-feedback-copy h2{font-size:1.08rem;color:#142d59;margin:0 0 5px;letter-spacing:-.02em}.vari-feedback-copy p{font-size:.8rem;line-height:1.5;color:#516079;margin:0}
 .vari-feedback-invite button{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;font-size:.8rem;min-height:42px;border-radius:8px}
 .vari-feedback-invite button[hidden],#vari-assistant .vari-form[hidden]{display:none!important}
