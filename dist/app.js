@@ -108,6 +108,25 @@ function validPassengerDraft(q,d){
 function readPassengerDraft(form){
  return {names:Array.from({length:search.count},(_,i)=>form.elements['name'+i].value.trim()),details:Array.from({length:search.count},(_,i)=>({birth:form.elements['birth'+i].value,document:passengerCpfMask(form.elements['doc'+i].value)})),email:form.elements.email.value.trim()};
 }
+function simulatePassengerData(form){
+ if(!form||contas.current()?.demo!=='apresentacao')return;
+ const samples=['Alex Monteiro','Marina Costa','Lucas Duarte','Clara Ribeiro','Rafael Lima','Sofia Nunes','Gabriel Rocha','Isabela Melo','Pedro Vale'];
+ const namesUsed=new Set(Array.from({length:search.count},(_,i)=>form.elements['name'+i].value.trim()).filter(Boolean));
+ const setEmpty=(input,value)=>{if(!input.value.trim()){input.value=value;input.setCustomValidity('')}};
+ for(let i=0;i<search.count;i++){
+  const name=form.elements['name'+i],birth=form.elements['birth'+i],doc=form.elements['doc'+i];
+  if(!name.value.trim()){
+   const sample=samples.find(n=>!namesUsed.has(n))||('Passageiro '+String.fromCharCode(65+i)+' Monteiro');
+   setEmpty(name,sample);namesUsed.add(sample);
+  }
+  const kind=passengerCategory(search,i),year=Number(search.date.slice(0,4))-(kind==='adult'?30:kind==='child'?8:1);
+  const day=search.date.slice(5),date=year+'-'+(day==='02-29'?'03-01':day);
+  setEmpty(birth,date);
+  setEmpty(doc,passengerCpfMask(String(i+1).padStart(11,'0')));
+ }
+ setEmpty(form.elements.email,'alex.monteiro@example.com');
+ draft=readPassengerDraft(form);saveSelection();refreshPassengerSummary();
+}
 function passengerForm(){
  const profile=contas.current();
  const selectedNames=Array.from({length:search.count},(_,i)=>draft?.names?.[i] ?? '');
@@ -121,7 +140,7 @@ function passengerForm(){
  <div class="passenger-heading"><div><h1>Dados dos passageiros</h1><p>Confira quem vai viajar e informe o contato da reserva.</p></div>${bookingSteps('passageiros')}</div>
  ${cliente.checkout('passageiros')}
  <div class="passenger-layout"><form id="passengerform" class="passenger-form">
- <section class="passenger-card"><div class="passenger-card-title"><h2>Quem vai viajar?</h2><p>Preencha os dados de cada passageiro.</p></div><div class="passenger-person-list">${names}</div><small class="passenger-hint">Ambiente de demonstração: não utilize dados pessoais reais.</small><a class="passenger-edit" href="#assentos">Alterar assentos ${icon('arrowRight')}</a></section>
+ <section class="passenger-card"><div class="passenger-card-title passenger-data-heading"><div><h2>Quem vai viajar?</h2><p>Preencha os dados de cada passageiro.</p></div>${profile?.demo==='apresentacao'?'<button type="button" class="passenger-simulate" data-simulate-passengers>Simular dados</button>':''}</div><div class="passenger-person-list">${names}</div><small class="passenger-hint">Ambiente de demonstração: não utilize dados pessoais reais.</small><a class="passenger-edit" href="#assentos">Alterar assentos ${icon('arrowRight')}</a></section>
  <section class="passenger-card passenger-contact"><div class="passenger-card-title"><h2>Dados de contato</h2><p>O contato será associado à sua reserva.</p></div>${field('E-mail de contato','email','email',email,'pattern="[^@ ]+@example[.]com" title="Use um endereço de exemplo terminado em @example.com" maxlength="120" autocomplete="off"')}<small class="passenger-hint">Utilize um endereço terminado em @example.com.</small></section>
  <section class="passenger-card passenger-benefit"><h2>Benefícios da viagem</h2>${beneficios.declaracao(search)}</section>
  <div class="passenger-form-actions"><a class="passenger-edit" href="#adicionais">${icon('chevronLeft')} Voltar</a></div></form>
@@ -292,6 +311,7 @@ main.addEventListener('keydown',e=>{
 main.addEventListener('click',async e=>{
  const pin=e.target.closest('[data-pin]');if(pin){updateMap(pin.dataset.pin);return}
  const el=e.target.closest('button');if(!el)return;
+ if(el.hasAttribute('data-simulate-passengers')){simulatePassengerData(main.querySelector('#passengerform'));return}
  if(bagagem.step(e))return;
  if(el.dataset.filter){
   mapa.filtro=el.dataset.filter;

@@ -67,8 +67,8 @@ const contas = (() => {
   }
   async function login(id, pin) {
     // Public demonstration credentials, never a real account or password.
-    if(id==='demo-apresentacao'){
-      if(pin!=='VARION123')return false;
+    if(id==='demo' || id==='demo-apresentacao'){
+      if(!(id==='demo'&&pin==='123') && !(id==='demo-apresentacao'&&['VARION123','123'].includes(pin)))return false;
       demo('apresentacao');return true;
     }
     const p = read(id);

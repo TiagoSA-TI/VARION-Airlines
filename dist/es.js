@@ -337,6 +337,8 @@ const esMessages = {
   "Busca de viagens": "Búsqueda de viajes",
   "Modalidades de viagem": "Modalidades de viaje",
   "Busque por cidade, país, aeroporto ou código IATA": "Busca por ciudad, país, aeropuerto o código IATA",
+  "Conta conectada": "Cuenta conectada",
+  "Simular dados": "Simular datos",
   "Quem vai viajar?": "¿Quién viaja?",
   "Crianças": "Niños",
   "Bebês": "Bebés",
