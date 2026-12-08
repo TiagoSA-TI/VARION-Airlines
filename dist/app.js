@@ -94,35 +94,34 @@ function passengerBirthValid(q,i,birth){
  const age=passengerAge(birth,q.date),kind=passengerCategory(q,i);
  return kind==='adult'?age>=12&&age<=120:kind==='child'?age>=2&&age<=11:age>=0&&age<2;
 }
-function passengerSampleBirth(q,i){
- const d=new Date(q.date+'T12:00:00Z'),kind=passengerCategory(q,i);
- d.setUTCFullYear(d.getUTCFullYear()-(kind==='adult'?30:kind==='child'?8:1));
- return d.toISOString().slice(0,10);
-}
 function passengerNameValid(name){
  return typeof name==='string'&&name.length<=90&&/^\p{L}[\p{L}\p{M}'’ -]*\s+\p{L}[\p{L}\p{M}'’ -]*$/u.test(name.trim());
 }
-function passengerDocumentValid(doc){return typeof doc==='string'&&/^DEMO-[A-Z0-9]{1,12}$/.test(doc)}
+function passengerCpfMask(value){
+ const d=String(value||'').replace(/\D/g,'').slice(0,11);
+ return d.replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3}\.\d{3})(\d)/,'$1.$2').replace(/(\.\d{3})(\d)/,'$1-$2');
+}
+function passengerDocumentValid(doc){return typeof doc==='string'&&/^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(doc)}
 function validPassengerDraft(q,d){
  return !!d&&Array.isArray(d.names)&&d.names.length===q.count&&Array.isArray(d.details)&&d.details.length===q.count&&typeof d.email==='string'&&/^[^@\s]+@example\.com$/i.test(d.email)&&d.names.every((n,i)=>passengerNameValid(n)&&passengerBirthValid(q,i,d.details[i]?.birth)&&passengerDocumentValid(d.details[i]?.document));
 }
 function readPassengerDraft(form){
- return {names:Array.from({length:search.count},(_,i)=>form.elements['name'+i].value.trim()),details:Array.from({length:search.count},(_,i)=>({birth:form.elements['birth'+i].value,document:form.elements['doc'+i].value.trim().toUpperCase()})),email:form.elements.email.value.trim()};
+ return {names:Array.from({length:search.count},(_,i)=>form.elements['name'+i].value.trim()),details:Array.from({length:search.count},(_,i)=>({birth:form.elements['birth'+i].value,document:passengerCpfMask(form.elements['doc'+i].value)})),email:form.elements.email.value.trim()};
 }
 function passengerForm(){
- const profile=contas.current(),demo=profile?.demo==='apresentacao';
- const selectedNames=Array.from({length:search.count},(_,i)=>draft?.names?.[i] ?? ((i===0&&profile?.name)||contas.names[i%contas.names.length]));
+ const profile=contas.current();
+ const selectedNames=Array.from({length:search.count},(_,i)=>draft?.names?.[i] ?? '');
  const names=selectedNames.map((selected,i)=>{
-   const detail=draft?.details?.[i]||{},birth=detail.birth || (demo?passengerSampleBirth(search,i):''),doc=detail.document || (demo?'DEMO-'+String(i+1).padStart(3,'0'):'');
+   const detail=draft?.details?.[i]||{},birth=detail.birth || '',doc=passengerDocumentValid(detail.document)?detail.document:'';
    const seatsInfo=i<seatCount(search)?bookingLegs(flight).map((l,j)=>`<span class="passenger-seat-chip">${esc(l.from)}–${esc(l.to)} <b>${esc(l.seats?.[i])||'A definir'}</b></span>`).join(''):'<span class="passenger-seat-chip">Sem assento próprio</span>';
-   return `<div class="passenger-person passenger-data-person"><div class="passenger-person-heading"><span class="passenger-person-icon">${icon('people')}</span><div><strong>${esc(travelerTitle(search,i))}</strong><small>Passageiro ${i+1} de ${search.count}</small></div></div><div class="passenger-data-fields"><div class="passenger-name-field">${field('Nome completo fictício','name'+i,'text',selected,'maxlength="90" autocomplete="off" placeholder="Ex.: Alex Monteiro"')}</div>${field('Data de nascimento','birth'+i,'date',birth,'min="1900-01-01" max="'+esc(search.date)+'" autocomplete="off"')}${field('Documento fictício','doc'+i,'text',doc,'maxlength="17" pattern="DEMO-[A-Z0-9]{1,12}" placeholder="DEMO-001" autocomplete="off" autocapitalize="characters"')}</div><div class="passenger-seat-line"><small>Assentos</small><div>${seatsInfo}</div></div></div>`;
+   return `<div class="passenger-person passenger-data-person"><div class="passenger-person-heading"><span class="passenger-person-icon">${icon('people')}</span><div><strong>${esc(travelerTitle(search,i))}</strong><small>Passageiro ${i+1} de ${search.count}</small></div></div><div class="passenger-data-fields"><div class="passenger-name-field">${field('Nome completo','name'+i,'text',selected,'maxlength="90" autocomplete="off" placeholder="Ex.: Alex Monteiro"')}</div>${field('Data de nascimento','birth'+i,'date',birth,'min="1900-01-01" max="'+esc(search.date)+'" autocomplete="off"')}${field('CPF','doc'+i,'text',doc,'maxlength="14" inputmode="numeric" pattern="[0-9]{3}[.][0-9]{3}[.][0-9]{3}[-][0-9]{2}" placeholder="000.000.000-00" autocomplete="off"')}</div><div class="passenger-seat-line"><small>Assentos</small><div>${seatsInfo}</div></div></div>`;
  }).join('');
- const email=draft?.email || (contas.current()?contas.contact(contas.current()):'visitante@example.com');
+ const email=draft?.email ?? '';
  return `<div class="wrap sub passenger-page"><a class="crumb passenger-back" href="#adicionais">${icon('chevronLeft')} Voltar aos serviços</a>
  <div class="passenger-heading"><div><h1>Dados dos passageiros</h1><p>Confira quem vai viajar e informe o contato da reserva.</p></div>${bookingSteps('passageiros')}</div>
  ${cliente.checkout('passageiros')}
  <div class="passenger-layout"><form id="passengerform" class="passenger-form">
- <section class="passenger-card"><div class="passenger-card-title"><h2>Quem vai viajar?</h2><p>Preencha os dados fictícios de cada passageiro. Não use documentos ou dados pessoais reais.</p></div><div class="passenger-person-list">${names}</div><a class="passenger-edit" href="#assentos">Alterar assentos ${icon('arrowRight')}</a></section>
+ <section class="passenger-card"><div class="passenger-card-title"><h2>Quem vai viajar?</h2><p>Preencha os dados de cada passageiro.</p></div><div class="passenger-person-list">${names}</div><small class="passenger-hint">Ambiente de demonstração: não utilize dados pessoais reais.</small><a class="passenger-edit" href="#assentos">Alterar assentos ${icon('arrowRight')}</a></section>
  <section class="passenger-card passenger-contact"><div class="passenger-card-title"><h2>Dados de contato</h2><p>O contato será associado à sua reserva.</p></div>${field('E-mail de contato','email','email',email,'pattern="[^@ ]+@example[.]com" title="Use um endereço de exemplo terminado em @example.com" maxlength="120" autocomplete="off"')}<small class="passenger-hint">Utilize um endereço terminado em @example.com.</small></section>
  <section class="passenger-card passenger-benefit"><h2>Benefícios da viagem</h2>${beneficios.declaracao(search)}</section>
  <div class="passenger-form-actions"><a class="passenger-edit" href="#adicionais">${icon('chevronLeft')} Voltar</a></div></form>
@@ -147,7 +146,7 @@ function review(){
  return `<div class="wrap sub passenger-page final-review-page"><a class="crumb passenger-back" href="#passageiros">${icon('chevronLeft')} Voltar aos passageiros</a>
  <div class="passenger-heading"><div><h1>Confira sua viagem</h1><p>Revise as informações antes de continuar para o pagamento.</p></div>${bookingSteps('revisao')}</div>
  <div class="passenger-layout"><div class="passenger-form">
- <section class="passenger-card"><div class="review-card-heading"><h2>Passageiros e contato</h2><a class="passenger-edit" href="#passageiros">Editar</a></div><div class="passenger-person-list">${names.map((name,i)=>`<div class="passenger-person"><div class="passenger-person-heading"><span class="passenger-person-icon">${icon('people')}</span><div><strong>${esc(name)}</strong><small>${esc(travelerTitle(search,i))}</small></div></div>${details?.[i]?`<div class="review-passenger-meta"><span>Nascimento: ${esc(dateText(details[i].birth))}</span><span>Documento: ${esc(details[i].document)}</span></div>`:''}</div>`).join('')}</div><div class="review-contact"><small>E-mail de contato</small><strong>${esc(email)}</strong></div></section>
+ <section class="passenger-card"><div class="review-card-heading"><h2>Passageiros e contato</h2><a class="passenger-edit" href="#passageiros">Editar</a></div><div class="passenger-person-list">${names.map((name,i)=>`<div class="passenger-person"><div class="passenger-person-heading"><span class="passenger-person-icon">${icon('people')}</span><div><strong>${esc(name)}</strong><small>${esc(travelerTitle(search,i))}</small></div></div>${details?.[i]?`<div class="review-passenger-meta"><span>Nascimento: ${esc(dateText(details[i].birth))}</span><span>CPF: ${esc(details[i].document)}</span></div>`:''}</div>`).join('')}</div><div class="review-contact"><small>E-mail de contato</small><strong>${esc(email)}</strong></div></section>
  <section class="passenger-card"><div class="review-card-heading"><h2>Voos e assentos</h2><a class="passenger-edit" href="#assentos">Alterar assentos</a></div>${bookingLegs(flight).map((l,i)=>`<div class="passenger-trip"><span>${legDirection(flight,i)} · ${esc(dateText(l.date||search.date))}</span><strong>${esc(l.from)} ${icon('arrowRight')} ${esc(l.to)}</strong><small>${esc(l.number)} · ${esc(l.departure)} – ${esc(arrivalLabel(l))} · ${esc(l.fare)}</small><div class="passenger-seat-line"><div>${Array.from({length:seatCount(search)},(_,j)=>`<span class="passenger-seat-chip">${esc(names[j]||travelerTitle(search,j))} <b>${esc(l.seats?.[j])||'A definir'}</b></span>`).join('')}</div></div></div>`).join('')}</section>
  <section class="passenger-card"><div class="review-card-heading"><h2>Serviços adicionais</h2><a class="passenger-edit" href="#adicionais">Editar</a></div>${bagagem.details(bagagem.selected(search,flight),names,search)||'<p class="passenger-hint">Sem bagagem extra adicionada.</p>'}${transporte.details(transporte.selected(search,flight),names)||'<p class="passenger-hint">Sem transporte adicional contratado.</p>'}</section>
  <div class="passenger-form-actions"><a class="passenger-edit" href="#passageiros">${icon('chevronLeft')} Voltar</a><a class="primary" href="#pagamento">Continuar para pagamento ${icon('arrowRight')}</a></div></div>
@@ -255,11 +254,17 @@ bindAtlas(main);
 main.addEventListener('click',cabine.click);
 main.addEventListener('click',cliente.click);
 main.addEventListener('keydown',cabine.key);
+main.addEventListener('input',e=>{
+ if(e.target.matches('#passengerform input[name^="doc"]')){
+  const value=passengerCpfMask(e.target.value);
+  if(e.target.value!==value)e.target.value=value;
+ }
+});
 main.addEventListener('change',e=>{
  if(e.target.closest('#pay-form')){pagamento.update(e.target.closest('#pay-form'));return}
  if(e.target.closest('#passengerform') && !e.target.matches('[data-student]')){
   const form=e.target.form;
-  if(e.target.name?.startsWith('doc'))e.target.value=e.target.value.toUpperCase();
+  if(e.target.name?.startsWith('doc'))e.target.value=passengerCpfMask(e.target.value);
   draft=readPassengerDraft(form);saveSelection();
   if(e.target.matches('input[name^="name"]'))refreshPassengerSummary();
  }
@@ -324,7 +329,7 @@ main.addEventListener('submit',e=>{
  if(f.id==='passengerform'){
   const candidate=readPassengerDraft(f);
   for(let i=0;i<search.count;i++){
-   const checks=[['name',passengerNameValid(candidate.names[i]),'Informe nome e sobrenome fictícios.'],['birth',passengerBirthValid(search,i,candidate.details[i].birth),'A idade na data da ida deve corresponder à categoria do passageiro.'],['doc',passengerDocumentValid(candidate.details[i].document),'Use uma identificação fictícia como DEMO-001.']];
+   const checks=[['name',passengerNameValid(candidate.names[i]),'Informe nome e sobrenome.'],['birth',passengerBirthValid(search,i,candidate.details[i].birth),'A idade na data da ida deve corresponder à categoria do passageiro.'],['doc',passengerDocumentValid(candidate.details[i].document),'Informe o CPF no formato 000.000.000-00.']];
    for(const [prefix,valid,msg] of checks)if(!valid){const input=f.elements[prefix+i];input.setCustomValidity(msg);input.reportValidity();input.addEventListener('input',()=>input.setCustomValidity(''),{once:true});return}
   }
   draft=candidate;saveSelection();

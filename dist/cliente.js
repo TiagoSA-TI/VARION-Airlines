@@ -88,8 +88,6 @@ const cliente = (() => {
   }
   function syncDraft(p) {
     if (!draft || !p) return;
-    if (draft.names[0]===contas.names[0] || !draft.names[0]) draft.names[0]=p.name;
-    if (!draft.email || draft.email==='visitante@example.com') draft.email=contas.contact(p);
     saveSelection();
   }
   async function submit(form) {
